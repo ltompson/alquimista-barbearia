@@ -14,11 +14,9 @@
     <button type="button" class="hero-cta" (click)="iniciarAgendamento()">AGENDAR MEU HORÁRIO <mat-icon aria-hidden="true">arrow_forward</mat-icon></button>
     <button *ngIf="resumoAvaliacoes as resumo" class="hero-rating" type="button" (click)="activeTab = 2">
       <mat-icon aria-hidden="true">star</mat-icon> {{ resumo.nota.toFixed(1).replace('.', ',') }} · {{ resumo.quantidade }} avaliações no Google
-      <small>Consulta em {{ resumo.data }}</small>
     </button>
     <a *ngIf="whatsappUrl" class="hero-contato" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer"><mat-icon aria-hidden="true">chat</mat-icon> Falar pelo WhatsApp</a>
     <a *ngIf="mapsUrl" class="hero-galeria" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">Conheça a barbearia e suas fotos no Google</a>
-    <small class="foto-ilustrativa">Imagem ilustrativa</small>
     <button type="button" class="btn-tema" (click)="toggleTema()" [attr.aria-label]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'" [attr.title]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'">
       <mat-icon aria-hidden="true">{{ temaEscuro ? 'light_mode' : 'dark_mode' }}</mat-icon>
     </button>
@@ -86,19 +84,17 @@
             </mat-form-field>
 
 
-            <mat-form-field appearance="outline" class="full-width horario-campo">
-              <mat-label>Horário</mat-label>
-              <mat-select [value]="form.get('horario')?.value" aria-label="Horário" aria-describedby="horario-status"
-                [disabled]="enviando || carregandoHorarios || !horariosDisponiveis.length"
-                (selectionChange)="selecionarHorario($event.value)">
-                <ng-container *ngFor="let turno of turnos">
-                  <mat-optgroup *ngIf="horariosTurno(turno.inicio, turno.fim).length" [label]="turno.nome">
-                    <mat-option *ngFor="let h of horariosTurno(turno.inicio, turno.fim)" [value]="h">{{ h.substring(0,5) }}</mat-option>
-                  </mat-optgroup>
-                </ng-container>
-              </mat-select>
-            </mat-form-field>
-            <p id="horario-status" class="horario-status" role="status" aria-live="polite">{{ mensagemHorarios }}</p>
+            <div class="horarios-opcoes" role="group" aria-label="Horários disponíveis">
+              <p class="nota-label" role="status" aria-live="polite" *ngIf="mensagemHorarios">{{ mensagemHorarios }}</p>
+              <ng-container *ngFor="let turno of turnos">
+                <section *ngIf="horariosTurno(turno.inicio, turno.fim).length" class="horario-turno">
+                  <h5>{{ turno.nome }}</h5><div class="horarios-grid">
+                    <button type="button" *ngFor="let h of horariosTurno(turno.inicio, turno.fim)" [disabled]="enviando || carregandoHorarios"
+                      [class.selecionada]="form.get('horario')?.value === h" [attr.aria-pressed]="form.get('horario')?.value === h" (click)="selecionarHorario(h)">{{ h.substring(0,5) }}</button>
+                  </div>
+                </section>
+              </ng-container>
+            </div>
             <div class="booking-status" role="alert" *ngIf="erroHorarios">Não foi possível consultar os horários. <button type="button" mat-button (click)="onDataOuBarbeiroChange()">Tentar novamente</button></div>
             <h4 class="booking-step">Seus dados</h4>
             <mat-form-field appearance="outline" class="full-width">

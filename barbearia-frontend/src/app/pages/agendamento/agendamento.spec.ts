@@ -101,13 +101,15 @@ describe('Agendamento público', () => {
     expect(component.servicosVisiveis.length).toBe(14);
   });
 
-  it('mantém o campo Horário visível, sem numeração ou FAQ, e libera seleção após a consulta', () => {
+  it('restaura a grade de horários por turno, sem numeração ou FAQ, e seleciona por botão', () => {
     catalogo();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(Array.from(el.querySelectorAll('.booking-step')).map(h => h.textContent?.trim())).toEqual(['Escolha seu serviço', 'Seu profissional', 'Data e horário', 'Seus dados']);
     expect(el.querySelector('.faq-comercial')).toBeNull();
-    expect(el.querySelector('.horario-campo mat-select')?.getAttribute('aria-disabled')).toBe('true');
+    expect(el.querySelector('.horarios-opcoes')).not.toBeNull();
+    expect(el.querySelectorAll('.horarios-grid button').length).toBe(0);
+    expect(el.querySelector('.horario-campo')).toBeNull();
     component.selecionarServico(7);
     http.expectOne(api + '/dias-disponiveis/barbeiro/27').flush([]);
     http.expectOne(api + '/agendamentos/dias-bloqueados?barbeiroId=27').flush([]);
@@ -115,8 +117,12 @@ describe('Agendamento público', () => {
     expect(component.mensagemHorarios).toContain('Consultando');
     http.expectOne(r => r.url === api + '/agendamentos/disponiveis').flush(['11:15:00','18:15:00']);
     fixture.detectChanges();
-    expect(el.querySelector('.horario-campo mat-select')?.getAttribute('aria-disabled')).toBe('false');
-    component.selecionarHorario('11:15:00');
+    const botoes = Array.from(el.querySelectorAll<HTMLButtonElement>('.horarios-grid button'));
+    expect(botoes.map(b => b.textContent?.trim())).toEqual(['11:15', '18:15']);
+    expect(Array.from(el.querySelectorAll('.horario-turno h5')).map(h => h.textContent?.trim())).toEqual(['Manhã', 'Noite']);
+    botoes[0].click();
+    fixture.detectChanges();
+    expect(botoes[0].getAttribute('aria-pressed')).toBe('true');
     expect(component.form.get('horario')!.value).toBe('11:15:00');
     expect(component.mensagemHorarios).toBe('Horário selecionado.');
   });
@@ -133,6 +139,16 @@ describe('Agendamento público', () => {
     http.expectOne(r => r.url === api + '/agendamentos/disponiveis').flush([]);
     expect(component.mensagemHorarios).toContain('Nenhum horário disponível');
     expect(component.form.get('horario')!.value).toBe('');
+  });
+
+  it('exibe a nota e quantidade no banner sem data da consulta ou legenda da foto', () => {
+    catalogo();
+    Object.defineProperty(component, 'resumoAvaliacoes', { value: { nota: 4.8, quantidade: 25, data: '01/01/2026' } });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.hero-rating')?.textContent).toContain('4,8 · 25 avaliações no Google');
+    expect(el.querySelector('.hero-rating')?.textContent).not.toContain('Consulta em');
+    expect(el.querySelector('.foto-ilustrativa')).toBeNull();
   });
 
   function selecionar() {
