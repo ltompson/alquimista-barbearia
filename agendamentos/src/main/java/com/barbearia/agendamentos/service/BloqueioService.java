@@ -356,17 +356,13 @@ public class BloqueioService {
                         || !inicio.isBefore(fim)
                         || inicio.isBefore(ABERTURA)
                         || fim.isAfter(FECHAMENTO)
-                        || inicio.getMinute() % 30 != 0
-                        || inicio.getSecond() != 0
-                        || inicio.getNano() != 0
-                        || fim.getMinute() % 30 != 0
-                        || fim.getSecond() != 0
-                        || fim.getNano() != 0
+                        || !ExpedienteSemanal.inicioValido(inicio)
+                        || !ExpedienteSemanal.fimBloqueioValido(fim)
                         || java.time.Duration.between(inicio, fim)
                                 .toMinutes() < 30) {
 
                     throw new IllegalArgumentException(
-                            "O intervalo deve ter ao menos 30 minutos, alinhar à grade de 30 minutos e estar entre 08:00 e 19:00."
+                            "O intervalo deve ter ao menos 30 minutos, alinhar à grade de horários e estar entre 08:00 e 19:00."
                     );
                 }
             }

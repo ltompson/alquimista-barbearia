@@ -536,11 +536,13 @@ class AgendamentoServiceTest {
         List<LocalTime> segundaSlots = agendamentoService.getHorariosDisponiveis(segunda, 1L, 2L);
         assertEquals(16, segundaSlots.size());
         assertEquals(LocalTime.of(9, 0), segundaSlots.get(0));
-        assertTrue(segundaSlots.contains(LocalTime.of(11, 30)));
+        assertTrue(segundaSlots.contains(LocalTime.of(11, 15)));
+        assertFalse(segundaSlots.contains(LocalTime.of(11, 30)));
+        assertEquals(List.of(LocalTime.of(9,0), LocalTime.of(9,30), LocalTime.of(10,0), LocalTime.of(10,30), LocalTime.of(11,0), LocalTime.of(11,15), LocalTime.of(14,0), LocalTime.of(14,30), LocalTime.of(15,0), LocalTime.of(15,30), LocalTime.of(16,0), LocalTime.of(16,30), LocalTime.of(17,0), LocalTime.of(17,30), LocalTime.of(18,0), LocalTime.of(18,15)), segundaSlots);
         assertFalse(segundaSlots.contains(LocalTime.of(12, 0)));
         assertFalse(segundaSlots.contains(LocalTime.of(13, 30)));
         assertTrue(segundaSlots.contains(LocalTime.of(14, 0)));
-        assertEquals(LocalTime.of(18, 30), segundaSlots.get(segundaSlots.size() - 1));
+        assertEquals(LocalTime.of(18, 15), segundaSlots.get(segundaSlots.size() - 1));
 
         List<LocalTime> terca = agendamentoService.getHorariosDisponiveis(segunda.plusDays(1), 1L, 2L);
         assertEquals(10, terca.size());
@@ -549,7 +551,7 @@ class AgendamentoServiceTest {
         assertEquals(segundaSlots, agendamentoService.getHorariosDisponiveis(segunda.plusDays(3), 1L, 2L));
         assertEquals(segundaSlots, agendamentoService.getHorariosDisponiveis(segunda.plusDays(4), 1L, 2L));
         List<LocalTime> sabado = agendamentoService.getHorariosDisponiveis(segunda.plusDays(5), 1L, 2L);
-        assertEquals(18, sabado.size());
+        assertEquals(14, sabado.size());
         assertEquals(LocalTime.of(9, 0), sabado.get(0));
         assertEquals(LocalTime.of(17, 30), sabado.get(sabado.size() - 1));
         assertTrue(agendamentoService.getHorariosDisponiveis(segunda.plusDays(6), 1L, 2L).isEmpty());
@@ -573,9 +575,9 @@ class AgendamentoServiceTest {
         when(servicoService.buscarPorId(2L)).thenReturn(servicoAtivo(2L, 45));
         when(clienteService.buscarPorId(3L)).thenReturn(cliente(3L));
         when(agendamentoRepository.save(any(Agendamento.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        Agendamento salvo = agendamentoService.agendar(3L, 1L, 2L, segunda.atTime(11, 30));
+        Agendamento salvo = agendamentoService.agendar(3L, 1L, 2L, segunda.atTime(11, 15));
         assertEquals(30, salvo.getDuracaoMinutos());
-        assertEquals(segunda.atTime(11, 30), salvo.getDataHora());
+        assertEquals(segunda.atTime(11, 15), salvo.getDataHora());
     }
 
     @Test

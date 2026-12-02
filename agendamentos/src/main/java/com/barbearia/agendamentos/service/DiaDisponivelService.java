@@ -272,11 +272,9 @@ public class DiaDisponivelService {
 
     private void validarHorario(LocalTime horario) {
 
-        if (horario.getSecond() != 0
-                || horario.getNano() != 0
-                || horario.getMinute() % 30 != 0) {
+        if (!ExpedienteSemanal.inicioValido(horario)) {
             throw new IllegalArgumentException(
-                    "O horário deve respeitar intervalos de 30 minutos."
+                    "O horário deve pertencer à grade de agendamento."
             );
         }
 

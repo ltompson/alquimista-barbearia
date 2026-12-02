@@ -593,11 +593,6 @@
           <input matInput type="number" [(ngModel)]="servicoForm.preco"
             placeholder="Ex: 35.00" step="0.01">
         </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Duração (minutos)</mat-label>
-          <input matInput type="number" [(ngModel)]="servicoForm.duracaoMinutos"
-            placeholder="Ex: 30">
-        </mat-form-field>
         <div class="form-acoes">
           <button class="btn-admin btn-liberar" (click)="salvarServico()">
             {{ servicoEditando ? '✏️ SALVAR ALTERAÇÕES' : '✅ ADICIONAR SERVIÇO' }}
@@ -619,7 +614,6 @@
           </div>
           <div class="ag-info">
             <p class="ag-cliente">{{ s.nome }}</p>
-            <p class="ag-detalhe">Duração cadastrada: {{ s.duracaoMinutos }} min · Reserva: 30 min</p>
           </div>
           <div class="ag-acoes">
             <span class="ag-status" [class.cancelado]="!s.ativo">

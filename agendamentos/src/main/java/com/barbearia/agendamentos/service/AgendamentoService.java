@@ -381,12 +381,10 @@ public class AgendamentoService {
             );
         }
 
-        if (dataHora.getSecond() != 0
-                || dataHora.getNano() != 0
-                || dataHora.getMinute() % INTERVALO_MINUTOS != 0) {
+        if (!ExpedienteSemanal.inicioValido(dataHora.toLocalTime())) {
 
             throw new IllegalArgumentException(
-                    "O horário deve respeitar intervalos de 30 minutos."
+                    "O horário deve pertencer à grade de agendamento."
             );
         }
 
@@ -626,6 +624,9 @@ public class AgendamentoService {
             atual = atual.plusMinutes(INTERVALO_MINUTOS);
         }
 
+        slots.add(LocalTime.of(11, 15));
+        slots.add(LocalTime.of(18, 15));
+        slots.sort(LocalTime::compareTo);
         return slots;
     }
 

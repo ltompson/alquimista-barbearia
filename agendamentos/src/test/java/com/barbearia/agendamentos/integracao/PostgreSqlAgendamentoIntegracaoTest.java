@@ -337,12 +337,14 @@ class PostgreSqlAgendamentoIntegracaoTest {
         assertEquals(16, slots.size());
         assertTrue(slots.contains(LocalTime.of(9, 0)));
         assertFalse(slots.contains(LocalTime.of(12, 30)));
-        assertTrue(slots.contains(LocalTime.of(18, 30)));
-        LocalDateTime inicio = segunda.atTime(11, 30);
+        assertTrue(slots.contains(LocalTime.of(18, 15)));
+        assertFalse(slots.contains(LocalTime.of(18, 30)));
+        LocalDateTime inicio = segunda.atTime(11, 15);
         HttpResult criada = criarReserva(barbeiroA.getId(), servico30.getId(), inicio, "11900000991");
         assertEquals(200, criada.statusCode(), criada.body());
         assertEquals(1, contagemReservas(barbeiroA, segunda));
         assertFalse(agendamentoService.getHorariosDisponiveis(segunda, barbeiroA.getId(), servico30.getId()).contains(inicio.toLocalTime()));
+        assertFalse(agendamentoService.getHorariosDisponiveis(segunda, barbeiroA.getId(), servico30.getId()).contains(LocalTime.of(11, 0)));
         HttpResult conflito = criarReserva(barbeiroA.getId(), servico30.getId(), inicio, "11900000992");
         assertEquals(409, conflito.statusCode(), conflito.body());
         HttpResult intervalo = criarReserva(barbeiroA.getId(), servico30.getId(), segunda.atTime(12, 30), "11900000993");

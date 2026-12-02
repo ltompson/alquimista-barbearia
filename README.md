@@ -65,7 +65,7 @@ flowchart LR
 | Sábado | 09h–18h |
 | Domingo | Fechado por padrão |
 
-As reservas novas ocupam slots de 30 minutos, independentemente da duração cadastrada do serviço. Bloqueios e reservas existentes prevalecem sobre o expediente; liberações explícitas permitem exceções. O backend rejeita horários passados, conflitos e profissionais ou serviços inativos.
+A grade padrão de início é 09:00, 09:30, 10:00, 10:30, 11:00, 11:15, 14:00, 14:30, 15:00, 15:30, 16:00, 16:30, 17:00, 17:30, 18:00 e 18:15, limitada ao expediente de cada dia. As reservas novas ocupam 30 minutos, independentemente do serviço selecionado; o cadastro administrativo não exige duração individual. Os horários próximos (11:00/11:15 e 18:00/18:15) são opções alternativas: reservar um torna o outro indisponível quando houver sobreposição. Bloqueios e reservas existentes prevalecem sobre o expediente; liberações explícitas permitem exceções. O backend rejeita horários passados, conflitos e profissionais ou serviços inativos.
 
 ## API REST
 

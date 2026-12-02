@@ -310,16 +310,16 @@ export class Admin implements OnInit {
 
   horariosBloqueio = [
     '08:00', '08:30', '09:00', '09:30',
-    '10:00', '10:30', '11:00', '11:30',
+    '10:00', '10:30', '11:00', '11:15', '11:30',
     '12:00', '12:30', '13:00', '13:30',
     '14:00', '14:30', '15:00', '15:30',
     '16:00', '16:30', '17:00', '17:30',
-    '18:00', '18:30'
+    '18:00', '18:15', '18:30'
   ];
 
   horariosBloqueioFim = this.horariosBloqueio.filter(
     h => h !== '08:00'
-  ).concat('19:00');
+  ).concat('11:45', '18:45', '19:00').sort();
 
   cancelar(id: number) {
     if (this.cancelandoId !== null || this.enviandoReagendamento) return;
@@ -754,8 +754,7 @@ export class Admin implements OnInit {
 
   servicoForm = {
     nome: '',
-    preco: 0,
-    duracaoMinutos: 30
+    preco: 0
   };
 
   notificacao: string = '';
@@ -779,7 +778,7 @@ export class Admin implements OnInit {
     const servico: Servico = {
       nome: this.servicoForm.nome,
       preco: this.servicoForm.preco,
-      duracaoMinutos: this.servicoForm.duracaoMinutos,
+      duracaoMinutos: 30,
       ativo: this.servicoEditando?.ativo ?? true
     };
 
@@ -822,8 +821,7 @@ export class Admin implements OnInit {
 
     this.servicoForm = {
       nome: s.nome,
-      preco: s.preco,
-      duracaoMinutos: s.duracaoMinutos
+      preco: s.preco
     };
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -834,8 +832,7 @@ export class Admin implements OnInit {
 
     this.servicoForm = {
       nome: '',
-      preco: 0,
-      duracaoMinutos: 30
+      preco: 0
     };
   }
 
