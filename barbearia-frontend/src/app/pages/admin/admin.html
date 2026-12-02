@@ -46,11 +46,6 @@
           <span class="menu-icon">👥</span>
           <span>Profissionais</span>
         </li>
-        <li class="menu-item" [class.active]="secaoAtiva === 'horarios'" (click)="navegarPara('horarios')" role="button" tabindex="0" [attr.aria-current]="secaoAtiva === 'horarios' ? 'page' : null" (keydown.enter)="navegarPara('horarios')" (keydown.space)="$event.preventDefault(); navegarPara('horarios')"
-          *ngIf="isAdmin()">
-          <span class="menu-icon">⏰</span>
-          <span>Funcionamento</span>
-        </li>
         <li class="menu-item" [class.active]="secaoAtiva === 'bloqueios'" (click)="navegarPara('bloqueios')" role="button" tabindex="0" [attr.aria-current]="secaoAtiva === 'bloqueios' ? 'page' : null" (keydown.enter)="navegarPara('bloqueios')" (keydown.space)="$event.preventDefault(); navegarPara('bloqueios')"
           *ngIf="isAdmin()">
           <span class="menu-icon">🚫</span>
@@ -339,25 +334,6 @@
         Nenhum funcionário cadastrado.
       </p>
       </div>
-      </div>
-    </section>
-    <!-- FUNCIONAMENTO -->
-    <section *ngIf="secaoAtiva === 'horarios'">
-      <div class="secao-titulo">
-        <h2>FUNCIONAMENTO</h2>
-        <div class="linha-dec"></div>
-      </div>
-      <div class="em-breve-card">
-        <div class="em-breve-icon">⏰</div>
-        <h3>Expediente semanal</h3>
-        <p>Horários padrão abertos automaticamente para profissionais ativos. Reservas de 30 minutos; bloqueios e reservas existentes prevalecem.</p>
-        <div class="horario-preview">
-          <div class="horario-item"><span>Segunda, quarta, quinta e sexta</span><span class="horario-valor">09:00–12:00 / 14:00–19:00</span></div>
-          <div class="horario-item"><span>Terça</span><span class="horario-valor">14:00–19:00</span></div>
-          <div class="horario-item"><span>Sábado</span><span class="horario-valor">09:00–18:00</span></div>
-          <div class="horario-item"><span>Domingo</span><span class="horario-valor">Fechado</span></div>
-        </div>
-        <p>Use Bloquear para indisponibilidades e Liberar para exceções por data dentro da janela de 08:00–19:00.</p>
       </div>
     </section>
     <!-- BLOQUEIOS -->

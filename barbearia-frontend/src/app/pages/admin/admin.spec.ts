@@ -35,6 +35,18 @@ describe('Reagendamento administrativo', () => {
 
   afterEach(() => { http.verify(); fixture.destroy(); });
 
+  it('exibe apenas as cinco seções administrativas sem Funcionamento', () => {
+    vi.spyOn(component, 'isMobile').mockReturnValue(false);
+    fixture.detectChanges();
+    for (const url of ['/agendamentos', '/barbeiros/todos', '/servicos/todos', '/admin', '/bloqueios/todos']) {
+      http.expectOne(api + url).flush([]);
+    }
+    fixture.detectChanges();
+    const menu = Array.from(fixture.nativeElement.querySelectorAll('.menu-item span:last-child')) as HTMLElement[];
+    expect(menu.map(item => item.textContent?.trim())).toEqual(['Agendamentos', 'Serviços', 'Profissionais', 'Bloquear', 'Liberar']);
+    expect(fixture.nativeElement.textContent).not.toContain('FUNCIONAMENTO');
+  });
+
   function abrirCatalogo() {
     component.reagendar(reserva);
     http.expectOne(api + '/barbeiros').flush([{ id: 27, nome: 'Profissional A' }, { id: 28, nome: 'Profissional B' }]);
