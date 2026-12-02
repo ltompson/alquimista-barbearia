@@ -11,6 +11,14 @@
     <div class="header-separador"></div>
     <p class="subtitle">Estilo em cada detalhe</p>
     <p class="hero-copy">Escolha o profissional e reserve seu horário sem precisar sair de casa.</p>
+    <button type="button" class="hero-cta" (click)="iniciarAgendamento()">AGENDAR MEU HORÁRIO <mat-icon aria-hidden="true">arrow_forward</mat-icon></button>
+    <button *ngIf="resumoAvaliacoes as resumo" class="hero-rating" type="button" (click)="activeTab = 2">
+      <mat-icon aria-hidden="true">star</mat-icon> {{ resumo.nota.toFixed(1).replace('.', ',') }} · {{ resumo.quantidade }} avaliações no Google
+      <small>Consulta em {{ resumo.data }}</small>
+    </button>
+    <a *ngIf="whatsappUrl" class="hero-contato" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer"><mat-icon aria-hidden="true">chat</mat-icon> Falar pelo WhatsApp</a>
+    <a *ngIf="mapsUrl" class="hero-galeria" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">Conheça a barbearia e suas fotos no Google</a>
+    <small class="foto-ilustrativa">Imagem ilustrativa</small>
     <button type="button" class="btn-tema" (click)="toggleTema()" [attr.aria-label]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'" [attr.title]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'">
       <mat-icon aria-hidden="true">{{ temaEscuro ? 'light_mode' : 'dark_mode' }}</mat-icon>
     </button>
@@ -40,16 +48,57 @@
 
         <form [formGroup]="form" (ngSubmit)="confirmar()" aria-label="Formulário de agendamento">
           <div class="tab-content booking-form">
-            <div class="booking-intro"><span class="eyebrow">AGENDAMENTO ONLINE</span><h3>Seu próximo corte começa aqui.</h3><p>Escolha seu profissional, serviço e horário. As reservas são de 30 minutos.</p></div>
+            <div class="booking-intro"><span class="eyebrow">AGENDAMENTO ONLINE</span><h3 #bookingTitle tabindex="-1">Seu próximo corte começa aqui.</h3><p>Escolha seu profissional, serviço e horário. As reservas são de 30 minutos.</p></div>
             <div class="booking-status catalogo-preparando" role="status" *ngIf="carregandoCatalogo"><span class="catalogo-indicador" aria-hidden="true"></span><div><strong>Preparando sua agenda…</strong><p>Você já pode preencher seu nome e telefone. Os profissionais e serviços aparecerão assim que a agenda estiver disponível.</p></div></div>
             <div class="booking-status" role="alert" *ngIf="erroCatalogo">A agenda demorou para responder. Seus dados permanecem no formulário; tente novamente. <button type="button" mat-button (click)="carregarCatalogo()">Tentar novamente</button></div>
             <p class="booking-status" *ngIf="!carregandoCatalogo && !erroCatalogo && (!barbeiros.length || !servicos.length)">Não há profissionais ou serviços disponíveis no momento.</p>
 
             <section *ngIf="ultimaReserva" #reservaConfirmada tabindex="-1" class="reserva-feedback" role="status" aria-label="Reserva confirmada">
               <mat-icon aria-hidden="true">check_circle</mat-icon>
-              <div><strong>Seu horário está reservado!</strong><p>{{ ultimaReserva.servico }} · {{ ultimaReserva.profissional }}</p><p>{{ ultimaReserva.data | date:'dd/MM/yyyy' }} às {{ ultimaReserva.horario }}</p><button type="button" mat-button (click)="ultimaReserva = null">Nova reserva</button></div>
+              <div><strong>Seu horário está reservado!</strong><p>{{ ultimaReserva.servico }} · {{ ultimaReserva.profissional }}</p><p>{{ ultimaReserva.data | date:'dd/MM/yyyy' }} às {{ ultimaReserva.horario }}</p><button type="button" mat-button (click)="baixarCalendario()">Adicionar ao calendário</button><button type="button" mat-button (click)="ultimaReserva = null">Nova reserva</button></div>
             </section>
-            <h4 class="booking-step">Seus dados</h4>
+            <h4 class="booking-step">1. Escolha seu serviço</h4>
+            <div class="catalogo-servicos" role="group" aria-label="Serviços e preços">
+              <button *ngFor="let s of servicosVisiveis" type="button" class="servico-opcao"
+                [class.selecionada]="form.get('servicoId')?.value === s.id"
+                [attr.aria-pressed]="form.get('servicoId')?.value === s.id" [disabled]="enviando || carregandoCatalogo" (click)="selecionarServico(s.id)">
+                <span>{{ nomeExibicao(s) }}</span><strong>{{ precoInicial(s) ? 'A partir de ' : '' }}{{ s.preco | currency:'BRL' }}</strong>
+              </button>
+            </div>
+            <button *ngIf="servicos.length > limiteCatalogo" class="catalogo-expandir" type="button" [attr.aria-expanded]="catalogoExpandido" (click)="catalogoExpandido = !catalogoExpandido">
+              {{ catalogoExpandido ? 'Mostrar menos serviços' : 'Ver todos os ' + servicos.length + ' serviços' }} <mat-icon aria-hidden="true">{{ catalogoExpandido ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+            <h4 class="booking-step">2. Seu profissional</h4>
+            <div class="profissionais-opcoes" role="group" aria-label="Escolher profissional">
+              <button type="button" class="profissional-opcao" *ngFor="let b of barbeiros"
+                [class.selecionada]="form.get('barbeiroId')?.value === b.id" [attr.aria-pressed]="form.get('barbeiroId')?.value === b.id"
+                [disabled]="enviando || carregandoCatalogo" (click)="form.get('barbeiroId')?.setValue(b.id)">
+                <mat-icon aria-hidden="true">person</mat-icon><span><strong>{{ b.nome }}</strong><small>Barbeiro</small></span>
+              </button>
+            </div>
+            <h4 class="booking-step">3. Data e horário</h4>
+            <mat-form-field appearance="outline" class="full-width" style="cursor:pointer">
+              <mat-label>Data</mat-label>
+              <input matInput [matDatepicker]="picker" formControlName="data" (click)="picker.open()" readonly
+                style="cursor:pointer" [matDatepickerFilter]="filtroDataFn" [min]="hoje">
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker [disabled]="!calendarioPronto || enviando"></mat-datepicker>
+            </mat-form-field>
+
+
+            <div class="horarios-opcoes" role="group" aria-label="Horários disponíveis">
+              <p class="nota-label" role="status" *ngIf="carregandoHorarios">Consultando agenda…</p>
+              <p class="nota-label" *ngIf="!carregandoHorarios && !erroHorarios && !horariosDisponiveis.length">{{ form.value.data && form.value.servicoId && form.value.barbeiroId ? 'Nenhum horário disponível nesta data.' : 'Escolha profissional, serviço e data.' }}</p>
+              <ng-container *ngFor="let turno of turnos">
+                <section *ngIf="horariosTurno(turno.inicio, turno.fim).length" class="horario-turno">
+                  <h5>{{ turno.nome }}</h5><div class="horarios-grid">
+                    <button type="button" *ngFor="let h of horariosTurno(turno.inicio, turno.fim)" [disabled]="enviando || carregandoHorarios"
+                      [class.selecionada]="form.get('horario')?.value === h" [attr.aria-pressed]="form.get('horario')?.value === h" (click)="selecionarHorario(h)">{{ h.substring(0,5) }}</button>
+                  </div>
+                </section>
+              </ng-container>
+            </div>
+            <h4 class="booking-step">4. Seus dados</h4>
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Seu nome</mat-label>
               <input matInput type="text" formControlName="nomeCliente" placeholder="Ex: João Silva"
@@ -64,53 +113,11 @@
               <mat-error>Informe um telefone brasileiro com DDD.</mat-error>
             </mat-form-field>
 
-            <h4 class="booking-step">Seu atendimento</h4>
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Barbeiro</mat-label>
-              <mat-select formControlName="barbeiroId">
-                <mat-option *ngFor="let b of barbeiros" [value]="b.id">{{ b.nome }}</mat-option>
-              </mat-select>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Serviço</mat-label>
-              <mat-select formControlName="servicoId">
-                <mat-option *ngFor="let s of servicos" [value]="s.id">
-                  {{ s.nome }} — R$ {{ s.preco | number:'1.2-2' }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-
-            <h4 class="booking-step">Data e horário</h4>
-            <mat-form-field appearance="outline" class="full-width" style="cursor:pointer">
-              <mat-label>Data</mat-label>
-              <input matInput [matDatepicker]="picker" formControlName="data" (click)="picker.open()" readonly
-                style="cursor:pointer" [matDatepickerFilter]="filtroDataFn" [min]="hoje">
-              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-              <mat-datepicker #picker [disabled]="!calendarioPronto || enviando"></mat-datepicker>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Horário</mat-label>
-              <mat-select formControlName="horario">
-                <mat-optgroup label="——— MANHÃ ———" *ngIf="horariosManha().length > 0">
-                  <mat-option *ngFor="let h of horariosManha()" [value]="h">{{ h.substring(0, 5) }}</mat-option>
-                </mat-optgroup>
-                <mat-optgroup label="——— TARDE ———" *ngIf="horariosTarde().length > 0">
-                  <mat-option *ngFor="let h of horariosTarde()" [value]="h">{{ h.substring(0, 5) }}</mat-option>
-                </mat-optgroup>
-                <mat-optgroup label="——— NOITE ———" *ngIf="horariosNoite().length > 0">
-                  <mat-option *ngFor="let h of horariosNoite()" [value]="h">{{ h.substring(0, 5) }}</mat-option>
-                </mat-optgroup>
-              </mat-select>
-              <mat-hint *ngIf="carregandoHorarios">Consultando agenda…</mat-hint>
-              <mat-hint *ngIf="!carregandoHorarios && !erroHorarios && !horariosDisponiveis.length">{{ form.value.data && form.value.servicoId && form.value.barbeiroId ? 'Nenhum horário disponível nesta data.' : 'Escolha profissional, serviço e data.' }}</mat-hint>
-            </mat-form-field>
 
             <div class="booking-status" role="alert" *ngIf="erroHorarios">Não foi possível consultar os horários. <button type="button" mat-button (click)="onDataOuBarbeiroChange()">Tentar novamente</button></div>
             <div class="booking-resumo" *ngIf="servicoSelecionado as servico">
-              <div><span class="resumo-label">SERVIÇO SELECIONADO</span><strong>{{ servico.nome }}</strong><small>Reserva de 30 minutos</small></div>
-              <div class="resumo-preco"><span class="resumo-label">VALOR DO SERVIÇO</span><strong>{{ servico.preco | currency:'BRL' }}</strong></div>
+              <div><span class="resumo-label">SERVIÇO SELECIONADO</span><strong>{{ servico.nome }}</strong><small>{{ profissionalSelecionado?.nome || "Escolha um profissional" }}<ng-container *ngIf="form.value.data"> · {{ form.value.data | date:"dd/MM/yyyy" }}</ng-container><ng-container *ngIf="form.value.horario"> às {{ form.value.horario.substring(0,5) }}</ng-container></small></div>
+              <div class="resumo-preco"><span class="resumo-label">{{ precoInicial(servico) ? "A PARTIR DE" : "VALOR DO SERVIÇO" }}</span><strong>{{ servico.preco | currency:'BRL' }}</strong></div>
             </div>
             <button mat-raised-button class="btn-confirmar" type="submit" aria-label="Confirmar agendamento" [disabled]="!prontoParaReservar">
               <span class="confirmar-conteudo">
@@ -119,6 +126,7 @@
               </span>
             </button>
 
+            <p class="booking-footnote">Seu nome e telefone são enviados ao sistema para registrar o atendimento e possibilitar contato sobre a reserva.</p>
             <p class="booking-footnote"><mat-icon aria-hidden="true">info_outline</mat-icon>Seu horário é reservado somente após a confirmação do sistema.</p>
           </div>
         </form>
@@ -147,7 +155,7 @@
           <div class="endereco-box">
             <div class="endereco-info">
               <mat-icon>location_on</mat-icon>
-              <div *ngIf="mapsUrl; else localDemo"><strong>Alquimista Barbearia</strong><p>Abra a localização no Google Maps e selecione Rotas para chegar à barbearia.</p></div>
+              <div *ngIf="mapsUrl; else localDemo"><strong>Alquimista Barbearia</strong><p *ngIf="enderecoComercial">{{ enderecoComercial }}</p><p>Abra a localização no Google Maps e selecione Rotas para chegar à barbearia.</p></div>
               <ng-template #localDemo><div><strong>Localização demonstrativa</strong><p>Endereço omitido na versão pública de portfólio.</p></div></ng-template>
             </div>
           </div>
@@ -182,12 +190,22 @@
         <div class="tab-content">
 
           <div class="avaliacao-resumo">
-            <mat-icon class="loc-icon-grande">star_outline</mat-icon>
+            <mat-icon class="loc-icon-grande" aria-hidden="true">star_outline</mat-icon>
             <h3 class="loc-titulo">A opinião de quem nos visita</h3>
-            <p class="nota-label">{{ mapsUrl ? 'Consulte as informações e avaliações disponíveis no Google Maps.' : 'As avaliações e os links comerciais reais foram omitidos nesta versão demonstrativa.' }}</p>
+            <ng-container *ngIf="resumoAvaliacoes as resumo; else semResumo">
+              <span class="nota-numero">{{ resumo.nota.toFixed(1).replace('.', ',') }}<small class="nota-escala"> / 5</small></span>
+              <div class="estrelas-resumo" aria-hidden="true">
+                <mat-icon *ngFor="let i of [1,2,3,4,5]">{{ resumo.nota >= i ? 'star' : resumo.nota >= i - 0.5 ? 'star_half' : 'star_border' }}</mat-icon>
+              </div>
+              <p class="nota-label">{{ resumo.quantidade }} avaliações no Google</p>
+              <small class="avaliacao-data">Consulta em {{ resumo.data }} · Confira a nota atual no Google Maps.</small>
+            </ng-container>
+            <ng-template #semResumo>
+              <p class="nota-label">{{ mapsUrl ? 'Consulte as avaliações reais no Google Maps.' : 'As avaliações reais foram omitidas nesta versão demonstrativa.' }}</p>
+            </ng-template>
           </div>
-
-          <a *ngIf="mapsUrl" mat-raised-button class="btn-maps" [href]="mapsUrl" target="_blank" rel="noopener noreferrer"><mat-icon>star_outline</mat-icon> VER NO GOOGLE MAPS</a>
+          <p *ngIf="mapsUrl" class="nota-label avaliacao-fonte">O Google Maps é a fonte original. Abra a ficha para ler todos os comentários e publicar sua avaliação.</p>
+          <a *ngIf="mapsUrl" mat-raised-button class="btn-maps" [href]="mapsUrl" target="_blank" rel="noopener noreferrer"><mat-icon>star_outline</mat-icon> LER AVALIAÇÕES NO GOOGLE</a>
           <button mat-raised-button class="btn-confirmar" (click)="activeTab = 0" type="button">VOLTAR AO AGENDAMENTO</button>
 
         </div>
@@ -203,6 +221,15 @@
     <div><strong>Terça</strong><span>14h–19h</span></div>
     <div><strong>Sábado</strong><span>09h–18h</span></div>
     <div><strong>Domingo</strong><span>Fechado, salvo liberação especial</span></div>
+  </section>
+  <section class="faq-comercial" aria-label="Perguntas frequentes">
+    <h2>Perguntas frequentes</h2>
+    <details><summary>Como agendar?</summary><p>Escolha serviço, profissional, data e horário disponível, informe seus dados e confirme. Aguarde a confirmação do sistema.</p></details>
+    <details><summary>Quanto custa o atendimento?</summary><p>Consulte os valores no catálogo. Serviços marcados como “a partir de” têm preço inicial; confirme o valor final com a barbearia.</p></details>
+    <details><summary>Como alterar ou cancelar uma reserva?</summary><p>Entre em contato diretamente com a barbearia para consultar a possibilidade de alteração ou cancelamento.</p></details>
+    <details><summary>Onde encontro a barbearia?</summary><p>Veja o mapa e as rotas na aba Localização.</p></details>
+    <a *ngIf="whatsappUrl" class="contato-inline" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer"><mat-icon aria-hidden="true">chat</mat-icon> Falar pelo WhatsApp</a>
+    <a *ngIf="mapsUrl" class="contato-inline" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">Ver contato e fotos no Google Maps</a>
   </section>
   <footer class="rodape">
     <span>✂ · CUIDADO</span>

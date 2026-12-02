@@ -36,7 +36,7 @@
   gap: 6px;
   padding: 40px 20px 32px;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.8) 100%),
-    url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1600&q=80') center/cover no-repeat;
+    url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=960&q=75') center/cover no-repeat;
 }
 
 .header-icon {
@@ -420,6 +420,22 @@
   color: var(--dourado);
   font-family: 'Georgia', serif;
   line-height: 1;
+}
+
+.nota-escala {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--texto-sec);
+}
+
+.avaliacao-data {
+  font-size: .75rem;
+  color: var(--texto-sec);
+  line-height: 1.5;
+}
+
+.avaliacao-fonte {
+  text-align: center;
 }
 
 .estrelas-resumo {

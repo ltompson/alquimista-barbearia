@@ -56,6 +56,51 @@ describe('Agendamento público', () => {
     }
   });
 
+  it('valida o resumo datado e não aceita avaliações inventadas ou configuração inválida', () => {
+    catalogo();
+    const doc = document.implementation.createHTMLDocument();
+    const meta = doc.createElement('meta');
+    meta.name = 'alquimista-maps-reviews-summary';
+    doc.head.appendChild(meta);
+    const leitor = component as unknown as {
+      lerResumoAvaliacoes(doc: Document): { nota: number; quantidade: number; data: string } | null;
+    };
+    meta.content = '4.8|25|2026-01-01';
+    expect(leitor.lerResumoAvaliacoes(doc)).toBeNull();
+    Object.defineProperty(component, 'mapsUrl', { value: 'https://maps.app.goo.gl/DEMO' });
+    expect(leitor.lerResumoAvaliacoes(doc)).toEqual({ nota: 4.8, quantidade: 25, data: '01/01/2026' });
+    for (const invalido of ['6|25|2026-01-01', '5|0|2026-01-01', '4.8|25|2026-02-30', '5|25|x']) {
+      meta.content = invalido;
+      expect(leitor.lerResumoAvaliacoes(doc)).toBeNull();
+    }
+  });
+
+  it('seleciona automaticamente o único profissional ao escolher serviço e aceita apenas horário retornado', () => {
+    catalogo();
+    component.selecionarServico(7);
+    http.expectOne(api + '/dias-disponiveis/barbeiro/27').flush([]);
+    http.expectOne(api + '/agendamentos/dias-bloqueados?barbeiroId=27').flush([]);
+    expect(component.form.get('barbeiroId')?.value).toBe(27);
+    expect(component.form.get('servicoId')?.value).toBe(7);
+    component.form.get('data')!.setValue(segunda());
+    http.expectOne(r => r.url === api + '/agendamentos/disponiveis').flush(['11:15:00','18:15:00']);
+    component.selecionarHorario('11:30:00');
+    expect(component.form.get('horario')?.value).toBe('');
+    component.selecionarHorario('11:15:00');
+    expect(component.form.get('horario')?.value).toBe('11:15:00');
+    expect(component.horariosTurno(18,24)).toEqual(['18:15:00']);
+  });
+
+  it('mantém a escolha visível no catálogo compacto e exibe todos os serviços ao expandir', () => {
+    catalogo();
+    component.servicos = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, nome: 'Serviço ' + (i + 1), preco: 35, duracaoMinutos: 30, ativo: true }));
+    expect(component.servicosVisiveis.length).toBe(4);
+    component.form.get('servicoId')!.setValue(14);
+    expect(component.servicosVisiveis.map(s => s.id)).toContain(14);
+    component.catalogoExpandido = true;
+    expect(component.servicosVisiveis.length).toBe(14);
+  });
+
   function selecionar() {
     catalogo();
     component.form.get('barbeiroId')!.setValue(27);

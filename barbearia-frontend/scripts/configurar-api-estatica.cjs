@@ -38,6 +38,31 @@ if (embed) {
   if (!marcador.test(resultado)) throw new Error('Marcador de mapa incorporado não encontrado.');
   resultado = resultado.replace(marcador, '<meta name="alquimista-maps-embed-url" content="' + destino.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">');
 }
+const reviews = process.env.MAPS_REVIEWS_SUMMARY?.trim();
+if (reviews) {
+  const match = /^(0(?:\.\d)?|[1-4](?:\.\d)?|5(?:\.0)?)[|]([1-9]\d{0,8})[|](\d{4}-\d{2}-\d{2})$/.exec(reviews);
+  if (!maps || !match || Number.isNaN(Date.parse(match[3])) || new Date(match[3]).toISOString().slice(0, 10) !== match[3])
+    throw new Error('MAPS_REVIEWS_SUMMARY deve conter nota|quantidade|AAAA-MM-DD, com MAPS_URL configurado.');
+  const marcador = /<meta\s+name="alquimista-maps-reviews-summary"\s+content(?:=""|='')?\s*\/?\s*>/;
+  if (!marcador.test(resultado)) throw new Error('Marcador de avaliações não encontrado.');
+  resultado = resultado.replace(marcador, '<meta name="alquimista-maps-reviews-summary" content="' + reviews + '">');
+}
+const address = process.env.BUSINESS_ADDRESS?.trim();
+const site = process.env.SITE_URL?.trim();
+const htmlEscape = v => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+if (address) {
+  if (!maps || address.length > 250 || /[\r\n]/.test(address)) throw new Error('BUSINESS_ADDRESS deve ser um endereço comercial de uma linha.');
+  const marcador = /<meta\s+name="alquimista-business-address"\s+content(?:=""|='')?\s*\/?\s*>/;
+  if (!marcador.test(resultado)) throw new Error('Marcador de endereço não encontrado.');
+  resultado = resultado.replace(marcador, () => '<meta name="alquimista-business-address" content="' + htmlEscape(address) + '">');
+}
+if (site) {
+  const url = new URL(site);
+  if (url.protocol !== 'https:' || url.pathname !== '/' || url.username || url.password || url.search || url.hash) throw new Error('SITE_URL deve ser uma origem pública HTTPS.');
+  const jsonld = {'@context':'https://schema.org','@type':'HairSalon',name:'Alquimista Barbearia',url:url.href};
+  if (address) jsonld.address = {'@type':'PostalAddress',streetAddress:address,addressCountry:'BR'};
+  resultado = resultado.replace('</head>', () => '<link rel="canonical" href="' + htmlEscape(url.href) + '"><meta property="og:url" content="' + htmlEscape(url.href) + '"><script type="application/ld+json">' + JSON.stringify(jsonld).replace(/</g, '\\u003c') + '</script></head>');
+}
 const whatsapp = process.env.WHATSAPP_URL?.trim();
 if (whatsapp) {
   const destino = new URL(whatsapp);

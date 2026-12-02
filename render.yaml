@@ -39,6 +39,12 @@ services:
         sync: false
       - key: MAPS_EMBED_URL
         sync: false
+      - key: MAPS_REVIEWS_SUMMARY
+        sync: false
+      - key: BUSINESS_ADDRESS
+        sync: false
+      - key: SITE_URL
+        sync: false
       - key: WHATSAPP_URL
         sync: false
     routes:

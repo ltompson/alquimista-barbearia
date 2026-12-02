@@ -69,10 +69,85 @@ export class Agendamento {
   private consultaCalendario?: Subscription;
   private destroyRef = inject(DestroyRef);
   activeTab: number = 0;
+  readonly enderecoComercial = inject(DOCUMENT).querySelector('meta[name="alquimista-business-address"]')?.getAttribute('content')?.trim() || null;
+  catalogoExpandido = false;
+  readonly limiteCatalogo = 4;
+  get servicosVisiveis(): Servico[] {
+    if (this.catalogoExpandido) return this.servicos;
+    const iniciais = this.servicos.slice(0, this.limiteCatalogo);
+    const selecionado = this.servicoSelecionado;
+    return selecionado && !iniciais.includes(selecionado) ? [...iniciais.slice(0, this.limiteCatalogo - 1), selecionado] : iniciais;
+  }
+
+  nomeExibicao(servico: Servico): string {
+    return servico.nome.replace(/\s*\(a partir(?: de)?\)\s*$/i, '');
+  }
+
+  readonly turnos = [{ nome: 'Manhã', inicio: 0, fim: 12 }, { nome: 'Tarde', inicio: 12, fim: 18 }, { nome: 'Noite', inicio: 18, fim: 24 }];
+
+  iniciarAgendamento() {
+    this.activeTab = 0;
+    afterNextRender(() => {
+      this.bookingTitle?.nativeElement.focus();
+      this.bookingTitle?.nativeElement.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }, { injector: this.injector });
+  }
+
+  @ViewChild('bookingTitle') private bookingTitle?: ElementRef<HTMLElement>;
+
+  selecionarServico(id: number | undefined) {
+    if (!id || this.enviando || this.carregandoCatalogo || !this.servicos.some(s => s.id === id)) return;
+    if (this.barbeiros.length === 1 && this.barbeiros[0].id && !this.form.get('barbeiroId')?.value)
+      this.form.get('barbeiroId')?.setValue(this.barbeiros[0].id);
+    if (this.form.get('servicoId')?.value !== id) this.form.get('servicoId')?.setValue(id);
+  }
+
+  precoInicial(servico: Servico): boolean {
+    return /a partir/i.test(servico.nome);
+  }
+
+  horariosTurno(inicio: number, fim: number): string[] {
+    return this.horariosDisponiveis.filter(h => {
+      const hora = Number(h.split(':')[0]);
+      return hora >= inicio && hora < fim;
+    });
+  }
+
+  selecionarHorario(horario: string) {
+    if (!this.enviando && !this.carregandoHorarios && this.horariosDisponiveis.includes(horario))
+      this.form.get('horario')?.setValue(horario);
+  }
+
+  baixarCalendario() {
+    if (!this.ultimaReserva) return;
+    const r = this.ultimaReserva;
+    const inicio = new Date(this.formatarData(r.data) + 'T' + r.horario + ':00-03:00');
+    const fim = new Date(inicio.getTime() + 30 * 60000);
+    const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const escape = (v: string) => v.replace(/\\/g, '\\\\').replace(/[\r\n]+/g, '\\n').replace(/[,;]/g, x => '\\' + x);
+    const conteudo = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Alquimista//Agendamento//PT-BR','BEGIN:VEVENT',
+      'UID:' + crypto.randomUUID() + '@alquimista', 'DTSTAMP:' + utc(new Date()),
+      'DTSTART:' + utc(inicio), 'DTEND:' + utc(fim),
+      'SUMMARY:' + escape('Alquimista Barbearia - ' + r.servico),
+      'DESCRIPTION:' + escape('Atendimento com ' + r.profissional),
+      'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+    const url = URL.createObjectURL(new Blob([conteudo], { type: 'text/calendar;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'agendamento-alquimista.ics'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   private themeService = inject(ThemeService);
   readonly mapsUrl = this.lerLocalizacao(inject(DOCUMENT));
   readonly mapsEmbedUrl = this.lerMapaIncorporado(inject(DOCUMENT), inject(DomSanitizer));
+  readonly resumoAvaliacoes = this.lerResumoAvaliacoes(inject(DOCUMENT));
   readonly whatsappUrl = this.lerWhatsApp(inject(DOCUMENT));
+
+  private lerResumoAvaliacoes(doc: Document): { nota: number; quantidade: number; data: string } | null {
+    const valor = doc.querySelector('meta[name="alquimista-maps-reviews-summary"]')?.getAttribute('content')?.trim() ?? '';
+    const match = /^(0(?:\.\d)?|[1-4](?:\.\d)?|5(?:\.0)?)[|]([1-9]\d{0,8})[|](\d{4}-\d{2}-\d{2})$/.exec(valor);
+    if (!this.mapsUrl || !match || Number.isNaN(Date.parse(match[3])) ||
+        new Date(match[3]).toISOString().slice(0, 10) !== match[3]) return null;
+    return { nota: Number(match[1]), quantidade: Number(match[2]), data: match[3].split('-').reverse().join('/') };
+  }
 
   private lerMapaIncorporado(doc: Document, sanitizer: DomSanitizer): SafeResourceUrl | null {
     const valor = doc.querySelector('meta[name="alquimista-maps-embed-url"]')?.getAttribute('content')?.trim();
@@ -95,9 +170,9 @@ export class Agendamento {
       const url = new URL(valor);
       if (url.username || url.password || url.hash) return null;
       const curto = url.origin === 'https://wa.me' &&
-        /^\/(?:[1-9]\d{7,14}|message\/[A-Za-z0-9]+)$/.test(url.pathname) && !url.search;
+        /^\/(?:55\d{10,11}|message\/[A-Za-z0-9]+)$/.test(url.pathname) && !url.search;
       const compartilhado = url.origin === 'https://api.whatsapp.com' && url.pathname === '/send/' &&
-        /^[1-9]\d{7,14}$/.test(url.searchParams.get('phone') ?? '') &&
+        /^55\d{10,11}$/.test(url.searchParams.get('phone') ?? '') &&
         [...url.searchParams.keys()].every(k => ['phone', 'text', 'type', 'app_absent'].includes(k)) &&
         url.searchParams.getAll('phone').length === 1 && !url.searchParams.get('text');
       return curto || compartilhado ? url.href : null;
