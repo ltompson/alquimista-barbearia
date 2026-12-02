@@ -1,0 +1,627 @@
+/* ═══════════════════════════════════════════════════════════════
+   ALQUIMISTA BARBEARIA — agendamento.css
+   Tema dark luxury dourado com suporte a tema claro
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. VARIÁVEIS ───────────────────────────────────────────── */
+:root {
+  --dourado: #C9A84C;
+  --dourado-escuro: #a07830;
+  --dourado-claro: #e8c97a;
+  --fundo-card: #1e1e1e;
+  --fundo-campo: #252525;
+  --borda: rgba(201, 168, 76, 0.25);
+  --texto: #e0e0e0;
+  --texto-sec: #888;
+}
+
+/* ── 2. LAYOUT GERAL ────────────────────────────────────────── */
+.container {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #0f0f0f 0%, #1a1a1a 50%, #0f0c06 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px 32px;
+}
+
+/* ── 3. CABEÇALHO ───────────────────────────────────────────── */
+.header {
+  text-align: center;
+  width: 100%;
+  margin-bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 20px 32px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.8) 100%),
+    url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1600&q=80') center/cover no-repeat;
+}
+
+.header-icon {
+  color: var(--dourado) !important;
+  font-size: 2.5rem !important;
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  margin-bottom: 4px;
+}
+.header h1 {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: 6px;
+  font-family: 'Georgia', serif;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.header-separador {
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--dourado), transparent);
+  margin: 4px 0;
+}
+
+.header .subtitle {
+  color: var(--dourado);
+  font-size: 0.72rem;
+  margin: 0;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+.btn-tema {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  padding: 7px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(201, 168, 76, 0.5);
+  background: rgba(201, 168, 76, 0.1);
+  color: var(--dourado);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-family: 'Georgia', serif;
+}
+
+.btn-tema:hover {
+  background: rgba(201, 168, 76, 0.22);
+  border-color: var(--dourado);
+}
+
+/* ── 4. CARD PRINCIPAL ──────────────────────────────────────── */
+.card {
+  background: var(--fundo-card);
+  border-radius: 16px;
+  padding: 28px 28px 24px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 8px 48px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--borda);
+  border: 1px solid var(--borda);
+}
+
+/* ── 5. TÍTULO DO CARD ──────────────────────────────────────── */
+.card-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.card-titulo h2 {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--dourado);
+  margin: 0;
+  white-space: nowrap;
+  letter-spacing: 3px;
+  font-family: 'Georgia', serif;
+}
+
+.linha-decorativa {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--dourado), transparent);
+  opacity: 0.5;
+}
+
+/* ── 6. ABAS ────────────────────────────────────────────────── */
+.barbearia-tabs ::ng-deep .mat-mdc-tab-header {
+  background: transparent;
+  border-bottom: 1px solid var(--borda);
+  margin-bottom: 0;
+  --mat-tab-header-pagination-icon-color: transparent;
+}
+
+.barbearia-tabs ::ng-deep .mat-mdc-tab-header-pagination {
+  display: none !important;
+}
+
+.barbearia-tabs ::ng-deep .mat-mdc-tab {
+  min-width: 0;
+  flex: 1;
+  opacity: 0.75;
+  transition: opacity 0.3s;
+}
+
+.barbearia-tabs ::ng-deep .mat-mdc-tab.mdc-tab--active {
+  opacity: 1;
+}
+
+.barbearia-tabs ::ng-deep .mdc-tab__content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dourado) !important;
+}
+
+.barbearia-tabs ::ng-deep .mdc-tab__text-label {
+  color: var(--dourado) !important;
+}
+
+.barbearia-tabs ::ng-deep .mat-mdc-tab .mat-icon {
+  color: var(--dourado);
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.barbearia-tabs ::ng-deep .mdc-tab-indicator__content--underline {
+  border-color: var(--dourado) !important;
+  border-width: 2px !important;
+}
+
+.barbearia-tabs ::ng-deep .mat-mdc-tab .mat-ripple-element {
+  background: rgba(201, 168, 76, 0.1);
+}
+
+.barbearia-tabs ::ng-deep .mat-mdc-tab-body-content {
+  overflow: hidden !important;
+}
+
+.tab-label {
+  font-family: 'Georgia', serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+/* ── 7. CONTEÚDO DAS ABAS ───────────────────────────────────── */
+.tab-content {
+  padding: 20px 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ── 8. CAMPOS DO FORMULÁRIO ────────────────────────────────── */
+.full-width {
+  width: 100%;
+}
+
+.full-width ::ng-deep .mdc-notched-outline__leading,
+.full-width ::ng-deep .mdc-notched-outline__notch,
+.full-width ::ng-deep .mdc-notched-outline__trailing {
+  border-color: var(--borda) !important;
+}
+
+.full-width ::ng-deep .mat-mdc-form-field-flex {
+  background: var(--fundo-campo);
+}
+
+.full-width ::ng-deep .mat-mdc-form-field.mat-focused .mdc-notched-outline__leading,
+.full-width ::ng-deep .mat-mdc-form-field.mat-focused .mdc-notched-outline__notch,
+.full-width ::ng-deep .mat-mdc-form-field.mat-focused .mdc-notched-outline__trailing {
+  border-color: var(--dourado) !important;
+}
+
+.full-width ::ng-deep .mat-mdc-floating-label,
+.full-width ::ng-deep .mdc-floating-label {
+  color: var(--dourado) !important;
+}
+
+.full-width ::ng-deep input,
+.full-width ::ng-deep .mat-mdc-select-value {
+  color: var(--texto) !important;
+}
+
+.full-width ::ng-deep .mat-mdc-select-arrow {
+  color: var(--dourado) !important;
+}
+
+.full-width ::ng-deep .mat-mdc-form-field-hint {
+  color: var(--dourado);
+  opacity: 0.7;
+  font-size: 0.75rem;
+}
+
+/* ── 9. BOTÃO CONFIRMAR ─────────────────────────────────────── */
+.btn-confirmar {
+  width: 100%;
+  height: 50px !important;
+  background: linear-gradient(135deg, var(--dourado-escuro), var(--dourado), var(--dourado-claro)) !important;
+  color: #1a1100 !important;
+  font-family: 'Georgia', serif !important;
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
+  letter-spacing: 2px !important;
+  border-radius: 6px !important;
+  border: none !important;
+  margin-top: 4px;
+  box-shadow: 0 4px 20px rgba(201, 168, 76, 0.3) !important;
+  transition: all 0.3s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  text-decoration: none;
+}
+
+.btn-confirmar:hover {
+  box-shadow: 0 6px 30px rgba(201, 168, 76, 0.5) !important;
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.btn-confirmar mat-icon {
+  color: #1a1100 !important;
+}
+
+/* ── 10. ABA LOCALIZAÇÃO ────────────────────────────────────── */
+.loc-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.loc-icon-grande {
+  color: var(--dourado);
+  font-size: 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.loc-titulo {
+  margin: 0;
+  color: var(--dourado);
+  font-family: 'Georgia', serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.loc-subtitulo {
+  margin: 2px 0 0;
+  color: var(--texto-sec);
+  font-size: 0.78rem;
+}
+
+.mapa-container {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+}
+
+.endereco-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  background: var(--fundo-campo);
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+}
+
+.endereco-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.endereco-info mat-icon {
+  color: var(--dourado);
+}
+
+.endereco-info strong {
+  display: block;
+  color: var(--texto);
+  font-size: 0.85rem;
+}
+
+.endereco-info p {
+  margin: 2px 0 0;
+  color: var(--texto-sec);
+  font-size: 0.75rem;
+}
+
+.btn-maps {
+  color: var(--dourado) !important;
+  border-color: var(--borda) !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 1px !important;
+  white-space: nowrap;
+  font-family: 'Georgia', serif !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  text-decoration: none;
+}
+
+.btn-maps:hover {
+  border-color: var(--dourado) !important;
+  background: rgba(201, 168, 76, 0.08) !important;
+}
+
+.divider-dourado {
+  border-color: var(--borda) !important;
+}
+
+.como-chegar {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.como-chegar mat-icon {
+  color: var(--dourado);
+  margin-top: 2px;
+}
+
+.como-chegar strong {
+  display: block;
+  color: var(--texto);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+
+.como-chegar p {
+  margin: 0;
+  color: var(--texto-sec);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+/* ── 11. ABA AVALIAÇÕES ─────────────────────────────────────── */
+.avaliacao-resumo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  background: var(--fundo-campo);
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+}
+
+.nota-numero {
+  font-size: 3.2rem;
+  font-weight: 900;
+  color: var(--dourado);
+  font-family: 'Georgia', serif;
+  line-height: 1;
+}
+
+.estrelas-resumo {
+  display: flex;
+  gap: 2px;
+  margin: 8px 0 4px;
+}
+
+.estrelas-resumo mat-icon {
+  color: var(--dourado);
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+}
+
+.nota-label {
+  margin: 0;
+  color: var(--texto-sec);
+  font-size: 0.75rem;
+}
+
+.btn-avaliar {
+  width: 100%;
+  height: 44px !important;
+  color: var(--dourado) !important;
+  border-color: var(--borda) !important;
+  font-family: 'Georgia', serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  border-radius: 6px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  text-decoration: none;
+}
+
+.btn-avaliar:hover {
+  border-color: var(--dourado) !important;
+  background: rgba(201, 168, 76, 0.08) !important;
+}
+
+/* ── 12. RODAPÉ ─────────────────────────────────────────────── */
+.rodape {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--texto-sec);
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  opacity: 0.6;
+}
+
+/* ── 13. RESPONSIVIDADE MOBILE ──────────────────────────────── */
+@media (max-width: 600px) {
+  .container {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .header {
+    padding: 28px 16px 24px;
+    margin-bottom: 0;
+  }
+
+  .header h1 {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+  }
+
+  .card {
+    border-radius: 0;
+    min-height: calc(100vh - 180px);
+    max-width: 100%;
+    padding: 20px 14px 24px;
+    box-shadow: none;
+  }
+
+  .tab-label {
+    display: none;
+  }
+
+  .barbearia-tabs ::ng-deep .mat-mdc-tab .mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+
+  .endereco-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .btn-maps {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .rodape {
+    padding: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .header h1 {
+    font-size: 1.25rem;
+  }
+
+  .card {
+    padding: 16px 12px 20px;
+  }
+}
+
+/* Tesoura sempre dourada */
+app-agendamento .header-icon {
+  color: #C9A84C !important;
+}
+
+
+/* Composição editorial e agenda responsiva */
+:host {
+  --fundo-card: var(--card-bg);
+  --fundo-campo: var(--campo-bg);
+  --borda: var(--card-borda);
+  display: block;
+}
+.container {
+  display: grid;
+  grid-template-columns: minmax(0, 490px) minmax(0, 620px);
+  grid-template-areas: "hero booking" "hours booking" "footer footer";
+  justify-content: center;
+  align-items: start;
+  align-content: start;
+  gap: 22px;
+  padding: clamp(22px, 4vw, 64px) clamp(16px, 4vw, 48px);
+  background: radial-gradient(ellipse at 5% 0%, #3a2b14 0, transparent 45%), #121211;
+}
+.header {
+  grid-area: hero;
+  min-height: 350px;
+  border-radius: 20px;
+  border: 1px solid #574327;
+  justify-content: center;
+  padding: 40px 26px;
+  gap: 14px;
+}
+.header h1 { max-width: 390px; font-size: clamp(1.8rem, 3.1vw, 3.1rem); letter-spacing: .06em; line-height: 1.05; }
+.hero-copy { max-width: 300px; line-height: 1.65; font-size: .97rem; color: #ece4d4; margin: 6px 0; }
+.header .subtitle { color: #f1d38c; letter-spacing: .22em; }
+.card { grid-area: booking; max-width: none; min-width: 0; padding: clamp(18px, 3vw, 34px); border-radius: 20px; }
+.card-titulo h2 { font-size: .85rem; letter-spacing: .13em; }
+.booking-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.booking-intro, .booking-status, .booking-form .btn-confirmar { grid-column: 1 / -1; }
+.booking-intro { margin: 4px 0 10px; }
+.eyebrow { display: block; color: var(--dourado-escuro); font-size: .72rem; font-weight: 800; letter-spacing: .17em; }
+.booking-intro h3 { color: var(--texto); font: 700 clamp(1.55rem, 2.8vw, 2rem)/1.2 Georgia, serif; margin: 10px 0 8px; }
+.booking-intro p, .nota-label { color: var(--texto-sec); font-size: .9rem; line-height: 1.5; margin: 0; }
+.booking-status { color: var(--texto); font-size: .88rem; background: var(--fundo-campo); border: 1px solid var(--borda); border-radius: 8px; padding: 12px; margin: 0 0 8px; }
+.booking-status button { color: var(--dourado-escuro); }
+.btn-confirmar:disabled { opacity: .5; cursor: not-allowed; box-shadow: none !important; transform: none; }
+.expediente { grid-area: hours; display: grid; gap: 12px; background: #1d1b18; color: #f3ebde; padding: 24px; border: 1px solid #4f3d20; border-radius: 16px; }
+.expediente .eyebrow { color: #e8c97a; margin-bottom: 5px; }
+.expediente > div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #39332a; font-size: .86rem; line-height: 1.4; }
+.expediente > div:last-child { border: 0; padding-bottom: 0; }
+.expediente > div > span { text-align: right; color: #d8cdbc; }
+.rodape { grid-area: footer; justify-content: center; margin: 4px 0; color: #c1b29a; opacity: 1; }
+.avaliacao-resumo { gap: 10px; text-align: center; }
+.full-width { min-width: 0; }
+@media (max-width: 850px) {
+  .container { grid-template-columns: minmax(0, 620px); grid-template-areas: "hero" "booking" "hours" "footer"; padding: 16px; gap: 16px; }
+  .header { min-height: 245px; }
+  .card { min-height: 0; width: 100%; }
+}
+@media (max-width: 540px) {
+  .container { padding: 12px; }
+  .header { min-height: 220px; }
+  .header h1 { font-size: 1.8rem; }
+  .booking-form { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .card { padding: 17px 14px; }
+  .barbearia-tabs ::ng-deep .mdc-tab__content { flex-direction: column; gap: 4px; }
+  .tab-label { display: inline; font-size: .51rem; letter-spacing: 0; }
+  .barbearia-tabs ::ng-deep .mat-mdc-tab { padding: 0 3px; }
+  .btn-confirmar { font-size: .72rem !important; letter-spacing: 1px !important; }
+  .expediente { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-confirmar, .btn-tema { transition: none !important; }
+}
+
+:host-context(.dark-theme) .booking-intro .eyebrow { color: #e8c97a; }
+:host-context(.dark-theme) .booking-intro p { color: #b9b7b2; }
+@media (max-width: 540px) {
+  :host .container .header { padding: 24px 16px !important; gap: 8px; }
+  .barbearia-tabs ::ng-deep .mdc-tab__text-label { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .tab-label { font-family: Arial, sans-serif; font-size: .57rem; letter-spacing: 0; white-space: nowrap; }
+  .btn-confirmar { line-height: 1.2 !important; }
+}
+
+/* Contraste do tema claro: dourado escuro sobre superfícies brancas. */
+:host-context(body:not(.dark-theme)) .barbearia-tabs ::ng-deep .mdc-tab__text-label,
+:host-context(body:not(.dark-theme)) .barbearia-tabs ::ng-deep .mat-icon,
+:host-context(body:not(.dark-theme)) .full-width ::ng-deep .mdc-floating-label,
+:host-context(body:not(.dark-theme)) .full-width ::ng-deep .mat-mdc-form-field-hint {
+  color: #745423 !important;
+  opacity: 1 !important;
+}
+:host-context(body:not(.dark-theme)) .barbearia-tabs ::ng-deep .mat-mdc-tab { opacity: 1; }
+:host-context(body:not(.dark-theme)) .booking-intro .eyebrow { color: #745423; }
+
+
+/* Feedback progressivo de retomada; os campos pessoais continuam interativos. */
+.catalogo-preparando{display:flex;align-items:flex-start;gap:12px;grid-column:1/-1}
+.catalogo-preparando p{margin:5px 0 0;line-height:1.45;font-size:.85rem}
+.catalogo-indicador{flex:0 0 18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:catalogo-giro 1s linear infinite;margin-top:2px}
+@keyframes catalogo-giro{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.catalogo-indicador{animation:none}}

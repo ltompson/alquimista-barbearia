@@ -1,0 +1,191 @@
+<!--
+  Página pública de agendamento da Alquimista Barbearia
+  3 abas: Agendamento | Localização | Avaliações
+-->
+<main class="container" role="main">
+
+  <!-- Cabeçalho -->
+  <header class="header" role="banner">
+    <mat-icon class="header-icon">content_cut</mat-icon>
+    <h1>ALQUIMISTA BARBEARIA</h1>
+    <div class="header-separador"></div>
+    <p class="subtitle">Estilo em cada detalhe</p>
+    <p class="hero-copy">Escolha o profissional e reserve seu horário sem precisar sair de casa.</p>
+    <button type="button" class="btn-tema" (click)="toggleTema()" [attr.aria-label]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'">
+      <span aria-hidden="true">{{ temaEscuro ? '☀️' : '🌙' }}</span>
+      {{ temaEscuro ? 'Tema Claro' : 'Tema Escuro' }}
+    </button>
+  </header>
+
+  <!-- Card principal -->
+  <div class="card">
+
+    <!-- Título do card -->
+    <div class="card-titulo">
+      <div class="linha-decorativa"></div>
+      <h2>NOVO AGENDAMENTO</h2>
+      <div class="linha-decorativa"></div>
+    </div>
+
+    <!-- ABAS -->
+    <mat-tab-group class="barbearia-tabs" animationDuration="300ms" [(selectedIndex)]="activeTab">
+
+      <!-- ══════════════════════════════════ -->
+      <!-- ABA 1: AGENDAMENTO                 -->
+      <!-- ══════════════════════════════════ -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>calendar_month</mat-icon>
+          <span class="tab-label">AGENDAMENTO</span>
+        </ng-template>
+
+        <form [formGroup]="form" (ngSubmit)="confirmar()" aria-label="Formulário de agendamento">
+          <div class="tab-content booking-form">
+            <div class="booking-intro"><span class="eyebrow">RESERVA ONLINE</span><h3>Seu próximo corte começa aqui.</h3><p>Escolha seu profissional, serviço e horário. Cada reserva ocupa 30 minutos.</p></div>
+            <div class="booking-status catalogo-preparando" role="status" *ngIf="carregandoCatalogo"><span class="catalogo-indicador" aria-hidden="true"></span><div><strong>Preparando sua agenda…</strong><p>Você já pode preencher seu nome e telefone. Os profissionais e serviços aparecerão assim que a agenda estiver disponível.</p></div></div>
+            <div class="booking-status" role="alert" *ngIf="erroCatalogo">A agenda demorou para responder. Seus dados permanecem no formulário; tente novamente. <button type="button" mat-button (click)="carregarCatalogo()">Tentar novamente</button></div>
+            <p class="booking-status" *ngIf="!carregandoCatalogo && !erroCatalogo && (!barbeiros.length || !servicos.length)">Não há profissionais ou serviços disponíveis no momento.</p>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Seu nome</mat-label>
+              <input matInput type="text" formControlName="nomeCliente" placeholder="Ex: João Silva"
+                autocomplete="name" maxlength="100">
+              <mat-error>Informe seu nome (até 100 caracteres).</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Seu telefone</mat-label>
+              <input matInput type="tel" formControlName="telefoneCliente" placeholder="Ex: (86) 99999-9999"
+                autocomplete="tel" inputmode="tel">
+              <mat-error>Informe um telefone brasileiro com DDD.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Barbeiro</mat-label>
+              <mat-select formControlName="barbeiroId">
+                <mat-option *ngFor="let b of barbeiros" [value]="b.id">{{ b.nome }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Serviço</mat-label>
+              <mat-select formControlName="servicoId">
+                <mat-option *ngFor="let s of servicos" [value]="s.id">
+                  {{ s.nome }} — R$ {{ s.preco | number:'1.2-2' }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width" style="cursor:pointer">
+              <mat-label>Data</mat-label>
+              <input matInput [matDatepicker]="picker" formControlName="data" (click)="picker.open()" readonly
+                style="cursor:pointer" [matDatepickerFilter]="filtroDataFn" [min]="hoje">
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker [disabled]="!calendarioPronto || enviando"></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Horário</mat-label>
+              <mat-select formControlName="horario">
+                <mat-optgroup label="——— MANHÃ ———" *ngIf="horariosManha().length > 0">
+                  <mat-option *ngFor="let h of horariosManha()" [value]="h">{{ h.substring(0, 5) }}</mat-option>
+                </mat-optgroup>
+                <mat-optgroup label="——— TARDE ———" *ngIf="horariosTarde().length > 0">
+                  <mat-option *ngFor="let h of horariosTarde()" [value]="h">{{ h.substring(0, 5) }}</mat-option>
+                </mat-optgroup>
+                <mat-optgroup label="——— NOITE ———" *ngIf="horariosNoite().length > 0">
+                  <mat-option *ngFor="let h of horariosNoite()" [value]="h">{{ h.substring(0, 5) }}</mat-option>
+                </mat-optgroup>
+              </mat-select>
+              <mat-hint *ngIf="carregandoHorarios">Consultando agenda…</mat-hint>
+              <mat-hint *ngIf="!carregandoHorarios && !erroHorarios && !horariosDisponiveis.length">{{ form.value.data && form.value.servicoId && form.value.barbeiroId ? 'Nenhum horário disponível nesta data.' : 'Escolha profissional, serviço e data.' }}</mat-hint>
+            </mat-form-field>
+
+            <div class="booking-status" role="alert" *ngIf="erroHorarios">Não foi possível consultar os horários. <button type="button" mat-button (click)="onDataOuBarbeiroChange()">Tentar novamente</button></div>
+            <button mat-raised-button class="btn-confirmar" type="submit" aria-label="Confirmar agendamento" [disabled]="enviando || carregandoHorarios || carregandoCatalogo || erroCatalogo || form.invalid">
+              <mat-icon>event_available</mat-icon>
+              {{ enviando ? 'CONFIRMANDO…' : 'CONFIRMAR AGENDAMENTO' }}
+            </button>
+
+          </div>
+        </form>
+      </mat-tab>
+
+      <!-- ══════════════════════════════════ -->
+      <!-- ABA 2: LOCALIZAÇÃO                 -->
+      <!-- ══════════════════════════════════ -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>location_on</mat-icon>
+          <span class="tab-label">LOCALIZAÇÃO</span>
+        </ng-template>
+
+        <div class="tab-content">
+
+          <div class="loc-header">
+            <mat-icon class="loc-icon-grande">location_on</mat-icon>
+            <div>
+              <h3 class="loc-titulo">Nossa Localização</h3>
+              <p class="loc-subtitulo">Encontre a Alquimista Barbearia</p>
+            </div>
+          </div>
+
+          <!-- A localização real não integra a versão pública de portfólio. -->
+          <div class="endereco-box">
+            <div class="endereco-info">
+              <mat-icon>location_on</mat-icon>
+              <div><strong>Localização demonstrativa</strong><p>Endereço omitido na versão pública de portfólio.</p></div>
+            </div>
+          </div>
+
+          <!-- Botão voltar para agendamento -->
+          <button mat-raised-button class="btn-confirmar" (click)="activeTab = 0" type="button">
+            <mat-icon>calendar_month</mat-icon>
+            FAZER AGENDAMENTO
+          </button>
+
+        </div>
+      </mat-tab>
+
+      <!-- ══════════════════════════════════ -->
+      <!-- ABA 3: AVALIAÇÕES                  -->
+      <!-- ══════════════════════════════════ -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>star</mat-icon>
+          <span class="tab-label">AVALIAÇÕES</span>
+        </ng-template>
+
+        <div class="tab-content">
+
+          <div class="avaliacao-resumo">
+            <mat-icon class="loc-icon-grande">star_outline</mat-icon>
+            <h3 class="loc-titulo">A opinião de quem nos visita</h3>
+            <p class="nota-label">As avaliações e os links comerciais reais foram omitidos nesta versão demonstrativa.</p>
+          </div>
+
+          <button mat-raised-button class="btn-confirmar" (click)="activeTab = 0" type="button">VOLTAR AO AGENDAMENTO</button>
+
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </div>
+
+  <!-- Rodapé -->
+  <section class="expediente" aria-label="Horários de funcionamento">
+    <span class="eyebrow">NOSSO EXPEDIENTE</span>
+    <div><strong>Seg, qua, qui e sex</strong><span>09h–12h · 14h–19h</span></div>
+    <div><strong>Terça</strong><span>14h–19h</span></div>
+    <div><strong>Sábado</strong><span>09h–18h</span></div>
+    <div><strong>Domingo</strong><span>Fechado, salvo liberação especial</span></div>
+  </section>
+  <footer class="rodape">
+    <span>✂ · CUIDADO</span>
+    <span>✦</span>
+    <span>· ESTILO ·</span>
+    <span>✦</span>
+    <span>⭐ · CONFIANÇA</span>
+  </footer>
+
+</main>

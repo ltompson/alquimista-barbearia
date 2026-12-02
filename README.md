@@ -1,0 +1,148 @@
+# Alquimista Barbearia
+
+**Sistema full-stack de agendamentos | Projeto de portfólio**
+
+Aplicação web para organizar a operação de uma barbearia: o cliente escolhe o profissional, o serviço e um horário disponível; o estabelecimento gerencia reservas, equipe, catálogo e disponibilidade em um painel administrativo.
+
+Este repositório apresenta uma versão demonstrativa, sem dados reais de clientes, senhas, tokens, backups ou histórico privado. O objetivo é demonstrar decisões de engenharia, modelagem de processos de negócio, segurança e qualidade de software.
+
+## Demonstração visual
+
+Capturas de ambientes de teste, sem dados de clientes reais.
+
+![Interface de agendamento em desktop](docs/screenshots/agendamento-desktop.jpg)
+
+[Versão responsiva para celular](docs/screenshots/agendamento-mobile.jpg) · [Painel administrativo e expediente semanal](docs/screenshots/painel-expediente.jpg)
+
+## Visão geral
+
+| Área pública | Área administrativa |
+| --- | --- |
+| Catálogo dinâmico de profissionais e serviços | Agenda e acompanhamento das reservas |
+| Seleção de data e disponibilidade real | Reagendamento transacional e cancelamento |
+| Validação de dados e confirmação pela API | Gestão de profissionais, funcionários e serviços |
+| Feedback durante indisponibilidade temporária | Bloqueios, liberações e acompanhamento de contatos |
+| Interface responsiva e temas claro/escuro | Permissões por perfil e escopo de profissional |
+
+## Tecnologias
+
+| Camada | Stack |
+| --- | --- |
+| Frontend | Angular 21, TypeScript, Angular Material, RxJS |
+| Backend | Java 17 (build com JDK 21), Spring Boot 4, Spring MVC |
+| Persistência | PostgreSQL, Spring Data JPA, Hibernate |
+| Segurança | Spring Security, JWT, BCrypt, DTOs e autorização por perfil |
+| Qualidade | JUnit, Mockito, Vitest; cenários de integração PostgreSQL |
+| Infraestrutura | Docker multi-stage, Render e Neon PostgreSQL |
+
+## Arquitetura
+
+A aplicação utiliza um monólito modular em camadas, com separação clara entre apresentação, regras de negócio e persistência. A SPA comunica-se com a API REST, e o backend permanece responsável pela integridade dos dados.
+
+```mermaid
+flowchart LR
+    U[Cliente / Equipe] --> A[Angular]
+    A -->|HTTP / JWT| C[Controllers e DTOs]
+    C --> S[Services e regras de negócio]
+    S --> R[Repositories / JPA]
+    R --> P[(PostgreSQL)]
+```
+
+### Decisões de engenharia
+
+- **Concorrência:** locks pessimistas por profissional coordenam operações concorrentes. O servidor verifica novamente a disponibilidade antes de gravar a reserva.
+- **Integridade:** reagendamentos são transacionais; o cancelamento original e a nova reserva devem ocorrer em conjunto. Reservas canceladas não ocupam a agenda.
+- **Segurança:** os perfis ADMIN e FUNCIONARIO têm escopos distintos. Endpoints públicos usam DTOs reduzidos; credenciais são externas ao código. A validação do JWT considera o estado da conta.
+- **Resiliência:** a API sinaliza indisponibilidade temporária; o frontend repete somente leituras em falhas transitórias, sem reenviar automaticamente reservas.
+- **Custo operacional:** a hospedagem estática da SPA permite abrir a interface enquanto a API e o banco retomam a operação. Pool pequeno, conexões sob demanda e ausência de keep-alive artificial respeitam os limites dos planos gratuitos.
+
+## Regras de negócio
+
+| Dia | Expediente |
+| --- | --- |
+| Segunda, quarta, quinta e sexta | 09h–12h e 14h–19h |
+| Terça | 14h–19h |
+| Sábado | 09h–18h |
+| Domingo | Fechado por padrão |
+
+As reservas novas ocupam slots de 30 minutos, independentemente da duração cadastrada do serviço. Bloqueios e reservas existentes prevalecem sobre o expediente; liberações explícitas permitem exceções. O backend rejeita horários passados, conflitos e profissionais ou serviços inativos.
+
+## API REST
+
+| Método | Rota | Acesso |
+| --- | --- | --- |
+| GET | /api/barbeiros, /api/servicos | Público |
+| GET | /api/agendamentos/disponiveis | Público |
+| POST | /api/agendamentos | Público |
+| POST | /api/auth/login | Público |
+| GET | /api/agendamentos | Autenticado, conforme perfil |
+| PATCH | /api/agendamentos/{id}/cancelar | Autenticado, conforme perfil |
+| POST | /api/agendamentos/{id}/reagendar | Autenticado, conforme perfil |
+| GET, POST, DELETE | /api/bloqueios | Administração |
+| POST, DELETE | /api/dias-disponiveis | Administração |
+
+## Estrutura do repositório
+
+```text
+agendamentos/          # Backend e testes Java
+barbearia-frontend/   # SPA Angular e testes
+docs/                  # Migrations revisadas e guia de hospedagem
+Dockerfile             # Imagem multi-stage
+render.yaml            # Blueprint gratuito
+```
+
+## Executar localmente
+
+Pré-requisitos: JDK 21, Node.js 24, npm e PostgreSQL. Use exclusivamente um banco de desenvolvimento vazio. Os scripts em `docs/migrations-proposta` devem ser revisados e aplicados na ordem V1, V2 e V4.5; a aplicação valida o schema e não executa migrations automaticamente. O catálogo e a primeira conta administrativa precisam ser configurados de forma segura; não há credenciais padrão distribuídas.
+
+Configure as variáveis de ambiente antes de iniciar o backend:
+
+| Variável | Exemplo / finalidade |
+| --- | --- |
+| DB_URL | jdbc:postgresql://localhost:5432/alquimista_dev |
+| DB_USERNAME | Usuário do banco de desenvolvimento |
+| DB_PASSWORD | Senha definida localmente |
+| JWT_SECRET | Chave aleatória forte, mantida fora do Git |
+| CORS_ORIGINS | http://localhost:4200 |
+| PORT | 8080 (padrão) |
+
+**Backend — Windows**
+
+```powershell
+cd agendamentos
+.\mvnw.cmd spring-boot:run
+```
+
+**Frontend**
+
+```bash
+cd barbearia-frontend
+npm ci
+npm start
+```
+
+Abra `http://localhost:4200`. O proxy Angular encaminha as rotas /api para o backend local.
+
+## Testes e qualidade
+
+```bash
+# Frontend
+npm test -- --watch=false
+npm run build
+```
+
+A exportação de portfólio passou em 130 testes direcionados Java, 27 testes Angular e no build estático. No backend, use o Maven Wrapper para testes unitários e de controllers. As suítes PostgreSQL são opt-in e exigem um cluster isolado de testes; nunca apontar para produção. O projeto foi exercitado em rodadas de integração real, concorrência, regras de agenda, permissões, navegador e recuperação do banco. A homologação anterior também validou o Docker sob limite de 512 MiB e a restauração de backup em ambiente descartável. Evidências e resultados devem ser interpretados conforme a versão e o ambiente testados.
+
+## Hospedagem e limitações
+
+O [guia de hospedagem gratuita](docs/NEON_FREE_DEPLOY.md) descreve Neon Free, Render Free, o modo estático, variáveis privadas e os cuidados com backup e cold start. O plano gratuito pode suspender serviços ociosos: a interface pode abrir antes da API estar pronta, mas nenhuma reserva recebe confirmação antes da resposta do servidor.
+
+A publicação em produção depende de configuração real do schema, credenciais, catálogo, CORS/TLS e homologação no destino. Nenhuma URL de produção ou credencial é prometida por este repositório.
+
+## O que este projeto demonstra
+
+Modelagem de um processo comercial, APIs REST, integração full-stack, regras de disponibilidade, consistência transacional, controle de acesso, tratamento de falhas, testes automatizados, documentação e decisões de infraestrutura orientadas a custo.
+
+## Licença
+
+Consulte [LICENSE](LICENSE).

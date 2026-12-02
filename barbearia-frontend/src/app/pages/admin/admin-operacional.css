@@ -1,0 +1,93 @@
+/* PROFISSIONAIS */
+.secao-profissionais .form-card { margin-bottom: 24px; }
+.secao-profissionais .lista-resultado { margin-top: 20px; }
+.secao-profissionais .lista-resultado .agendamento-card {
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  transition: transform .2s, border-color .2s;
+}
+.secao-profissionais .lista-resultado .agendamento-card:hover {
+  border-color: var(--dourado);
+  transform: translateY(-1px);
+}
+.secao-profissionais .lista-resultado .ag-acoes { gap: 10px; }
+@media (max-width: 600px) {
+  .secao-profissionais .lista-resultado .agendamento-card {
+    padding: 14px;
+    gap: 12px;
+  }
+  .secao-profissionais .lista-resultado .ag-acoes {
+    width: 100%;
+    align-items: flex-start;
+  }
+}
+
+/* REFINAMENTO VISUAL — PROFISSIONAIS */
+.secao-profissionais .form-card{max-width:620px;padding:26px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.secao-profissionais .form-titulo{font-size:1rem;letter-spacing:1px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--card-borda)}
+.secao-profissionais .lista-resultado{max-width:900px;margin-top:28px}
+.secao-profissionais .lista-titulo{font-size:.9rem;letter-spacing:.8px;padding-bottom:12px;border-bottom:1px solid var(--card-borda)}
+.secao-profissionais .lista-resultado .agendamento-card{min-height:88px;background:linear-gradient(110deg,var(--card-bg),rgba(201,168,76,.025));box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.secao-profissionais .ag-info{min-width:0}
+.secao-profissionais .ag-cliente{font-size:1rem;overflow-wrap:anywhere}
+.secao-profissionais .ag-detalhe{margin-top:5px;line-height:1.5}
+.secao-profissionais .ag-horario-badge{flex-shrink:0;min-width:48px;min-height:48px}
+.secao-profissionais .ag-status{white-space:nowrap}
+.secao-profissionais .ag-acoes{flex-shrink:0}
+.secao-profissionais .servico-botoes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.secao-profissionais .servico-botoes .btn-acao{min-height:32px;padding:6px 13px}
+.secao-profissionais .form-acoes{align-items:stretch;gap:12px;margin-top:10px}
+.secao-profissionais .form-acoes .btn-admin{flex:1;min-width:0}
+@media(max-width:768px){
+.secao-profissionais .form-card{padding:20px 16px}
+.secao-profissionais .lista-resultado{margin-top:24px}
+.secao-profissionais .lista-resultado .agendamento-card{min-height:auto}
+.secao-profissionais .ag-acoes{flex-wrap:wrap}
+.secao-profissionais .servico-botoes{justify-content:flex-start}
+.secao-profissionais .servico-botoes .btn-acao{flex:1 1 auto}
+}
+@media(max-width:480px){
+.secao-profissionais .form-acoes{flex-direction:column}
+.secao-profissionais .form-acoes .btn-cancelar-form{width:100%}
+}
+
+
+/* Reagendamento integrado e feedback operacional */
+.agenda-mensagem{padding:14px 16px;margin:0 0 16px;border:1px solid var(--card-borda);border-radius:12px;background:var(--card-bg);color:var(--texto);line-height:1.5}
+.agenda-erro{border-color:#b75c5c}
+.agenda-mensagem .btn-acao{margin-left:8px}
+.reagendamento-card{max-width:960px;margin:0 0 26px;padding:24px;display:grid;gap:14px;border-radius:16px}
+.reagendamento-cabecalho{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.reagendamento-eyebrow{color:var(--dourado-escuro);font-size:.72rem;font-weight:800;letter-spacing:.14em}
+.reagendamento-card .form-titulo{margin:5px 0 8px;font-size:1.25rem;letter-spacing:.04em}
+.reagendamento-resumo{color:var(--texto);line-height:1.5;margin:4px 0;overflow-wrap:anywhere}
+.reagendamento-aviso{background:var(--campo-bg);color:var(--texto);padding:12px 14px;border-left:3px solid var(--dourado);border-radius:6px;font-size:.9rem;line-height:1.5;margin:0}
+.reagendamento-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.reagendamento-campos .full-width{min-width:0}
+.reagendamento-card .form-acoes{margin-top:0}
+.reagendamento-card button:disabled,.ag-acoes button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.menu-item:focus-visible,.btn-acao:focus-visible,.btn-admin:focus-visible{outline:2px solid var(--dourado);outline-offset:3px}
+@media(max-width:600px){
+  .reagendamento-card{padding:16px;gap:10px}
+  .reagendamento-campos{grid-template-columns:minmax(0,1fr)}
+  .reagendamento-card .form-acoes{flex-wrap:wrap}
+  .reagendamento-card .form-acoes .btn-admin{flex:1 1 100%}
+}
+
+
+/* Hierarquia da equipe e controles adequados ao toque */
+.equipe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.equipe-grupo{min-width:0;padding:20px;border:1px solid var(--card-borda);border-radius:16px;background:var(--card-bg)}
+.equipe-cabecalho{margin-bottom:18px}
+.equipe-cabecalho h3{margin:0 0 6px;color:var(--dourado);font:700 1.18rem Georgia,serif}
+.equipe-cabecalho p{margin:0;color:var(--texto);font-size:.85rem;line-height:1.5}
+.equipe-grupo .form-card{max-width:none;padding:18px;margin-bottom:22px}
+.equipe-grupo .agendamento-card{flex-wrap:wrap}
+.equipe-grupo .ag-acoes{flex:1 1 100%;display:flex;flex-direction:row;justify-content:space-between;align-items:center}
+.equipe-grupo .form-acoes .btn-admin{min-height:44px;padding:10px 12px;line-height:1.35;letter-spacing:.06em}
+.secao-agendamentos .ag-status.cancelado,.secao-profissionais .ag-status.cancelado,.ag-status.cancelado{background:rgba(193,70,70,.13)!important;color:#f3a5a5!important;border-color:rgba(193,70,70,.45)!important}
+:host-context(body:not(.dark-theme)) .ag-status.cancelado{color:#9c2525!important}
+:host-context(.dark-theme) .ag-detalhe,:host-context(.dark-theme) .ag-telefone,:host-context(.dark-theme) .empty-msg{color:#b9b7b2}
+@media(max-width:1200px){.equipe-grid{grid-template-columns:minmax(0,1fr);max-width:900px}}
+@media(max-width:600px){.equipe-grupo{padding:14px}.equipe-grupo .form-card{padding:14px}.equipe-grid{gap:20px}.ag-acoes .btn-acao{min-height:36px}.equipe-grupo .form-acoes .btn-admin{font-size:.78rem}}

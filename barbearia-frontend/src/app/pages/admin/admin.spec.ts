@@ -1,0 +1,161 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Admin } from './admin';
+import { AuthService } from '../../services/auth.service';
+
+describe('Reagendamento administrativo', () => {
+  let fixture: ComponentFixture<Admin>;
+  let component: Admin;
+  let http: HttpTestingController;
+  let administrador: boolean;
+  let barbeiroVinculado: number | null;
+  const api = '/api';
+  const reserva = { id: 42, cliente: { nome: 'Cliente fictício' }, barbeiro: { nome: 'Profissional A' },
+    servico: { nome: 'Corte' }, dataHora: '2026-12-02T09:00:00', status: 'AGENDADO' };
+  const dataFutura = () => { const d = new Date(); d.setDate(d.getDate() + 2); return d; };
+
+  beforeEach(async () => {
+    administrador = true;
+    barbeiroVinculado = null;
+    await TestBed.configureTestingModule({
+      imports: [Admin],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
+        { provide: AuthService, useValue: {
+          isAdmin: () => administrador, getBarbeiroId: () => barbeiroVinculado,
+          getUsuario: () => 'teste', logout: vi.fn()
+        }}]
+    }).compileComponents();
+    fixture = TestBed.createComponent(Admin);
+    component = fixture.componentInstance;
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => { http.verify(); fixture.destroy(); });
+
+  function abrirCatalogo() {
+    component.reagendar(reserva);
+    http.expectOne(api + '/barbeiros').flush([{ id: 27, nome: 'Profissional A' }, { id: 28, nome: 'Profissional B' }]);
+    http.expectOne(api + '/servicos').flush([{ id: 7, nome: 'Corte', preco: 40, duracaoMinutos: 45 }]);
+  }
+
+  function selecionar() {
+    abrirCatalogo();
+    component.reagendamentoForm.barbeiroId = 27;
+    component.reagendamentoForm.servicoId = 7;
+    component.reagendamentoForm.data = dataFutura();
+    component.consultarReagendamento();
+    return http.expectOne(r => r.url === api + '/agendamentos/disponiveis');
+  }
+
+  it('administrador escolhe o destino e confirma uma única alteração', () => {
+    const recarregar = vi.spyOn(component, 'carregarAgendamentos').mockImplementation(() => {});
+    selecionar().flush(['14:00:00']);
+    component.reagendamentoForm.horario = '14:00:00';
+    component.confirmarReagendamento();
+    component.confirmarReagendamento();
+    const req = http.expectOne(api + '/agendamentos/42/reagendar');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ barbeiroId: 27, servicoId: 7, dataHora: expect.stringMatching(/T14:00:00$/) });
+    expect(component.enviandoReagendamento).toBe(true);
+    req.flush({ id: 43, status: 'AGENDADO' });
+    expect(component.reservaReagendada).toBeNull();
+    expect(component.mensagemAgenda).toContain('Reagendamento confirmado');
+    expect(recarregar).toHaveBeenCalledTimes(1);
+  });
+
+  it('funcionário só recebe o profissional vinculado e não envia destino alheio', () => {
+    administrador = false;
+    barbeiroVinculado = 27;
+    abrirCatalogo();
+    expect(component.profissionaisReagendamento.map(b => b.id)).toEqual([27]);
+    expect(component.reagendamentoForm.barbeiroId).toBe(27);
+    component.reagendamentoForm.barbeiroId = 28;
+    component.reagendamentoForm.servicoId = 7;
+    component.reagendamentoForm.data = dataFutura();
+    component.reagendamentoForm.horario = '14:00';
+    component.horariosReagendamento = ['14:00'];
+    component.confirmarReagendamento();
+    http.expectNone(api + '/agendamentos/42/reagendar');
+  });
+
+  it('conflito preserva formulário e recarrega horários', () => {
+    selecionar().flush(['14:00:00']);
+    component.reagendamentoForm.horario = '14:00:00';
+    component.confirmarReagendamento();
+    http.expectOne(api + '/agendamentos/42/reagendar').flush({ erro: 'Horário ocupado.' }, { status: 409, statusText: 'Conflict' });
+    http.expectOne(r => r.url === api + '/agendamentos/disponiveis').flush(['14:30:00']);
+    expect(component.reservaReagendada.id).toBe(42);
+    expect(component.erroReagendamento).toBe('Horário ocupado.');
+    expect(component.horariosReagendamento).toEqual(['14:30:00']);
+    expect(component.reagendamentoForm.horario).toBe('');
+  });
+
+  it('troca de data e fechamento cancelam consultas obsoletas', () => {
+    const primeira = selecionar();
+    const d = dataFutura(); d.setDate(d.getDate()+1);
+    component.reagendamentoForm.data = d;
+    component.consultarReagendamento();
+    expect(primeira.cancelled).toBe(true);
+    const segunda = http.expectOne(r => r.url === api + '/agendamentos/disponiveis');
+    component.fecharReagendamento();
+    expect(segunda.cancelled).toBe(true);
+    expect(component.reservaReagendada).toBeNull();
+  });
+
+  it('funcionário sem vínculo não consulta toda a agenda nem altera liberações', () => {
+    administrador = false;
+    barbeiroVinculado = null;
+    component.carregarAgendamentos();
+    expect(component.erroAgenda).toContain('não possui profissional vinculado');
+    component.criarDiaDisponivel();
+    component.deletarDiaDisponivel(10);
+    http.expectNone(api + '/agendamentos');
+    http.expectNone(api + '/dias-disponiveis');
+    http.expectNone(api + '/dias-disponiveis/10');
+  });
+  it('não confirma bloqueio com parâmetros diferentes da prévia', () => {
+    component.bloqueioForm.barbeiroId = 27;
+    component.bloqueioForm.data = dataFutura();
+    component.visualizarAfetados();
+    const previa = http.expectOne(api + '/bloqueios/previa');
+    expect(previa.request.body.barbeiroId).toBe(27);
+    previa.flush([]);
+    expect(component.previaConfirmada).toBe(true);
+    component.bloqueioForm.fim = '19:00';
+    component.criarBloqueio();
+    expect(component.previaConfirmada).toBe(false);
+    http.expectNone(api + '/bloqueios');
+  });
+
+  it('bloqueio confirmado envia uma única criação e preserva afetados', () => {
+    const dialogo = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.spyOn(component, 'carregarBloqueios').mockImplementation(() => {});
+    vi.spyOn(component, 'carregarHistoricoBloqueios').mockImplementation(() => {});
+    try {
+      component.bloqueioForm.barbeiroId = 27;
+      component.bloqueioForm.data = dataFutura();
+      component.bloqueioForm.inicio = '18:30';
+      component.bloqueioForm.fim = '19:00';
+      component.visualizarAfetados();
+      http.expectOne(api + '/bloqueios/previa').flush([]);
+      component.criarBloqueio();
+      component.criarBloqueio();
+      const req = http.expectOne(api + '/bloqueios');
+      expect(req.request.body.fim).toBe('19:00:00');
+      req.flush({ id: 19, agendamentosAfetados: [{ agendamentoId: 42, nomeCliente: 'Cliente fictício', statusContato: 'PENDENTE_CONTATO' }] });
+      expect(component.bloqueioCriadoId).toBe(19);
+      expect(component.contatosBloqueio.length).toBe(1);
+      expect(component.ocupacaoBloqueio).toBe(false);
+    } finally { dialogo.mockRestore(); }
+  });
+
+  it('recupera acompanhamento de um bloqueio anterior', () => {
+    component.consultarContatosBloqueio(19);
+    http.expectOne(api + '/bloqueios/19/afetados').flush([{ agendamentoId: 42, statusContato: 'PENDENTE_CONTATO' }]);
+    expect(component.bloqueioCriadoId).toBe(19);
+    expect(component.contatosBloqueio.length).toBe(1);
+  });
+});

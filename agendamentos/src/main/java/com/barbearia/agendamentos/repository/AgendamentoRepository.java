@@ -1,0 +1,46 @@
+package com.barbearia.agendamentos.repository;
+
+import com.barbearia.agendamentos.entity.Agendamento;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> {
+
+    @Override
+    @EntityGraph(attributePaths = {"cliente", "barbeiro", "servico"})
+    List<Agendamento> findAll();
+
+    @Override
+    @EntityGraph(attributePaths = {"cliente", "barbeiro", "servico"})
+    Optional<Agendamento> findById(Long id);
+
+    @EntityGraph(attributePaths = {"cliente", "barbeiro", "servico"})
+    List<Agendamento> findByBarbeiroId(Long barbeiroId);
+
+    @Query("select agendamento.barbeiro.id from Agendamento agendamento where agendamento.id = :id")
+    Optional<Long> findBarbeiroIdByAgendamentoId(@Param("id") Long id);
+
+    @EntityGraph(attributePaths = {"cliente", "barbeiro", "servico"})
+    List<Agendamento> findByBarbeiroIdAndDataHoraBetweenAndStatusNot(
+            Long barbeiroId,
+            LocalDateTime inicio,
+            LocalDateTime fim,
+            String status
+    );
+
+    @EntityGraph(attributePaths = {"cliente", "barbeiro", "servico"})
+    List<Agendamento> findByBarbeiroIdAndDataHoraGreaterThanEqualAndDataHoraLessThanAndStatusNot(
+            Long barbeiroId,
+            LocalDateTime inicio,
+            LocalDateTime fim,
+            String status
+    );
+}

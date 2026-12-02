@@ -1,0 +1,35 @@
+# Perfil economico: nao aplica migrations nem mantem o banco artificialmente ativo.
+spring:
+  datasource:
+    hikari:
+      minimum-idle: 0
+      maximum-pool-size: 4
+      idle-timeout: 60000
+      keepalive-time: 0
+      max-lifetime: 600000
+      connection-timeout: 20000
+      validation-timeout: 5000
+      initialization-fail-timeout: 20000
+      data-source-properties:
+        connectTimeout: 10
+        socketTimeout: 30
+        sslmode: verify-full
+        sslfactory: org.postgresql.ssl.DefaultJavaSSLFactory
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+  tomcat:
+    threads:
+      max: 30
+      min-spare: 2
+    connection-timeout: 20s
+logging:
+  level:
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: OFF
