@@ -13,5 +13,17 @@ const file = path.resolve(__dirname, '../dist/barbearia-frontend/browser/index.h
 const html = fs.readFileSync(file, 'utf8');
 const tag = /<meta\s+name="alquimista-api-origin"\s+content(?:=""|='')?\s*\/?\s*>/;
 if (!tag.test(html)) throw new Error('Marcador de configuração não encontrado no index.html.');
-fs.writeFileSync(file, html.replace(tag, '<meta name="alquimista-api-origin" content="' + url.origin + '">'));
+let resultado = html.replace(tag, '<meta name="alquimista-api-origin" content="' + url.origin + '">');
+const maps = process.env.MAPS_URL?.trim();
+if (maps) {
+  const destino = new URL(maps);
+  if (destino.origin !== 'https://maps.app.goo.gl' ||
+      !/^\/[a-zA-Z0-9]+$/.test(destino.pathname) || destino.search || destino.hash ||
+      destino.username || destino.password)
+    throw new Error('MAPS_URL deve ser um link HTTPS compartilhado pelo Google Maps.');
+  const marcador = /<meta\s+name="alquimista-maps-url"\s+content(?:=""|='')?\s*\/?\s*>/;
+  if (!marcador.test(resultado)) throw new Error('Marcador de localização não encontrado.');
+  resultado = resultado.replace(marcador, '<meta name="alquimista-maps-url" content="' + destino.href + '">');
+}
+fs.writeFileSync(file, resultado);
 console.log('Configuração estática da API aplicada.');

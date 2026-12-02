@@ -130,13 +130,18 @@
             </div>
           </div>
 
-          <!-- A localização real não integra a versão pública de portfólio. -->
+          <!-- A localização comercial é configurada no build de produção. -->
           <div class="endereco-box">
             <div class="endereco-info">
               <mat-icon>location_on</mat-icon>
-              <div><strong>Localização demonstrativa</strong><p>Endereço omitido na versão pública de portfólio.</p></div>
+              <div *ngIf="mapsUrl; else localDemo"><strong>Alquimista Barbearia</strong><p>Abra a localização no Google Maps e selecione Rotas para chegar à barbearia.</p></div>
+              <ng-template #localDemo><div><strong>Localização demonstrativa</strong><p>Endereço omitido na versão pública de portfólio.</p></div></ng-template>
             </div>
           </div>
+
+          <a *ngIf="mapsUrl" mat-raised-button class="btn-maps" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">
+            <mat-icon>directions</mat-icon> COMO CHEGAR · GOOGLE MAPS
+          </a>
 
           <!-- Botão voltar para agendamento -->
           <button mat-raised-button class="btn-confirmar" (click)="activeTab = 0" type="button">

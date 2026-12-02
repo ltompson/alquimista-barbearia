@@ -13,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { AgendamentoService } from '../../services/agendamento';
 import { ThemeService } from '../../services/theme.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { DiaDisponivelService } from '../../services/dia-disponivel.service';
 import { ServicoService, Servico } from '../../services/servico.service';
 import { BarbeiroService, Barbeiro } from '../../services/barbeiro.service';
@@ -66,6 +66,18 @@ export class Agendamento {
   private destroyRef = inject(DestroyRef);
   activeTab: number = 0;
   private themeService = inject(ThemeService);
+  readonly mapsUrl = this.lerLocalizacao(inject(DOCUMENT));
+
+  private lerLocalizacao(doc: Document): string | null {
+    const valor = doc.querySelector('meta[name="alquimista-maps-url"]')?.getAttribute('content')?.trim();
+    if (!valor) return null;
+    try {
+      const url = new URL(valor);
+      return url.origin === 'https://maps.app.goo.gl' &&
+        /^\/[a-zA-Z0-9]+$/.test(url.pathname) &&
+        !url.username && !url.password && !url.search && !url.hash ? url.href : null;
+    } catch { return null; }
+  }
 
   constructor(
     private fb: FormBuilder,

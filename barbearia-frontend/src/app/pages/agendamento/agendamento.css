@@ -625,3 +625,14 @@ app-agendamento .header-icon {
 .catalogo-indicador{flex:0 0 18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:catalogo-giro 1s linear infinite;margin-top:2px}
 @keyframes catalogo-giro{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.catalogo-indicador{animation:none}}
+
+/* Localização responsiva: preserva o ícone e o alvo de toque. */
+.endereco-info { min-width: 0; align-items: flex-start; }
+.endereco-info mat-icon { flex: 0 0 24px; width: 24px; height: 24px; }
+.endereco-info p { overflow-wrap: anywhere; line-height: 1.5; }
+.btn-maps { min-height: 44px; justify-content: center; white-space: normal; text-align: center; }
+@media (max-width: 540px) {
+  :host, .container { width: 100%; max-width: 100%; min-width: 0; }
+  .container { grid-template-columns: minmax(0, 1fr); }
+  .header, .card, .expediente { min-width: 0; max-width: 100%; }
+}
