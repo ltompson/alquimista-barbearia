@@ -113,6 +113,19 @@ export class Agendamento {
     });
   }
 
+  get mensagemHorarios(): string {
+    if (this.carregandoCatalogo) return 'Aguarde o carregamento dos serviços.';
+    if (!this.form.get('servicoId')?.value) return 'Escolha um serviço para consultar os horários.';
+    if (!this.form.get('barbeiroId')?.value) return 'Escolha um profissional.';
+    if (!this.calendarioPronto) return 'Carregando calendário…';
+    if (!this.form.get('data')?.value) return 'Selecione a data para consultar os horários.';
+    if (this.carregandoHorarios) return 'Consultando horários disponíveis…';
+    if (this.erroHorarios) return '';
+    if (!this.filtroDataFn(this.form.get('data')?.value)) return 'Esta data não está disponível. Escolha outra.';
+    if (!this.horariosDisponiveis.length) return 'Nenhum horário disponível nesta data. Escolha outra data.';
+    return this.form.get('horario')?.value ? 'Horário selecionado.' : 'Selecione um dos horários disponíveis.';
+  }
+
   selecionarHorario(horario: string) {
     if (!this.enviando && !this.carregandoHorarios && this.horariosDisponiveis.includes(horario))
       this.form.get('horario')?.setValue(horario);
@@ -234,12 +247,14 @@ export class Agendamento {
           this.diasBloqueados = new Set(bloqueios);
           this.calendarioPronto = true;
           this.atualizarFiltroData();
+          if (this.form.get('data')?.value) this.onDataOuBarbeiroChange();
           this.cdr.markForCheck();
         },
         error: () => {
           // A consulta de horários continua sendo a fonte de verdade.
           this.calendarioPronto = true;
           this.atualizarFiltroData();
+          if (this.form.get('data')?.value) this.onDataOuBarbeiroChange();
           this.snackBar.open('Não foi possível carregar o calendário. Consulte os horários por data.', 'Fechar', { duration: 4000 });
           this.cdr.markForCheck();
         }

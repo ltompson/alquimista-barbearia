@@ -101,6 +101,40 @@ describe('Agendamento público', () => {
     expect(component.servicosVisiveis.length).toBe(14);
   });
 
+  it('mantém o campo Horário visível, sem numeração ou FAQ, e libera seleção após a consulta', () => {
+    catalogo();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(Array.from(el.querySelectorAll('.booking-step')).map(h => h.textContent?.trim())).toEqual(['Escolha seu serviço', 'Seu profissional', 'Data e horário', 'Seus dados']);
+    expect(el.querySelector('.faq-comercial')).toBeNull();
+    expect(el.querySelector('.horario-campo mat-select')?.getAttribute('aria-disabled')).toBe('true');
+    component.selecionarServico(7);
+    http.expectOne(api + '/dias-disponiveis/barbeiro/27').flush([]);
+    http.expectOne(api + '/agendamentos/dias-bloqueados?barbeiroId=27').flush([]);
+    component.form.get('data')!.setValue(segunda());
+    expect(component.mensagemHorarios).toContain('Consultando');
+    http.expectOne(r => r.url === api + '/agendamentos/disponiveis').flush(['11:15:00','18:15:00']);
+    fixture.detectChanges();
+    expect(el.querySelector('.horario-campo mat-select')?.getAttribute('aria-disabled')).toBe('false');
+    component.selecionarHorario('11:15:00');
+    expect(component.form.get('horario')!.value).toBe('11:15:00');
+    expect(component.mensagemHorarios).toBe('Horário selecionado.');
+  });
+
+  it('consulta a disponibilidade quando calendário termina de carregar com data já selecionada', () => {
+    catalogo();
+    component.selecionarServico(7);
+    const liberacoes = http.expectOne(api + '/dias-disponiveis/barbeiro/27');
+    const bloqueios = http.expectOne(api + '/agendamentos/dias-bloqueados?barbeiroId=27');
+    component.form.get('data')!.setValue(segunda());
+    http.expectNone(r => r.url === api + '/agendamentos/disponiveis');
+    liberacoes.flush([]);
+    bloqueios.flush([]);
+    http.expectOne(r => r.url === api + '/agendamentos/disponiveis').flush([]);
+    expect(component.mensagemHorarios).toContain('Nenhum horário disponível');
+    expect(component.form.get('horario')!.value).toBe('');
+  });
+
   function selecionar() {
     catalogo();
     component.form.get('barbeiroId')!.setValue(27);
