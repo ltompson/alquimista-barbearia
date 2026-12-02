@@ -325,6 +325,7 @@ export class Admin implements OnInit {
     if (this.cancelandoId !== null || this.enviandoReagendamento) return;
     if (!confirm('Deseja cancelar este agendamento?')) return;
     this.cancelandoId = id;
+    this.contatoReagendamento = null;
     this.mensagemAgenda = '';
     this.agendamentoService.cancelar(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
@@ -852,6 +853,29 @@ export class Admin implements OnInit {
   // Reagendamento autenticado; o backend cancela a reserva original
   // e cria a nova em uma única transação.
   reservaReagendada: any = null;
+  contatoReagendamento: { url: string; mensagem: string } | null = null;
+
+  private prepararContatoReagendamento(reserva: any, novo?: { dataHora: string; barbeiro: string; servico: string }): { url: string; mensagem: string } | null {
+    const digits = String(reserva?.cliente?.telefone ?? '').replace(/\D/g, '');
+    const numero = /^55\d{10,11}$/.test(digits) ? digits : /^\d{10,11}$/.test(digits) ? '55' + digits : '';
+    const formatar = (valor: string) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})T((?:[01]\d|2[0-3]):[0-5]\d)/.exec(valor ?? '');
+      return m ? m[3] + '/' + m[2] + '/' + m[1] + ' às ' + m[4] : '';
+    };
+    const anterior = formatar(reserva?.dataHora);
+    if (!numero || !anterior || !reserva?.cliente?.nome || reserva.status === 'CANCELADO') return null;
+    const inicio = 'Olá, ' + reserva.cliente.nome + '! Aqui é da Alquimista Barbearia.\n\n';
+    const destino = novo ? formatar(novo.dataHora) : '';
+    if (novo && !destino) return null;
+    const mensagem = novo
+      ? inicio + 'Seu agendamento de ' + anterior + ' foi reagendado.\n\nNovo atendimento: ' + destino + '\nBarbeiro: ' + novo.barbeiro + '\nServiço: ' + novo.servico + '\n\nSe precisar de outra data ou horário, responda a esta mensagem para combinarmos uma alternativa disponível.'
+      : inicio + 'Precisamos combinar uma nova data para seu atendimento marcado para ' + anterior + '.\n\nServiço: ' + (reserva.servico?.nome ?? 'Atendimento') + '\nBarbeiro: ' + (reserva.barbeiro?.nome ?? 'Barbearia') + '\n\nQual outra data e horário seriam melhores para você? A alteração será confirmada após verificarmos a disponibilidade.';
+    return { url: 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensagem), mensagem };
+  }
+
+  get propostaReagendamento() {
+    return this.prepararContatoReagendamento(this.reservaReagendada);
+  }
   profissionaisReagendamento: Barbeiro[] = [];
   servicosReagendamento: Servico[] = [];
   horariosReagendamento: string[] = [];
@@ -873,6 +897,7 @@ export class Admin implements OnInit {
     if (this.enviandoReagendamento || this.cancelandoId !== null || ag.status === 'CANCELADO') return;
     this.fecharReagendamento();
     this.reservaReagendada = ag;
+    this.contatoReagendamento = null;
     this.mensagemAgenda = '';
     this.hojeReagendamento = new Date();
     this.carregarCatalogoReagendamento();
@@ -943,11 +968,18 @@ export class Admin implements OnInit {
     this.enviandoReagendamento = true;
     this.erroReagendamento = '';
     const dataHora = this.formatarData(data) + 'T' + (horario.length === 5 ? horario + ':00' : horario);
+    const destino = {
+      dataHora,
+      barbeiro: this.profissionaisReagendamento.find(b => b.id === barbeiroId)!.nome,
+      servico: this.servicosReagendamento.find(s => s.id === servicoId)!.nome
+    };
+    this.contatoReagendamento = null;
     this.agendamentoService.reagendar(reserva.id, { barbeiroId, servicoId, dataHora })
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
           this.enviandoReagendamento = false;
           this.fecharReagendamento();
+          this.contatoReagendamento = this.prepararContatoReagendamento(reserva, destino);
           this.mensagemAgenda = 'Reagendamento confirmado. A reserva anterior foi cancelada e o novo horário foi registrado.';
           this.dataSelecionada = data;
           this.mesAtual = data.getMonth();

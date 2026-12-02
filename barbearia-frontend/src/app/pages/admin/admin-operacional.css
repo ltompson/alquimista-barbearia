@@ -63,6 +63,11 @@
 .reagendamento-card .form-titulo{margin:5px 0 8px;font-size:1.25rem;letter-spacing:.04em}
 .reagendamento-resumo{color:var(--texto);line-height:1.5;margin:4px 0;overflow-wrap:anywhere}
 .reagendamento-aviso{background:var(--campo-bg);color:var(--texto);padding:12px 14px;border-left:3px solid var(--dourado);border-radius:6px;font-size:.9rem;line-height:1.5;margin:0}
+.reagendamento-contato{display:grid;gap:10px;padding:14px;margin:0 0 12px;background:var(--card-bg);border:1px solid var(--card-borda);border-left:3px solid #2d9f62;border-radius:10px;color:var(--texto);min-width:0}
+.reagendamento-texto{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;line-height:1.5;margin:0}
+.reagendamento-contato small{color:var(--texto-sec);line-height:1.4}
+.reagendamento-contato-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-whatsapp-reagendamento{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;background:#176b43;color:#fff;border:1px solid #348b5c;min-height:44px;padding:9px 13px;white-space:normal}
 .reagendamento-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
 .reagendamento-campos .full-width{min-width:0}
 .reagendamento-card .form-acoes{margin-top:0}

@@ -70,6 +70,15 @@
         <div class="linha-dec"></div>
       </div>
       <div class="agenda-mensagem" role="status" *ngIf="mensagemAgenda">{{ mensagemAgenda }}</div>
+      <section *ngIf="contatoReagendamento as contato" class="reagendamento-contato" aria-label="Mensagem de reagendamento">
+        <strong>Avise o cliente do novo horário</strong>
+        <p class="reagendamento-texto">{{ contato.mensagem }}</p>
+        <div class="reagendamento-contato-acoes">
+          <a class="btn-acao btn-whatsapp-reagendamento" [href]="contato.url" target="_blank" rel="noopener noreferrer">Enviar novo horário pelo WhatsApp</a>
+          <button type="button" class="btn-acao btn-editar" (click)="contatoReagendamento = null">Fechar aviso</button>
+        </div>
+        <small>O WhatsApp abre com o texto pronto. Confirme o envio no aplicativo.</small>
+      </section>
       <div class="agenda-mensagem agenda-erro" role="alert" *ngIf="erroAgenda">
         {{ erroAgenda }} <button type="button" class="btn-acao btn-editar" (click)="carregarAgendamentos()">Tentar novamente</button>
       </div>
@@ -84,6 +93,13 @@
           <button type="button" class="btn-acao btn-editar" (click)="fecharReagendamento()" [disabled]="enviandoReagendamento">Fechar</button>
         </div>
         <p class="reagendamento-aviso">Escolha o novo atendimento. A reserva anterior será cancelada somente se a nova for confirmada pelo sistema.</p>
+        <section class="reagendamento-contato" *ngIf="propostaReagendamento as proposta; else semContatoReagendamento">
+          <strong>Combine uma nova data com o cliente</strong>
+          <p class="reagendamento-texto">{{ proposta.mensagem }}</p>
+          <div class="reagendamento-contato-acoes"><a class="btn-acao btn-whatsapp-reagendamento" [href]="proposta.url" target="_blank" rel="noopener noreferrer">Combinar data pelo WhatsApp</a></div>
+          <small>O envio é manual e não altera a reserva original.</small>
+        </section>
+        <ng-template #semContatoReagendamento><p class="reagendamento-aviso">Telefone do cliente indisponível ou inválido para contato pelo WhatsApp.</p></ng-template>
         <p role="status" *ngIf="carregandoReagendamento">Carregando catálogo…</p>
         <div class="reagendamento-campos">
           <mat-form-field appearance="outline" class="full-width">

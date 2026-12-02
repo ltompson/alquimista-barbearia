@@ -15,7 +15,6 @@
     <button *ngIf="resumoAvaliacoes as resumo" class="hero-rating" type="button" (click)="activeTab = 2">
       <mat-icon aria-hidden="true">star</mat-icon> {{ resumo.nota.toFixed(1).replace('.', ',') }} · {{ resumo.quantidade }} avaliações no Google
     </button>
-    <a *ngIf="whatsappUrl" class="hero-contato" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer"><mat-icon aria-hidden="true">chat</mat-icon> Falar pelo WhatsApp</a>
     <a *ngIf="mapsUrl" class="hero-galeria" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">Conheça a barbearia e suas fotos no Google</a>
     <button type="button" class="btn-tema" (click)="toggleTema()" [attr.aria-label]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'" [attr.title]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'">
       <mat-icon aria-hidden="true">{{ temaEscuro ? 'light_mode' : 'dark_mode' }}</mat-icon>
@@ -46,15 +45,30 @@
 
         <form [formGroup]="form" (ngSubmit)="confirmar()" aria-label="Formulário de agendamento">
           <div class="tab-content booking-form">
+            <section *ngIf="reservasSalvas.length" #reservaConfirmada tabindex="-1" class="comprovantes-reservas" aria-label="Meus agendamentos">
+              <div class="comprovantes-cabecalho"><span class="eyebrow">SEUS AGENDAMENTOS</span><h3>Comprovantes de reserva</h3></div>
+              <article class="reserva-feedback" *ngFor="let reserva of reservasSalvas">
+                <mat-icon aria-hidden="true">check_circle</mat-icon>
+                <div>
+                  <strong>Agendamento confirmado</strong>
+                  <dl class="comprovante-dados">
+                    <div><dt>Serviço</dt><dd>{{ reserva.servico }}</dd></div>
+                    <div><dt>Barbeiro</dt><dd>{{ reserva.profissional }}</dd></div>
+                    <div><dt>Data</dt><dd>{{ reserva.data | date:'dd/MM/yyyy' }}</dd></div>
+                    <div><dt>Horário</dt><dd>{{ reserva.horario }}</dd></div>
+                  </dl>
+                  <button type="button" mat-button (click)="baixarCalendario(reserva)">Adicionar ao calendário</button>
+                  <button type="button" mat-button (click)="removerComprovante(reserva)">Remover comprovante</button>
+                </div>
+              </article>
+              <p class="booking-footnote" *ngIf="armazenamentoDisponivel; else semArmazenamento">Salvo neste navegador até o final do dia seguinte ao atendimento. Alterações ou cancelamentos feitos pela barbearia não atualizam este comprovante.</p>
+              <ng-template #semArmazenamento><p class="booking-footnote" role="status">Não foi possível salvar neste navegador. Adicione ao calendário para guardar os dados.</p></ng-template>
+            </section>
             <div class="booking-intro"><span class="eyebrow">AGENDAMENTO ONLINE</span><h3 #bookingTitle tabindex="-1">Seu próximo corte começa aqui.</h3><p>Escolha seu profissional, serviço e horário. As reservas são de 30 minutos.</p></div>
             <div class="booking-status catalogo-preparando" role="status" *ngIf="carregandoCatalogo"><span class="catalogo-indicador" aria-hidden="true"></span><div><strong>Preparando sua agenda…</strong><p>Você já pode preencher seu nome e telefone. Os profissionais e serviços aparecerão assim que a agenda estiver disponível.</p></div></div>
             <div class="booking-status" role="alert" *ngIf="erroCatalogo">A agenda demorou para responder. Seus dados permanecem no formulário; tente novamente. <button type="button" mat-button (click)="carregarCatalogo()">Tentar novamente</button></div>
             <p class="booking-status" *ngIf="!carregandoCatalogo && !erroCatalogo && (!barbeiros.length || !servicos.length)">Não há profissionais ou serviços disponíveis no momento.</p>
 
-            <section *ngIf="ultimaReserva" #reservaConfirmada tabindex="-1" class="reserva-feedback" role="status" aria-label="Reserva confirmada">
-              <mat-icon aria-hidden="true">check_circle</mat-icon>
-              <div><strong>Seu horário está reservado!</strong><p>{{ ultimaReserva.servico }} · {{ ultimaReserva.profissional }}</p><p>{{ ultimaReserva.data | date:'dd/MM/yyyy' }} às {{ ultimaReserva.horario }}</p><button type="button" mat-button (click)="baixarCalendario()">Adicionar ao calendário</button><button type="button" mat-button (click)="ultimaReserva = null">Nova reserva</button></div>
-            </section>
             <h4 class="booking-step">Escolha seu serviço</h4>
             <div class="catalogo-servicos" role="group" aria-label="Serviços e preços">
               <button *ngFor="let s of servicosVisiveis" type="button" class="servico-opcao"
@@ -66,8 +80,8 @@
             <button *ngIf="servicos.length > limiteCatalogo" class="catalogo-expandir" type="button" [attr.aria-expanded]="catalogoExpandido" (click)="catalogoExpandido = !catalogoExpandido">
               {{ catalogoExpandido ? 'Mostrar menos serviços' : 'Ver todos os ' + servicos.length + ' serviços' }} <mat-icon aria-hidden="true">{{ catalogoExpandido ? 'expand_less' : 'expand_more' }}</mat-icon>
             </button>
-            <h4 class="booking-step">Seu profissional</h4>
-            <div class="profissionais-opcoes" role="group" aria-label="Escolher profissional">
+            <h4 class="booking-step">Barbeiro</h4>
+            <div class="profissionais-opcoes" role="group" aria-label="Escolher barbeiro">
               <button type="button" class="profissional-opcao" *ngFor="let b of barbeiros"
                 [class.selecionada]="form.get('barbeiroId')?.value === b.id" [attr.aria-pressed]="form.get('barbeiroId')?.value === b.id"
                 [disabled]="enviando || carregandoCatalogo" (click)="form.get('barbeiroId')?.setValue(b.id)">

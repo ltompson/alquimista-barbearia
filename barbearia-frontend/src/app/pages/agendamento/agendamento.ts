@@ -22,6 +22,8 @@ import { forkJoin, Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef } from '@angular/core';
 
+type ReservaLocal = { profissional: string; servico: string; data: Date; horario: string };
+
 @Component({
   selector: 'app-agendamento',
   imports: [
@@ -61,7 +63,64 @@ export class Agendamento {
   enviando = false;
   erroCatalogo = false;
   erroHorarios = false;
-  ultimaReserva: { profissional: string; servico: string; data: Date; horario: string } | null = null;
+  readonly chaveReservas = 'alquimista.reservas.v1';
+  reservasSalvas: ReservaLocal[] = [];
+  armazenamentoDisponivel = true;
+  get ultimaReserva(): ReservaLocal | null { return this.reservasSalvas[0] ?? null; }
+
+  private expiraEm(reserva: ReservaLocal): number {
+    return Date.parse(this.formatarData(reserva.data) + 'T00:00:00-03:00') + 2 * 86400000;
+  }
+
+  private restaurarReservas() {
+    try {
+      const bruto = localStorage.getItem(this.chaveReservas);
+      if (!bruto) return;
+      let registros: unknown;
+      try { registros = JSON.parse(bruto); } catch { registros = null; }
+      if (!Array.isArray(registros)) {
+        localStorage.removeItem(this.chaveReservas);
+        return;
+      }
+      const agora = Date.now();
+      this.reservasSalvas = registros.flatMap((r): ReservaLocal[] => {
+        if (!r || typeof r.profissional !== 'string' || typeof r.servico !== 'string' ||
+            typeof r.data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.data) ||
+            typeof r.horario !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r.horario)) return [];
+        const data = new Date(r.data + 'T00:00:00');
+        if (!Number.isFinite(data.getTime()) || this.formatarData(data) !== r.data) return [];
+        const reserva = { profissional: r.profissional, servico: r.servico, data, horario: r.horario };
+        return this.expiraEm(reserva) > agora ? [reserva] : [];
+      });
+      if (this.reservasSalvas.length !== registros.length) this.persistirReservas();
+    } catch { this.armazenamentoDisponivel = false; }
+  }
+
+  private persistirReservas() {
+    try {
+      if (this.reservasSalvas.length) {
+        localStorage.setItem(this.chaveReservas, JSON.stringify(this.reservasSalvas.map(r => ({
+          profissional: r.profissional, servico: r.servico, data: this.formatarData(r.data), horario: r.horario
+        }))));
+      } else localStorage.removeItem(this.chaveReservas);
+      this.armazenamentoDisponivel = true;
+    } catch { this.armazenamentoDisponivel = false; }
+  }
+
+  private limparReservasExpiradas() {
+    const agora = Date.now();
+    const validas = this.reservasSalvas.filter(r => this.expiraEm(r) > agora);
+    if (validas.length !== this.reservasSalvas.length) {
+      this.reservasSalvas = validas;
+      this.persistirReservas();
+      this.cdr.markForCheck();
+    }
+  }
+
+  removerComprovante(reserva: ReservaLocal) {
+    this.reservasSalvas = this.reservasSalvas.filter(r => r !== reserva);
+    this.persistirReservas();
+  }
   calendarioPronto = false;
   readonly hoje = new Date();
   private consultaCatalogo?: Subscription;
@@ -131,9 +190,8 @@ export class Agendamento {
       this.form.get('horario')?.setValue(horario);
   }
 
-  baixarCalendario() {
-    if (!this.ultimaReserva) return;
-    const r = this.ultimaReserva;
+  baixarCalendario(r: ReservaLocal | null = this.ultimaReserva) {
+    if (!r) return;
     const inicio = new Date(this.formatarData(r.data) + 'T' + r.horario + ':00-03:00');
     const fim = new Date(inicio.getTime() + 30 * 60000);
     const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
@@ -225,6 +283,11 @@ export class Agendamento {
       horario: ['', Validators.required]
     });
 
+    this.restaurarReservas();
+    const limpar = () => this.limparReservasExpiradas();
+    const timer = setInterval(limpar, 60000);
+    window.addEventListener('focus', limpar);
+    this.destroyRef.onDestroy(() => { clearInterval(timer); window.removeEventListener('focus', limpar); });
     this.carregarCatalogo();
     this.atualizarFiltroData();
 
@@ -399,7 +462,6 @@ export class Agendamento {
       data: new Date(data),
       horario: horario.substring(0, 5)
     };
-    this.ultimaReserva = null;
     this.enviando = true;
     this.form.disable({ emitEvent: false });
     this.agendamentoService.criar(payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -408,7 +470,9 @@ export class Agendamento {
           duration: 4000
         });
 
-        this.ultimaReserva = resumo;
+        this.limparReservasExpiradas();
+        this.reservasSalvas = [resumo, ...this.reservasSalvas];
+        this.persistirReservas();
         this.enviando = false;
         this.form.enable({ emitEvent: false });
         if (this.formDirective) this.formDirective.resetForm();

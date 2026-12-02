@@ -19,6 +19,7 @@ describe('Agendamento público', () => {
   };
 
   beforeEach(async () => {
+    localStorage.removeItem('alquimista.reservas.v1');
     await TestBed.configureTestingModule({
       imports: [Agendamento],
       providers: [provideHttpClient(), provideHttpClientTesting(), { provide: MatSnackBar, useValue: { open: vi.fn() } }]
@@ -28,7 +29,7 @@ describe('Agendamento público', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => { http.verify(); fixture.destroy(); });
+  afterEach(() => { http.verify(); fixture.destroy(); localStorage.removeItem('alquimista.reservas.v1'); vi.restoreAllMocks(); });
 
   function catalogo() {
     http.expectOne(api + '/barbeiros').flush([{ id: 27, nome: 'Profissional fictício' }]);
@@ -105,7 +106,7 @@ describe('Agendamento público', () => {
     catalogo();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(Array.from(el.querySelectorAll('.booking-step')).map(h => h.textContent?.trim())).toEqual(['Escolha seu serviço', 'Seu profissional', 'Data e horário', 'Seus dados']);
+    expect(Array.from(el.querySelectorAll('.booking-step')).map(h => h.textContent?.trim())).toEqual(['Escolha seu serviço', 'Barbeiro', 'Data e horário', 'Seus dados']);
     expect(el.querySelector('.faq-comercial')).toBeNull();
     expect(el.querySelector('.horarios-opcoes')).not.toBeNull();
     expect(el.querySelectorAll('.horarios-grid button').length).toBe(0);
@@ -161,6 +162,16 @@ describe('Agendamento público', () => {
     return http.expectOne(r => r.url === api + '/agendamentos/disponiveis' && r.params.get('barbeiroId') === '27');
   }
 
+  it('exibe contato flutuante único com link comercial configurado', () => {
+    catalogo();
+    Object.defineProperty(component, 'whatsappUrl', { value: 'https://wa.me/message/DEMO' });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.whatsapp-flutuante').length).toBe(1);
+    expect(el.querySelector('.whatsapp-flutuante')?.getAttribute('href')).toBe('https://wa.me/message/DEMO');
+    expect(el.querySelector('.hero-contato')).toBeNull();
+  });
+
   it('não exibe contato quando não há configuração', () => {
     catalogo();
     fixture.detectChanges();
@@ -208,6 +219,78 @@ describe('Agendamento público', () => {
     expect(component.ultimaReserva).toEqual({ profissional: 'Profissional fictício', servico: 'Corte', data: segunda(), horario: '09:00' });
     expect(component.form.get('horario')!.value).toBeNull();
     expect(component.horariosDisponiveis).toEqual([]);
+  });
+
+  it('recupera comprovante após recriar a página e não armazena nome nem telefone do cliente', () => {
+    selecionar().flush(['09:00:00']);
+    component.form.patchValue({ nomeCliente: 'Cliente fictício', telefoneCliente: '(86) 99999-0000', horario: '09:00:00' });
+    component.confirmar();
+    expect(localStorage.getItem(component.chaveReservas)).toBeNull();
+    http.expectOne(r => r.url === api + '/agendamentos' && r.method === 'POST').flush({ status: 'AGENDADO' });
+    const salvo = localStorage.getItem(component.chaveReservas)!;
+    expect(salvo).not.toContain('Cliente fictício');
+    expect(salvo).not.toContain('99999');
+    fixture.destroy();
+    fixture = TestBed.createComponent(Agendamento);
+    component = fixture.componentInstance;
+    catalogo();
+    fixture.detectChanges();
+    expect(component.reservasSalvas.length).toBe(1);
+    expect(component.ultimaReserva?.horario).toBe('09:00');
+    expect(fixture.nativeElement.querySelector('.comprovantes-reservas')?.textContent).toContain('Agendamento confirmado');
+    component.removerComprovante(component.ultimaReserva!);
+    expect(localStorage.getItem(component.chaveReservas)).toBeNull();
+  });
+
+  it('preserva comprovantes até o final do dia seguinte em Teresina e elimina os vencidos', () => {
+    catalogo();
+    const dados = { profissional: 'Barbeiro fictício', servico: 'Corte', horario: '11:15' };
+    localStorage.setItem(component.chaveReservas, JSON.stringify([
+      { ...dados, data: '2026-12-06' }, { ...dados, data: '2026-12-07' }, { ...dados, data: '2026-12-09' },
+      { ...dados, data: '2026-02-30' }, { ...dados, data: '2026-12-09', horario: '99:99' }
+    ]));
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-09T02:59:59Z'));
+    fixture.destroy();
+    fixture = TestBed.createComponent(Agendamento);
+    component = fixture.componentInstance;
+    catalogo();
+    expect(component.reservasSalvas.length).toBe(2);
+    expect(JSON.parse(localStorage.getItem(component.chaveReservas)!).map((r: {data: string}) => r.data)).toEqual(['2026-12-07','2026-12-09']);
+    vi.mocked(Date.now).mockReturnValue(Date.parse('2026-12-09T03:00:00Z'));
+    window.dispatchEvent(new Event('focus'));
+    expect(component.reservasSalvas.length).toBe(1);
+    expect(JSON.parse(localStorage.getItem(component.chaveReservas)!).map((r: {data: string}) => r.data)).toEqual(['2026-12-09']);
+  });
+
+  it('ignora armazenamento corrompido sem impedir novo agendamento', () => {
+    catalogo();
+    localStorage.setItem(component.chaveReservas, '{inválido');
+    fixture.destroy();
+    fixture = TestBed.createComponent(Agendamento);
+    component = fixture.componentInstance;
+    catalogo();
+    expect(component.reservasSalvas).toEqual([]);
+    expect(localStorage.getItem(component.chaveReservas)).toBeNull();
+  });
+
+  it('não cria comprovante quando a reserva falha', () => {
+    selecionar().flush(['09:00:00']);
+    component.form.patchValue({ nomeCliente: 'Cliente fictício', telefoneCliente: '(86) 99999-0000', horario: '09:00:00' });
+    component.confirmar();
+    http.expectOne(r => r.url === api + '/agendamentos' && r.method === 'POST').flush({ erro: 'Ocupado' }, { status: 409, statusText: 'Conflict' });
+    http.expectOne(r => r.url === api + '/agendamentos/disponiveis').flush([]);
+    expect(component.reservasSalvas).toEqual([]);
+    expect(localStorage.getItem(component.chaveReservas)).toBeNull();
+  });
+
+  it('mantém confirmação em memória mesmo se o armazenamento falhar', () => {
+    selecionar().flush(['09:00:00']);
+    component.form.patchValue({ nomeCliente: 'Cliente fictício', telefoneCliente: '(86) 99999-0000', horario: '09:00:00' });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Armazenamento bloqueado'); });
+    component.confirmar();
+    http.expectOne(r => r.url === api + '/agendamentos' && r.method === 'POST').flush({ status: 'AGENDADO' });
+    expect(component.ultimaReserva?.horario).toBe('09:00');
+    expect(component.armazenamentoDisponivel).toBe(false);
   });
 
   it('não habilita reserva com horário fora dos retornados pela API', () => {

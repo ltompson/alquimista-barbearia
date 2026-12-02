@@ -13,7 +13,7 @@ describe('Reagendamento administrativo', () => {
   let administrador: boolean;
   let barbeiroVinculado: number | null;
   const api = '/api';
-  const reserva = { id: 42, cliente: { nome: 'Cliente fictício' }, barbeiro: { nome: 'Profissional A' },
+  const reserva = { id: 42, cliente: { nome: 'Cliente fictício', telefone: '(86) 99999-0000' }, barbeiro: { nome: 'Profissional A' },
     servico: { nome: 'Corte' }, dataHora: '2026-12-02T09:00:00', status: 'AGENDADO' };
   const dataFutura = () => { const d = new Date(); d.setDate(d.getDate() + 2); return d; };
 
@@ -62,6 +62,21 @@ describe('Reagendamento administrativo', () => {
     return http.expectOne(r => r.url === api + '/agendamentos/disponiveis');
   }
 
+  it('prepara convite para combinar nova data sem alterar a reserva', () => {
+    abrirCatalogo();
+    const contato = component.propostaReagendamento!;
+    const url = new URL(contato.url);
+    expect(url.origin).toBe('https://wa.me');
+    expect(url.pathname).toBe('/5586999990000');
+    expect(url.searchParams.get('text')).toContain('02/12/2026 às 09:00');
+    expect(contato.mensagem).toContain('Qual outra data e horário');
+    http.expectNone(api + '/agendamentos/42/reagendar');
+    component.reservaReagendada = { ...reserva, cliente: { nome: 'Teste', telefone: '123' } };
+    expect(component.propostaReagendamento).toBeNull();
+    component.reservaReagendada = { ...reserva, status: 'CANCELADO' };
+    expect(component.propostaReagendamento).toBeNull();
+  });
+
   it('administrador escolhe o destino e confirma uma única alteração', () => {
     const recarregar = vi.spyOn(component, 'carregarAgendamentos').mockImplementation(() => {});
     selecionar().flush(['14:00:00']);
@@ -75,6 +90,11 @@ describe('Reagendamento administrativo', () => {
     req.flush({ id: 43, status: 'AGENDADO' });
     expect(component.reservaReagendada).toBeNull();
     expect(component.mensagemAgenda).toContain('Reagendamento confirmado');
+    expect(component.contatoReagendamento?.mensagem).toContain('Novo atendimento:');
+    expect(component.contatoReagendamento?.mensagem).toContain('14:00');
+    expect(component.contatoReagendamento?.mensagem).toContain('Profissional A');
+    expect(component.contatoReagendamento?.mensagem).toContain('Se precisar de outra data');
+    expect(new URL(component.contatoReagendamento!.url).pathname).toBe('/5586999990000');
     expect(recarregar).toHaveBeenCalledTimes(1);
   });
 
@@ -101,6 +121,7 @@ describe('Reagendamento administrativo', () => {
     http.expectOne(r => r.url === api + '/agendamentos/disponiveis').flush(['14:30:00']);
     expect(component.reservaReagendada.id).toBe(42);
     expect(component.erroReagendamento).toBe('Horário ocupado.');
+    expect(component.contatoReagendamento).toBeNull();
     expect(component.horariosReagendamento).toEqual(['14:30:00']);
     expect(component.reagendamentoForm.horario).toBe('');
   });

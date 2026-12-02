@@ -56,7 +56,7 @@
 }
 /* Contato comercial opcional: sem scripts de terceiros. */
 .whatsapp-flutuante {
-  position:fixed; right:calc(18px + env(safe-area-inset-right, 0px));
+  position:fixed; left:calc(18px + env(safe-area-inset-left, 0px));
   bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:30;
   display:grid; place-items:center; width:56px; height:56px;
   border-radius:50%; background:linear-gradient(180deg,#25d366,#1ebe5d);
@@ -70,7 +70,7 @@
 .whatsapp-flutuante:focus-visible {outline:3px solid #d4b66c;outline-offset:4px;}
 .container:has(.whatsapp-flutuante) {padding-bottom:88px;}
 @media(max-width:540px){
-  .whatsapp-flutuante{width:54px;height:54px;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+  .whatsapp-flutuante{width:54px;height:54px;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));}
   .whatsapp-flutuante svg{width:28px;height:28px;}
   .container:has(.whatsapp-flutuante){padding-bottom:92px;}
 }
@@ -102,13 +102,10 @@
 .booking-resumo .resumo-preco{max-width:100%;overflow-wrap:anywhere}
 @media(min-width:851px){.container{grid-template-areas:"hero booking" "hours booking" "footer footer";grid-template-rows:min-content minmax(min-content,1fr) auto;align-items:start}.header{min-height:0!important}}
 @media(max-width:850px){.container{grid-template-areas:"hero" "booking" "hours" "footer"}}
-@media(max-width:850px){.whatsapp-flutuante{display:none}.container:has(.whatsapp-flutuante){padding-bottom:24px}}
 @media(max-width:540px){.catalogo-servicos{gap:6px}.servico-opcao{padding:9px 8px;min-height:80px;font-size:.79rem}.servico-opcao strong{font-size:.78rem}.hero-cta,.hero-rating{width:100%}}
 
 .catalogo-expandir{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--borda);border-radius:8px;background:transparent;color:var(--texto);font:600 .85rem/1.35 Roboto,Arial,sans-serif;cursor:pointer}
 .catalogo-expandir:focus-visible{outline:2px solid var(--dourado);outline-offset:3px}
-.hero-contato{display:none;min-height:44px;align-items:center;justify-content:center;gap:8px;border:1px solid #65a981;border-radius:8px;background:#0d271b;color:#e3f4e9;text-decoration:none;padding:8px 14px;font-size:.83rem}
-@media(max-width:1359px){.whatsapp-flutuante{display:none}.hero-contato{display:flex}.container:has(.whatsapp-flutuante){padding-bottom:24px}}
 .booking-form mat-form-field:has([formcontrolname="data"]){grid-column:1/-1}
 .horarios-opcoes{grid-column:1/-1;min-width:0;display:grid;gap:10px}
 .horario-turno h5{margin:0 0 6px;font-size:.78rem;color:var(--texto-sec)}
@@ -121,3 +118,13 @@
 .reserva-feedback > div{min-width:0;flex:1}
 .reserva-feedback button{display:inline-flex;margin:3px 8px 0 0;padding:0 9px;line-height:1.25;min-height:44px;white-space:normal;text-align:center;border:1px solid var(--borda);border-radius:7px}
 .reserva-feedback button:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
+.comprovantes-reservas{grid-column:1/-1;display:grid;gap:12px;padding:16px;border:1px solid var(--borda);border-radius:14px;min-width:0;background:var(--fundo-campo);scroll-margin-top:18px}
+.comprovantes-reservas:focus-visible{outline:2px solid var(--dourado);outline-offset:3px}
+.comprovantes-cabecalho h3{font-size:1.18rem;margin:5px 0 0;color:var(--texto)}
+.comprovantes-reservas .reserva-feedback{background:transparent;padding:12px;gap:10px}
+.comprovante-dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:14px 0}
+.comprovante-dados div{min-width:0}
+.comprovante-dados dt{font-size:.73rem;color:var(--texto-sec);margin-bottom:4px}
+.comprovante-dados dd{font-size:.9rem;font-weight:600;color:var(--texto);margin:0;overflow-wrap:anywhere}
+.comprovantes-reservas .reserva-feedback button{font-size:.75rem;margin:4px 4px 0 0}
+@media(max-width:540px){.comprovantes-reservas{padding:10px}.comprovantes-reservas .reserva-feedback{padding:10px;gap:8px}.comprovante-dados{gap:10px 8px}}
