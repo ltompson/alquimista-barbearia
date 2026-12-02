@@ -6,13 +6,44 @@ Aplicação web para organizar a operação de uma barbearia: o cliente escolhe 
 
 Este repositório apresenta uma versão demonstrativa, sem dados reais de clientes, senhas, tokens, backups ou histórico privado. O objetivo é demonstrar decisões de engenharia, modelagem de processos de negócio, segurança e qualidade de software.
 
-## Demonstração visual
+## Demonstração
 
-Capturas de ambientes de teste, sem dados de clientes reais.
+- [Página pública de agendamento](https://alquimista-barbearia.onrender.com/)
+- [Área administrativa](https://alquimista-barbearia.onrender.com/admin/login) — acesso restrito a usuários autorizados.
 
-![Interface de agendamento em desktop](docs/screenshots/agendamento-desktop.jpg)
+As capturas abaixo foram produzidas em ambiente local de homologação com API simulada e dados fictícios. Elas representam a implementação do repositório, que pode estar à frente da versão publicada.
 
-[Versão responsiva para celular](docs/screenshots/agendamento-mobile.jpg) · [Painel administrativo e expediente semanal](docs/screenshots/painel-expediente.jpg)
+### Agendamento — desktop
+
+![Página de agendamento em desktop, com catálogo, expediente e contato comercial](docs/screenshots/agendamento-desktop-atual.png)
+
+### Interface responsiva — celular
+
+<table>
+  <tr>
+    <th>Agendamento</th>
+    <th>Comprovante persistente</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/agendamento-mobile-atual.png" width="390" alt="Página de agendamento responsiva"></td>
+    <td><img src="docs/screenshots/comprovante-mobile.png" width="390" alt="Comprovante salvo no navegador"></td>
+  </tr>
+</table>
+
+### Painel administrativo
+
+![Agenda administrativa em desktop, calendário e ações de reserva](docs/screenshots/painel-agenda-atual.png)
+
+### Reagendamento e comunicação com o cliente
+
+![Reagendamento com mensagem pré-preenchida para WhatsApp](docs/screenshots/painel-reagendamento-atual.png)
+
+<details>
+<summary>Ver painel administrativo responsivo no celular</summary>
+
+<img src="docs/screenshots/painel-mobile-atual.png" width="390" alt="Formulário administrativo responsivo de reagendamento">
+
+</details>
 
 ## Visão geral
 
@@ -23,6 +54,14 @@ Capturas de ambientes de teste, sem dados de clientes reais.
 | Validação de dados, resumo do serviço e confirmação pela API | Gestão de profissionais, funcionários e serviços |
 | Feedback durante indisponibilidade temporária | Bloqueios, liberações e acompanhamento de contatos |
 | Interface responsiva, temas claro/escuro e contato opcional pelo WhatsApp | Permissões por perfil e escopo de profissional |
+| Comprovantes locais de reservas confirmadas e exportação para calendário | Mensagens de reagendamento pré-preenchidas via WhatsApp |
+| Localização, mapa e resumo datado das avaliações do Google | Consulta de horários antes de confirmar reagendamento |
+
+### Jornada de agendamento e comunicação
+
+A reserva só é confirmada após a resposta de sucesso da API. O navegador guarda os comprovantes de serviço, barbeiro, data e horário até o fim do dia seguinte ao atendimento (UTC-3). Não armazena nome nem telefone do cliente no comprovante. A remoção local não cancela a reserva, e alterações administrativas posteriores não são sincronizadas com esse registro.
+
+O painel administrativo permite negociar uma nova data pelo WhatsApp antes de modificar a reserva e, após sucesso do reagendamento, preparar uma mensagem com os dados atualizados. O link `wa.me` abre o aplicativo com o texto pronto; o operador confirma o envio manualmente. Não há disparo automático nem dependência de API paga.
 
 ## Tecnologias
 
@@ -131,13 +170,13 @@ npm test -- --watch=false
 npm run build
 ```
 
-A exportação de portfólio passou em 130 testes direcionados Java, 30 testes Angular na versão refinada e no build estático. No backend, use o Maven Wrapper para testes unitários e de controllers. As suítes PostgreSQL são opt-in e exigem um cluster isolado de testes; nunca apontar para produção. O projeto foi exercitado em rodadas de integração real, concorrência, regras de agenda, permissões, navegador e recuperação do banco. A homologação anterior também validou o Docker sob limite de 512 MiB e a restauração de backup em ambiente descartável. Evidências e resultados devem ser interpretados conforme a versão e o ambiente testados.
+A exportação de portfólio passou anteriormente em 130 testes direcionados Java. A revisão de 02/12/2026 passou em 45 testes Angular (8 arquivos), no build e em cenários de navegador com API simulada, incluindo persistência e expiração do comprovante e reagendamento com mensagens pré-preenchidas. No backend, use o Maven Wrapper para testes unitários e de controllers. As suítes PostgreSQL são opt-in e exigem um cluster isolado de testes; nunca apontar para produção. O projeto foi exercitado em rodadas de integração real, concorrência, regras de agenda, permissões, navegador e recuperação do banco. A homologação anterior também validou o Docker sob limite de 512 MiB e a restauração de backup em ambiente descartável. Evidências e resultados devem ser interpretados conforme a versão e o ambiente testados.
 
 ## Hospedagem e limitações
 
 O [guia de hospedagem gratuita](docs/NEON_FREE_DEPLOY.md) descreve Neon Free, Render Free, o modo estático, variáveis privadas e os cuidados com backup e cold start. O plano gratuito pode suspender serviços ociosos: a interface pode abrir antes da API estar pronta, mas nenhuma reserva recebe confirmação antes da resposta do servidor.
 
-A publicação em produção depende de configuração real do schema, credenciais, catálogo, CORS/TLS e homologação no destino. Nenhuma URL de produção ou credencial é prometida por este repositório.
+A publicação em produção depende de configuração real do schema, credenciais, catálogo, CORS/TLS e homologação no destino. A versão publicada pode diferir do código mais recente até a conclusão do deploy. Nenhuma credencial administrativa é distribuída por este repositório.
 
 ## O que este projeto demonstra
 
