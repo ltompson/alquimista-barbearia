@@ -11,13 +11,13 @@ export const routes: Routes = [
   },
   {
     path: 'admin/login',
-    title: 'Alquimista Barbearia | Admin',
+    title: 'Alquimista Barbearia | Painel Administrativo',
     loadComponent: () =>
       import('./pages/login/login').then(m => m.Login)
   },
   {
     path: 'admin/painel',
-    title: 'Alquimista Barbearia | Admin',
+    title: 'Alquimista Barbearia | Painel Administrativo',
     loadComponent: () =>
       import('./pages/admin/admin').then(m => m.Admin),
     canActivate: [authGuard]
