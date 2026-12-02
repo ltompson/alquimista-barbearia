@@ -1,10 +1,12 @@
 # Alquimista Barbearia
 
-**Sistema full-stack de agendamentos | Projeto de portfólio**
+**Sistema full-stack de agendamentos em produção | Projeto de portfólio**
+
+> **Projeto real:** desenvolvido para a Alquimista Barbearia, em Teresina (PI), e utilizado pelo barbeiro na rotina de atendimento e gerenciamento de reservas.
 
 Aplicação web para organizar a operação de uma barbearia: o cliente escolhe o profissional, o serviço e um horário disponível; o estabelecimento gerencia reservas, equipe, catálogo e disponibilidade em um painel administrativo.
 
-Este repositório apresenta uma versão demonstrativa, sem dados reais de clientes, senhas, tokens, backups ou histórico privado. O objetivo é demonstrar decisões de engenharia, modelagem de processos de negócio, segurança e qualidade de software.
+Este repositório apresenta o código do sistema para fins de portfólio. A aplicação atende a um negócio real; as capturas de tela e os dados de teste são demonstrativos, não registros de clientes da produção. O objetivo é apresentar decisões de engenharia, modelagem de processos de negócio, segurança e qualidade de software.
 
 ## Demonstração
 
@@ -176,7 +178,7 @@ A exportação de portfólio passou anteriormente em 130 testes direcionados Jav
 
 O [guia de hospedagem gratuita](docs/NEON_FREE_DEPLOY.md) descreve Neon Free, Render Free, o modo estático, variáveis privadas e os cuidados com backup e cold start. O plano gratuito pode suspender serviços ociosos: a interface pode abrir antes da API estar pronta, mas nenhuma reserva recebe confirmação antes da resposta do servidor.
 
-A publicação em produção depende de configuração real do schema, credenciais, catálogo, CORS/TLS e homologação no destino. A versão publicada pode diferir do código mais recente até a conclusão do deploy. Nenhuma credencial administrativa é distribuída por este repositório.
+A aplicação está publicada em produção, com frontend no Render Static Sites, API Spring Boot no Render e PostgreSQL no Neon. A configuração do ambiente de produção é mantida separadamente do código; novas instalações dependem de schema, credenciais, catálogo, CORS/TLS e homologação no destino. A versão publicada pode diferir do código mais recente até a conclusão do deploy. Nenhuma credencial administrativa é distribuída por este repositório.
 
 ## O que este projeto demonstra
 
