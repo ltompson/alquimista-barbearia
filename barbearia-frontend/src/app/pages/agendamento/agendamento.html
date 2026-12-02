@@ -152,6 +152,11 @@
             </div>
           </div>
 
+          <div class="mapa-container" *ngIf="mapsEmbedUrl && activeTab === 1">
+            <iframe [src]="mapsEmbedUrl" title="Mapa da localização da Alquimista Barbearia"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+
           <a *ngIf="mapsUrl" mat-raised-button class="btn-maps" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">
             <mat-icon>directions</mat-icon> COMO CHEGAR · GOOGLE MAPS
           </a>

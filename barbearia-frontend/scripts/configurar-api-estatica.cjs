@@ -25,6 +25,19 @@ if (maps) {
   if (!marcador.test(resultado)) throw new Error('Marcador de localização não encontrado.');
   resultado = resultado.replace(marcador, '<meta name="alquimista-maps-url" content="' + destino.href + '">');
 }
+const embed = process.env.MAPS_EMBED_URL?.trim();
+if (embed) {
+  const destino = new URL(embed);
+  if (!maps || destino.origin !== 'https://www.google.com' ||
+      destino.pathname !== '/maps/embed' || destino.username || destino.password || destino.hash ||
+      destino.searchParams.getAll('pb').length !== 1 ||
+      [...destino.searchParams.keys()].some(k => k !== 'pb') ||
+      !/^![A-Za-z0-9]/.test(destino.searchParams.get('pb') ?? ''))
+    throw new Error('MAPS_EMBED_URL deve ser o src HTTPS oficial de Incorporar um mapa, com MAPS_URL configurado.');
+  const marcador = /<meta\s+name="alquimista-maps-embed-url"\s+content(?:=""|='')?\s*\/?\s*>/;
+  if (!marcador.test(resultado)) throw new Error('Marcador de mapa incorporado não encontrado.');
+  resultado = resultado.replace(marcador, '<meta name="alquimista-maps-embed-url" content="' + destino.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">');
+}
 const whatsapp = process.env.WHATSAPP_URL?.trim();
 if (whatsapp) {
   const destino = new URL(whatsapp);

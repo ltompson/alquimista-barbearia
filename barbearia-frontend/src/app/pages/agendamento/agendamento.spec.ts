@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Agendamento } from './agendamento';
 
@@ -33,6 +34,27 @@ describe('Agendamento público', () => {
     http.expectOne(api + '/barbeiros').flush([{ id: 27, nome: 'Profissional fictício' }]);
     http.expectOne(api + '/servicos').flush([{ id: 7, nome: 'Corte', preco: 40, duracaoMinutos: 45 }]);
   }
+
+  it('aceita somente a incorporação oficial do Google Maps e mantém o link de rotas', () => {
+    catalogo();
+    const doc = document.implementation.createHTMLDocument();
+    const mapa = doc.createElement('meta');
+    mapa.name = 'alquimista-maps-embed-url';
+    doc.head.appendChild(mapa);
+    const sanitizer = TestBed.inject(DomSanitizer);
+    const leitor = component as unknown as {
+      mapsUrl: string | null;
+      lerMapaIncorporado(doc: Document, sanitizer: DomSanitizer): SafeResourceUrl | null;
+    };
+    mapa.content = 'https://www.google.com/maps/embed?pb=!1m18!2sDEMO';
+    expect(leitor.lerMapaIncorporado(doc, sanitizer)).toBeNull();
+    Object.defineProperty(component, 'mapsUrl', { value: 'https://maps.app.goo.gl/DEMO' });
+    expect(leitor.lerMapaIncorporado(doc, sanitizer)).not.toBeNull();
+    for (const invalido of ['https://example.com/maps/embed?pb=!1m18', 'https://www.google.com/maps?q=DEMO', 'https://www.google.com/maps/embed?pb=!1m18&pb=!2m3', 'javascript:alert(1)']) {
+      mapa.content = invalido;
+      expect(leitor.lerMapaIncorporado(doc, sanitizer)).toBeNull();
+    }
+  });
 
   function selecionar() {
     catalogo();

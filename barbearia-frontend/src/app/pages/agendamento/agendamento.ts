@@ -14,6 +14,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { AgendamentoService } from '../../services/agendamento';
 import { ThemeService } from '../../services/theme.service';
 import { CommonModule, DOCUMENT } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DiaDisponivelService } from '../../services/dia-disponivel.service';
 import { ServicoService, Servico } from '../../services/servico.service';
 import { BarbeiroService, Barbeiro } from '../../services/barbeiro.service';
@@ -70,7 +71,22 @@ export class Agendamento {
   activeTab: number = 0;
   private themeService = inject(ThemeService);
   readonly mapsUrl = this.lerLocalizacao(inject(DOCUMENT));
+  readonly mapsEmbedUrl = this.lerMapaIncorporado(inject(DOCUMENT), inject(DomSanitizer));
   readonly whatsappUrl = this.lerWhatsApp(inject(DOCUMENT));
+
+  private lerMapaIncorporado(doc: Document, sanitizer: DomSanitizer): SafeResourceUrl | null {
+    const valor = doc.querySelector('meta[name="alquimista-maps-embed-url"]')?.getAttribute('content')?.trim();
+    if (!this.mapsUrl || !valor) return null;
+    try {
+      const url = new URL(valor);
+      if (url.origin !== 'https://www.google.com' || url.pathname !== '/maps/embed' ||
+          url.username || url.password || url.hash ||
+          url.searchParams.getAll('pb').length !== 1 ||
+          [...url.searchParams.keys()].some(k => k !== 'pb') ||
+          !/^![A-Za-z0-9]/.test(url.searchParams.get('pb') ?? '')) return null;
+      return sanitizer.bypassSecurityTrustResourceUrl(url.href);
+    } catch { return null; }
+  }
 
   private lerWhatsApp(doc: Document): string | null {
     const valor = doc.querySelector('meta[name="alquimista-whatsapp-url"]')?.getAttribute('content')?.trim();
