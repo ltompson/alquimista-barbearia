@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+# Build da API nativa separado do frontend estático.
+FROM maven:3.9-eclipse-temurin-21 AS backend
+WORKDIR /build
+COPY agendamentos/pom.xml ./
+COPY agendamentos/src/main/ ./src/main/
+# Dados fictícios somente no processo de geração Spring AOT; não usar o Neon.
+RUN DB_URL=jdbc:postgresql://127.0.0.1:1/fixture \
+    DB_USERNAME=fixture DB_PASSWORD=fixture-only \
+    JWT_SECRET=fixture-only-not-a-production-key-123456789 \
+    SPRING_PROFILES_ACTIVE=neon \
+    mvn -B -Pnative -Dmaven.test.skip=true -Dspring-boot.aot.profiles=neon package
+
+FROM ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0 AS native-build
+WORKDIR /build
+COPY --from=backend /build/target/agendamentos-0.0.1-SNAPSHOT.jar app.jar
+COPY native/metadata/ /metadata/
+COPY native/build-native.sh /build/build-native.sh
+RUN --network=none /bin/sh /build/build-native.sh
+
+FROM oraclelinux:10-slim AS runtime
+RUN microdnf install -y zlib ca-certificates tzdata && microdnf clean all
+WORKDIR /app
+COPY --from=native-build /build/out/alquimista /app/alquimista
+COPY --from=native-build /build/out/*.so /app/
+# Trust store Java do mesmo builder para DefaultJavaSSLFactory no JDBC.
+COPY --from=native-build /usr/lib64/graalvm/graalvm-community-java25/lib/security/cacerts /app/cacerts
+ENV SPRING_PROFILES_ACTIVE=neon TZ=America/Fortaleza
+USER 10001:10001
+EXPOSE 8080
+ENTRYPOINT ["/app/alquimista","-Xmx230m","-Duser.timezone=America/Fortaleza","-Djavax.net.ssl.trustStore=/app/cacerts"]

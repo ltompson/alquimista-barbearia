@@ -1,5 +1,10 @@
 **
 !Dockerfile
+!Dockerfile.native
+!native/
+!native/build-native.sh
+!native/metadata/
+!native/metadata/reachability-metadata.json
 !agendamentos/
 !agendamentos/pom.xml
 !agendamentos/src/

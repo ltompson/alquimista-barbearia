@@ -1,0 +1,38 @@
+name: GraalVM native (experimental)
+on:
+  push:
+    branches: ['experimental/graalvm-native']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publicar imagem experimental no GHCR apos todos os testes'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  packages: write
+jobs:
+  native:
+    # Validação somente na branch experimental; sem deploy automático.
+    if: github.ref_name == 'experimental/graalvm-native'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar imagem nativa
+        run: docker build --platform linux/amd64 -f Dockerfile.native -t alquimista-barbearia:native-candidate .
+      - name: Homologar com PostgreSQL descartavel e TLS
+        run: bash native/qa/run.sh alquimista-barbearia:native-candidate
+      - name: Publicar imagem experimental
+        if: (github.event_name == 'workflow_dispatch' && inputs.publish == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-native]'))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          repo="ghcr.io/${OWNER,,}/alquimista-barbearia-native"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$OWNER" --password-stdin
+          docker tag alquimista-barbearia:native-candidate "$repo:$SHA"
+          docker push "$repo:$SHA"
+          docker logout ghcr.io

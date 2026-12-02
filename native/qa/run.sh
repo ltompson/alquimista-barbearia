@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Homologação somente local/CI, banco descartável e TLS verify-full.
+cd "$(dirname "$0")/../.."
+export MSYS_NO_PATHCONV=1
+image="${1:-alquimista-barbearia:native-candidate}"
+suffix="$$"
+network="alq-native-qa-$suffix"
+db="alq-native-db-$suffix"
+app="alq-native-api-$suffix"
+bad="alq-native-tls-negative-$suffix"
+certs="alq-native-certs-$suffix"
+pw="$(openssl rand -hex 24)"
+jwt="$(openssl rand -hex 32)"
+cleanup() {
+  docker rm -f "$bad" "$app" "$db" >/dev/null 2>&1 || true
+  docker volume rm "$certs" >/dev/null 2>&1 || true
+  docker network rm "$network" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+docker network create --internal "$network" >/dev/null
+docker volume create "$certs" >/dev/null
+docker run --rm --network none --user 0 -v "$certs:/certs" --entrypoint sh postgres:17 -ec '
+  cd /certs
+  openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=Alquimista-QA-CA -keyout ca.key -out ca.crt >/dev/null 2>&1
+  openssl req -newkey rsa:2048 -nodes -subj /CN=db -keyout server.key -out server.csr >/dev/null 2>&1
+  printf "subjectAltName=DNS:db\nextendedKeyUsage=serverAuth\n" > ext
+  openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 1 -extfile ext -out server.crt >/dev/null 2>&1
+  chown postgres:postgres server.key
+  chmod 600 server.key
+  rm -f ca.key server.csr ca.srl ext
+'
+docker run --rm --network none --user 0 -v "$certs:/certs" --entrypoint sh eclipse-temurin:25-jdk -ec '
+  keytool -importcert -noprompt -alias qa-ca -file /certs/ca.crt -keystore /certs/qa.p12 -storepass changeit -storetype PKCS12 >/dev/null 2>&1
+  chmod 644 /certs/qa.p12
+'
+docker run -d --name "$db" --network "$network" --network-alias db --network-alias wrong-host \
+  --tmpfs /var/lib/postgresql/data -v "$certs:/certs:ro" -e "POSTGRES_PASSWORD=$pw" -e POSTGRES_DB=bench \
+  postgres:17 -c ssl=on -c ssl_cert_file=/certs/server.crt -c ssl_key_file=/certs/server.key >/dev/null
+for i in $(seq 1 60); do
+  if docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d bench >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d bench >/dev/null
+for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql; do
+  docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < "docs/migrations-proposta/$f" >/dev/null
+done
+docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "CREATE EXTENSION pgcrypto; INSERT INTO barbeiros(nome,telefone) VALUES ('QA Barbeiro','11900000001'),('QA Outro','11900000002'); INSERT INTO servicos(nome,preco,duracao_minutos) VALUES ('QA Corte',35,30); INSERT INTO admins(nome,usuario,senha,role,barbeiro_id) VALUES ('QA Admin','qa-admin',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',NULL),('QA Staff','qa-staff',crypt('qa-fixture-pass',gen_salt('bf',10)),'FUNCIONARIO',1);" >/dev/null
+echo FIXTURE_TLS_READY
+run_app() {
+  local name="$1" host="$2"
+  shift 2
+  docker run -d --name "$name" --network "$network" --cpus "${QA_CPU:-0.15}" --memory 512m --memory-swap 512m \
+    -v "$certs:/qa-tls:ro" -e "DB_URL=jdbc:postgresql://$host:5432/bench?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory" \
+    -e DB_USERNAME=postgres -e "DB_PASSWORD=$pw" -e "JWT_SECRET=$jwt" \
+    -e SPRING_DATASOURCE_HIKARI_CONNECTIONTIMEOUT=5000 -e SPRING_DATASOURCE_HIKARI_INITIALIZATIONFAILTIMEOUT=5000 \
+    --entrypoint /app/alquimista "$image" -Xmx230m -Duser.timezone=America/Fortaleza \
+    -Djavax.net.ssl.trustStore=/qa-tls/qa.p12 -Djavax.net.ssl.trustStorePassword=changeit "$@" >/dev/null
+}
+start=$(date +%s)
+run_app "$app" db
+ready=false
+for i in $(seq 1 120); do
+  if [[ "$(docker inspect --format '{{.State.Status}}' "$app")" != running ]]; then
+    docker logs --tail 30 "$app"; exit 1
+  fi
+  if docker logs "$app" 2>&1 | grep -q 'Started AgendamentosApplication in'; then ready=true; break; fi
+  sleep 1
+done
+[[ "$ready" == true ]] || { echo STARTUP_TIMEOUT; exit 1; }
+echo "STARTUP_WALL_SECONDS=$(( $(date +%s)-start ))"
+docker logs "$app" 2>&1 | grep 'Started AgendamentosApplication in'
+docker stats --no-stream --format '{{.MemUsage}}' "$app"
+docker run --rm -i --network "container:$app" --entrypoint node node:24-bookworm-slim - < native/qa/qa-native.cjs
+tls_count=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT count(*) FROM pg_stat_ssl s JOIN pg_stat_activity a ON s.pid=a.pid WHERE s.ssl AND a.datname='bench';")
+[[ "$tls_count" -gt 0 ]]
+echo "PASS conexao PostgreSQL com TLS verify-full ($tls_count conexoes)"
+# Mesmo CA, host que não consta no SAN: deve falhar, não apenas emitir aviso.
+run_app "$bad" wrong-host
+for i in $(seq 1 60); do
+  if [[ "$(docker inspect --format '{{.State.Status}}' "$bad")" == exited ]]; then break; fi
+  if docker logs "$bad" 2>&1 | grep -q 'Started AgendamentosApplication in'; then echo FAIL_TLS_HOSTNAME; exit 1; fi
+  sleep 1
+done
+[[ "$(docker inspect --format '{{.State.Status}}' "$bad")" == exited ]]
+[[ "$(docker inspect --format '{{.State.ExitCode}}' "$bad")" != 0 ]]
+badlogs="$(docker logs "$bad" 2>&1)"
+if ! grep -Eiq 'hostname|host name|does not match|could not be verified' <<< "$badlogs"; then
+  echo FAIL_TLS_NEGATIVE_INCONCLUSIVE
+  docker logs --tail 25 "$bad"; exit 1
+fi
+echo PASS_TLS_HOSTNAME_REJECTED
+echo NATIVE_TLS_QA_PASS
