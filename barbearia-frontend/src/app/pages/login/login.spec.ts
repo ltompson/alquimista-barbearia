@@ -16,6 +16,13 @@ describe('Login', () => {
     await fixture.whenStable();
   });
 
+  it('marca os campos obrigatórios ao tentar entrar sem preencher', () => {
+    component.entrar();
+    expect(component.form.get('usuario')?.touched).toBe(true);
+    expect(component.form.get('senha')?.touched).toBe(true);
+    expect(component.carregando).toBe(false);
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });

@@ -73,28 +73,36 @@
   opacity: 1;
 }
 
+.header { position: relative; }
 .btn-tema {
-  margin-top: 10px;
-  font-size: 0.78rem;
-  padding: 7px 20px;
-  border-radius: 20px;
-  border: 1px solid rgba(201, 168, 76, 0.5);
-  background: rgba(201, 168, 76, 0.1);
-  color: var(--dourado);
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: #f1d38c;
   cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  font-family: 'Georgia', serif;
+  transition: background .18s, border-color .18s;
 }
-
-.btn-tema:hover {
-  background: rgba(201, 168, 76, 0.22);
-  border-color: var(--dourado);
+.btn-tema::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid #b49a61;
+  background: #211d17d9;
+  transition: background .18s, border-color .18s;
 }
+.btn-tema mat-icon { position: relative; width: 19px; height: 19px; font-size: 19px; }
+.btn-tema:hover::before { background: #49391f; border-color: #e8c97a; }
+@media(prefers-reduced-motion:reduce){.btn-tema::before{transition:none;}}
 
 /* ── 4. CARD PRINCIPAL ──────────────────────────────────────── */
 .card {

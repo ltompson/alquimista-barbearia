@@ -1,5 +1,5 @@
 
-import { Component, inject, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, inject, ChangeDetectorRef, ViewChild, ElementRef, Injector, afterNextRender } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -38,7 +38,7 @@ import { DestroyRef } from '@angular/core';
     CommonModule,
   ],
   templateUrl: './agendamento.html',
-  styleUrl: './agendamento.css',
+  styleUrls: ['./agendamento.css', './agendamento-jornada.css'],
   providers: [
     { provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }
   ]
@@ -47,6 +47,8 @@ export class Agendamento {
 
   form: FormGroup;
   @ViewChild(FormGroupDirective) private formDirective?: FormGroupDirective;
+  @ViewChild('reservaConfirmada') private reservaConfirmada?: ElementRef<HTMLElement>;
+  private injector = inject(Injector);
   horariosDisponiveis: string[] = [];
   diasExcecao: Set<string> = new Set();
   diasBloqueados: Set<string> = new Set();
@@ -58,6 +60,7 @@ export class Agendamento {
   enviando = false;
   erroCatalogo = false;
   erroHorarios = false;
+  ultimaReserva: { profissional: string; servico: string; data: Date; horario: string } | null = null;
   calendarioPronto = false;
   readonly hoje = new Date();
   private consultaCatalogo?: Subscription;
@@ -67,6 +70,23 @@ export class Agendamento {
   activeTab: number = 0;
   private themeService = inject(ThemeService);
   readonly mapsUrl = this.lerLocalizacao(inject(DOCUMENT));
+  readonly whatsappUrl = this.lerWhatsApp(inject(DOCUMENT));
+
+  private lerWhatsApp(doc: Document): string | null {
+    const valor = doc.querySelector('meta[name="alquimista-whatsapp-url"]')?.getAttribute('content')?.trim();
+    if (!valor) return null;
+    try {
+      const url = new URL(valor);
+      if (url.username || url.password || url.hash) return null;
+      const curto = url.origin === 'https://wa.me' &&
+        /^\/(?:[1-9]\d{7,14}|message\/[A-Za-z0-9]+)$/.test(url.pathname) && !url.search;
+      const compartilhado = url.origin === 'https://api.whatsapp.com' && url.pathname === '/send/' &&
+        /^[1-9]\d{7,14}$/.test(url.searchParams.get('phone') ?? '') &&
+        [...url.searchParams.keys()].every(k => ['phone', 'text', 'type', 'app_absent'].includes(k)) &&
+        url.searchParams.getAll('phone').length === 1 && !url.searchParams.get('text');
+      return curto || compartilhado ? url.href : null;
+    } catch { return null; }
+  }
 
   private lerLocalizacao(doc: Document): string | null {
     const valor = doc.querySelector('meta[name="alquimista-maps-url"]')?.getAttribute('content')?.trim();
@@ -162,6 +182,20 @@ export class Agendamento {
     });
   }
 
+  get servicoSelecionado(): Servico | undefined {
+    return this.servicos.find(s => s.id === this.form.get('servicoId')?.value);
+  }
+
+  get profissionalSelecionado(): Barbeiro | undefined {
+    return this.barbeiros.find(b => b.id === this.form.get('barbeiroId')?.value);
+  }
+
+  get prontoParaReservar(): boolean {
+    return !this.enviando && !this.carregandoCatalogo && !this.erroCatalogo &&
+      !this.carregandoHorarios && this.form.valid &&
+      this.horariosDisponiveis.includes(this.form.get('horario')?.value);
+  }
+
   get temaEscuro(): boolean {
     return this.themeService.darkMode;
   }
@@ -253,6 +287,13 @@ export class Agendamento {
       dataHora
     };
 
+    const resumo = {
+      profissional: this.profissionalSelecionado?.nome ?? 'Profissional selecionado',
+      servico: this.servicoSelecionado?.nome ?? 'Serviço selecionado',
+      data: new Date(data),
+      horario: horario.substring(0, 5)
+    };
+    this.ultimaReserva = null;
     this.enviando = true;
     this.form.disable({ emitEvent: false });
     this.agendamentoService.criar(payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -261,11 +302,13 @@ export class Agendamento {
           duration: 4000
         });
 
+        this.ultimaReserva = resumo;
         this.enviando = false;
         this.form.enable({ emitEvent: false });
         if (this.formDirective) this.formDirective.resetForm();
         else this.form.reset();
         this.cdr.markForCheck();
+        afterNextRender(() => this.reservaConfirmada?.nativeElement.focus(), { injector: this.injector });
       },
       error: (err) => {
         this.enviando = false;

@@ -20,21 +20,25 @@
       <div class="linha-dec"></div>
     </div>
     <p class="login-subtitle">Painel Administrativo</p>
+    <p class="login-intro">Acesso exclusivo da equipe. Entre para gerenciar sua agenda.</p>
 
     <!-- Formulário -->
     <form [formGroup]="form" (ngSubmit)="entrar()" aria-label="Formulário de login">
 
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Usuário</mat-label>
-        <input matInput type="text" formControlName="usuario" placeholder="Ex: francisco" autocomplete="username">
+        <input matInput type="text" formControlName="usuario" placeholder="Seu usuário" autocomplete="username">
+        <mat-error>Informe seu usuário.</mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Senha</mat-label>
-        <input matInput type="password" formControlName="senha" placeholder="••••••••" autocomplete="current-password">
+        <input matInput [type]="mostrarSenha ? 'text' : 'password'" formControlName="senha" placeholder="••••••••" autocomplete="current-password">
+        <button type="button" mat-button matSuffix class="senha-toggle" (click)="mostrarSenha = !mostrarSenha" [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'">{{ mostrarSenha ? 'Ocultar' : 'Mostrar' }}</button>
+        <mat-error>Informe sua senha.</mat-error>
       </mat-form-field>
 
-      <p *ngIf="erro" class="erro-msg">{{ erro }}</p>
+      <p *ngIf="erro" class="erro-msg" role="alert">{{ erro }}</p>
 
       <button class="btn-entrar" type="submit" [disabled]="carregando">
         {{ carregando ? 'ENTRANDO...' : 'ENTRAR' }}
@@ -43,6 +47,7 @@
     </form>
 
     <!-- Rodapé -->
+    <a class="login-voltar" href="/">Voltar para o agendamento</a>
     <p class="login-rodape">✂ · CUIDADO · ESTILO · CONFIANÇA</p>
 
   </div>

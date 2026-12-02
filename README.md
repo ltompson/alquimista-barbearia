@@ -20,9 +20,9 @@ Capturas de ambientes de teste, sem dados de clientes reais.
 | --- | --- |
 | Catálogo dinâmico de profissionais e serviços | Agenda e acompanhamento das reservas |
 | Seleção de data e disponibilidade real | Reagendamento transacional e cancelamento |
-| Validação de dados e confirmação pela API | Gestão de profissionais, funcionários e serviços |
+| Validação de dados, resumo do serviço e confirmação pela API | Gestão de profissionais, funcionários e serviços |
 | Feedback durante indisponibilidade temporária | Bloqueios, liberações e acompanhamento de contatos |
-| Interface responsiva e temas claro/escuro | Permissões por perfil e escopo de profissional |
+| Interface responsiva, temas claro/escuro e contato opcional pelo WhatsApp | Permissões por perfil e escopo de profissional |
 
 ## Tecnologias
 
@@ -131,7 +131,7 @@ npm test -- --watch=false
 npm run build
 ```
 
-A exportação de portfólio passou em 130 testes direcionados Java, 27 testes Angular e no build estático. No backend, use o Maven Wrapper para testes unitários e de controllers. As suítes PostgreSQL são opt-in e exigem um cluster isolado de testes; nunca apontar para produção. O projeto foi exercitado em rodadas de integração real, concorrência, regras de agenda, permissões, navegador e recuperação do banco. A homologação anterior também validou o Docker sob limite de 512 MiB e a restauração de backup em ambiente descartável. Evidências e resultados devem ser interpretados conforme a versão e o ambiente testados.
+A exportação de portfólio passou em 130 testes direcionados Java, 30 testes Angular na versão refinada e no build estático. No backend, use o Maven Wrapper para testes unitários e de controllers. As suítes PostgreSQL são opt-in e exigem um cluster isolado de testes; nunca apontar para produção. O projeto foi exercitado em rodadas de integração real, concorrência, regras de agenda, permissões, navegador e recuperação do banco. A homologação anterior também validou o Docker sob limite de 512 MiB e a restauração de backup em ambiente descartável. Evidências e resultados devem ser interpretados conforme a versão e o ambiente testados.
 
 ## Hospedagem e limitações
 
@@ -145,4 +145,4 @@ Modelagem de um processo comercial, APIs REST, integração full-stack, regras d
 
 ## Licença
 
-Consulte [LICENSE](LICENSE).
+Consulte [LICENSE](LICENSE). O ícone WhatsApp utiliza Bootstrap Icons sob licença MIT; consulte [avisos de terceiros](barbearia-frontend/public/THIRD-PARTY-NOTICES.txt).

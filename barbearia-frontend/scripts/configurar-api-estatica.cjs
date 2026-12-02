@@ -25,5 +25,20 @@ if (maps) {
   if (!marcador.test(resultado)) throw new Error('Marcador de localização não encontrado.');
   resultado = resultado.replace(marcador, '<meta name="alquimista-maps-url" content="' + destino.href + '">');
 }
+const whatsapp = process.env.WHATSAPP_URL?.trim();
+if (whatsapp) {
+  const destino = new URL(whatsapp);
+  const curto = destino.origin === 'https://wa.me' &&
+    /^\/(?:[1-9]\d{7,14}|message\/[A-Za-z0-9]+)$/.test(destino.pathname) && !destino.search;
+  const compartilhado = destino.origin === 'https://api.whatsapp.com' && destino.pathname === '/send/' &&
+    /^[1-9]\d{7,14}$/.test(destino.searchParams.get('phone') ?? '') &&
+    [...destino.searchParams.keys()].every(k => ['phone', 'text', 'type', 'app_absent'].includes(k)) &&
+    destino.searchParams.getAll('phone').length === 1 && !destino.searchParams.get('text');
+  if (destino.username || destino.password || destino.hash || !(curto || compartilhado))
+    throw new Error('WHATSAPP_URL deve ser um link HTTPS oficial do WhatsApp sem mensagem automática.');
+  const marcador = /<meta\s+name="alquimista-whatsapp-url"\s+content(?:=""|='')?\s*\/?\s*>/;
+  if (!marcador.test(resultado)) throw new Error('Marcador de WhatsApp não encontrado.');
+  resultado = resultado.replace(marcador, '<meta name="alquimista-whatsapp-url" content="' + destino.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">');
+}
 fs.writeFileSync(file, resultado);
 console.log('Configuração estática da API aplicada.');

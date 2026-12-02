@@ -879,6 +879,7 @@ export class Admin implements OnInit {
     this.mensagemAgenda = '';
     this.hojeReagendamento = new Date();
     this.carregarCatalogoReagendamento();
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   carregarCatalogoReagendamento() {

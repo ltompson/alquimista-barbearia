@@ -44,6 +44,13 @@ describe('Agendamento público', () => {
     return http.expectOne(r => r.url === api + '/agendamentos/disponiveis' && r.params.get('barbeiroId') === '27');
   }
 
+  it('não exibe contato quando não há configuração', () => {
+    catalogo();
+    fixture.detectChanges();
+    expect(component.whatsappUrl).toBeNull();
+    expect(fixture.nativeElement.querySelector('.whatsapp-flutuante')).toBeNull();
+  });
+
   it('carrega catálogo real, aceita sábado e impede datas passadas e domingo sem exceção', () => {
     catalogo();
     expect(component.barbeiros[0].id).toBe(27);
@@ -77,10 +84,24 @@ describe('Agendamento público', () => {
     const req = http.expectOne(r => r.url === api + '/agendamentos' && r.method === 'POST');
     expect(req.request.body.barbeiroId).toBe(27);
     expect(component.enviando).toBe(true);
+    expect(component.ultimaReserva).toBeNull();
+    expect(component.prontoParaReservar).toBe(false);
     req.flush({ status: 'AGENDADO' });
     expect(component.enviando).toBe(false);
+    expect(component.ultimaReserva).toEqual({ profissional: 'Profissional fictício', servico: 'Corte', data: segunda(), horario: '09:00' });
     expect(component.form.get('horario')!.value).toBeNull();
     expect(component.horariosDisponiveis).toEqual([]);
+  });
+
+  it('não habilita reserva com horário fora dos retornados pela API', () => {
+    selecionar().flush(['09:00:00']);
+    component.form.patchValue({ nomeCliente: 'Cliente fictício', telefoneCliente: '(86) 99999-0000', horario: '11:00:00' });
+    expect(component.prontoParaReservar).toBe(false);
+    component.confirmar();
+    http.expectNone(r => r.url === api + '/agendamentos' && r.method === 'POST');
+    expect(component.ultimaReserva).toBeNull();
+    component.form.get('horario')!.setValue('09:00:00');
+    expect(component.prontoParaReservar).toBe(true);
   });
 
   it('limpa horários quando consulta falha e permite tentar novamente', () => {

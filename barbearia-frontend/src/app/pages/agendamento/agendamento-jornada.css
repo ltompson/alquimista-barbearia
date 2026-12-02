@@ -1,0 +1,77 @@
+/* Polimento da jornada de reserva: hierarquia, leitura e feedback. */
+.booking-step { grid-column:1/-1; margin:0; padding:7px 0 2px; color:var(--texto); font-size:.98rem; font-weight:700; line-height:1.35; text-align:left; }
+.booking-resumo,.reserva-feedback { grid-column:1/-1; border:1px solid var(--borda); border-radius:12px; padding:13px 15px; background:var(--fundo-campo); display:flex; gap:12px; align-items:center; }
+.booking-resumo { justify-content:space-between; }
+.booking-resumo strong,.booking-resumo small,.resumo-label { display:block; }
+.resumo-label { color:var(--texto-sec); font-size:.64rem; font-weight:700; letter-spacing:.07em; margin-bottom:5px; }
+.booking-resumo strong { color:var(--texto); font-size:1rem; overflow-wrap:anywhere; }
+.booking-resumo small { color:var(--texto-sec); font-size:.76rem; margin-top:4px; }
+.resumo-preco { text-align:right; flex:0 0 auto; }
+.resumo-preco strong { color:var(--dourado-escuro); font-size:1.18rem; }
+.reserva-feedback { align-items:flex-start; border-color:#518267; }
+.reserva-feedback > mat-icon { color:#58a77a; flex:0 0 24px; }
+.reserva-feedback strong { color:var(--texto); font-size:1rem; }
+.reserva-feedback p { color:var(--texto); margin:5px 0; font-size:.85rem; line-height:1.4; }
+.reserva-feedback button { color:var(--texto); padding:0; min-height:44px; }
+.booking-footnote { grid-column:1/-1; display:flex; align-items:flex-start; gap:8px; font-size:.75rem; color:var(--texto-sec); line-height:1.45; margin:0; }
+.booking-footnote mat-icon { font-size:16px; width:16px; height:16px; flex:0 0 16px; }
+.btn-confirmar,.btn-maps { min-height:48px; }
+.btn-tema:focus-visible,.btn-confirmar:focus-visible,.btn-maps:focus-visible { outline:2px solid var(--dourado); outline-offset:3px; }
+:host-context(.dark-theme) .booking-footnote,:host-context(.dark-theme) .resumo-label,:host-context(.dark-theme) .booking-resumo small,:host-context(.dark-theme) .endereco-info p,:host-context(.dark-theme) .loc-subtitulo,:host-context(.dark-theme) .nota-label { color:#c0bdb6; }
+:host-context(.dark-theme) .resumo-preco strong { color:#e8c97a; }
+:host-context(body:not(.dark-theme)) .resumo-preco strong { color:#745423; }
+:host-context(body:not(.dark-theme)) .btn-maps { color:#745423 !important; }
+@media(max-width:540px){
+  :host .container .header { min-height:0; padding:20px 14px !important; gap:6px; }
+  .header .header-icon { font-size:29px; height:32px; width:32px; }
+  .header h1 { font-size:clamp(1.48rem,6.8vw,1.85rem); }
+  .hero-copy { font-size:.88rem; line-height:1.4; margin:3px 0; }
+  .header-separador { margin:4px auto; }
+  .header .subtitle { letter-spacing:.16em; }
+  .btn-tema { top:10px; right:10px; }
+  .booking-step { padding:4px 0 1px; }
+  .booking-resumo { padding:12px; gap:8px; }
+  .resumo-label { font-size:.59rem; }
+  .resumo-preco strong { font-size:1.02rem; }
+  .booking-footnote { font-size:.72rem; }
+}
+
+.reserva-feedback:focus-visible{outline:2px solid #518267;outline-offset:3px;scroll-margin-top:18px}
+@media(min-width:851px){.container{grid-template-rows:min-content minmax(min-content,1fr) auto}}
+
+/* Controles compactos, reconhecíveis e acessíveis. */
+.btn-confirmar .confirmar-conteudo {
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:8px; max-width:100%; text-align:center; line-height:1.25;
+}
+.confirmar-conteudo mat-icon { flex:0 0 20px; width:20px; height:20px; font-size:20px; margin:0!important; }
+.confirmar-conteudo > span { min-width:0; }
+.btn-confirmar ::ng-deep .mdc-button__label {
+  display:flex; align-items:center; justify-content:center; width:100%;
+  text-align:center; min-width:0;
+}
+.booking-form .btn-confirmar { padding:0 10px!important; }
+@media(max-width:540px){
+  .booking-form .btn-confirmar { letter-spacing:.06em!important; font-size:clamp(.7rem, 3.1vw, .82rem)!important; }
+}
+/* Contato comercial opcional: sem scripts de terceiros. */
+.whatsapp-flutuante {
+  position:fixed; right:calc(18px + env(safe-area-inset-right, 0px));
+  bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:30;
+  display:grid; place-items:center; width:56px; height:56px;
+  border-radius:50%; background:linear-gradient(180deg,#25d366,#1ebe5d);
+  color:#fff; text-decoration:none; border:1px solid #ffffff30;
+  box-shadow:0 10px 24px #0004,0 3px 8px #25d36638,0 0 0 4px #25d36612;
+  transition:transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.whatsapp-flutuante svg {display:block;width:30px;height:30px;}
+@media(hover:hover){.whatsapp-flutuante:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 14px 28px #0005,0 5px 12px #25d36647;filter:brightness(1.02);}}
+.whatsapp-flutuante:active{transform:scale(.98);}
+.whatsapp-flutuante:focus-visible {outline:3px solid #d4b66c;outline-offset:4px;}
+.container:has(.whatsapp-flutuante) {padding-bottom:88px;}
+@media(max-width:540px){
+  .whatsapp-flutuante{width:54px;height:54px;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+  .whatsapp-flutuante svg{width:28px;height:28px;}
+  .container:has(.whatsapp-flutuante){padding-bottom:92px;}
+}
+@media(prefers-reduced-motion:reduce){.whatsapp-flutuante{transition:none;transform:none;}}

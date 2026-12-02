@@ -11,9 +11,8 @@
     <div class="header-separador"></div>
     <p class="subtitle">Estilo em cada detalhe</p>
     <p class="hero-copy">Escolha o profissional e reserve seu horário sem precisar sair de casa.</p>
-    <button type="button" class="btn-tema" (click)="toggleTema()" [attr.aria-label]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'">
-      <span aria-hidden="true">{{ temaEscuro ? '☀️' : '🌙' }}</span>
-      {{ temaEscuro ? 'Tema Claro' : 'Tema Escuro' }}
+    <button type="button" class="btn-tema" (click)="toggleTema()" [attr.aria-label]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'" [attr.title]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'">
+      <mat-icon aria-hidden="true">{{ temaEscuro ? 'light_mode' : 'dark_mode' }}</mat-icon>
     </button>
   </header>
 
@@ -41,11 +40,16 @@
 
         <form [formGroup]="form" (ngSubmit)="confirmar()" aria-label="Formulário de agendamento">
           <div class="tab-content booking-form">
-            <div class="booking-intro"><span class="eyebrow">RESERVA ONLINE</span><h3>Seu próximo corte começa aqui.</h3><p>Escolha seu profissional, serviço e horário. Cada reserva ocupa 30 minutos.</p></div>
+            <div class="booking-intro"><span class="eyebrow">AGENDAMENTO ONLINE</span><h3>Seu próximo corte começa aqui.</h3><p>Escolha seu profissional, serviço e horário. As reservas são de 30 minutos.</p></div>
             <div class="booking-status catalogo-preparando" role="status" *ngIf="carregandoCatalogo"><span class="catalogo-indicador" aria-hidden="true"></span><div><strong>Preparando sua agenda…</strong><p>Você já pode preencher seu nome e telefone. Os profissionais e serviços aparecerão assim que a agenda estiver disponível.</p></div></div>
             <div class="booking-status" role="alert" *ngIf="erroCatalogo">A agenda demorou para responder. Seus dados permanecem no formulário; tente novamente. <button type="button" mat-button (click)="carregarCatalogo()">Tentar novamente</button></div>
             <p class="booking-status" *ngIf="!carregandoCatalogo && !erroCatalogo && (!barbeiros.length || !servicos.length)">Não há profissionais ou serviços disponíveis no momento.</p>
 
+            <section *ngIf="ultimaReserva" #reservaConfirmada tabindex="-1" class="reserva-feedback" role="status" aria-label="Reserva confirmada">
+              <mat-icon aria-hidden="true">check_circle</mat-icon>
+              <div><strong>Seu horário está reservado!</strong><p>{{ ultimaReserva.servico }} · {{ ultimaReserva.profissional }}</p><p>{{ ultimaReserva.data | date:'dd/MM/yyyy' }} às {{ ultimaReserva.horario }}</p><button type="button" mat-button (click)="ultimaReserva = null">Nova reserva</button></div>
+            </section>
+            <h4 class="booking-step">Seus dados</h4>
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Seu nome</mat-label>
               <input matInput type="text" formControlName="nomeCliente" placeholder="Ex: João Silva"
@@ -60,6 +64,7 @@
               <mat-error>Informe um telefone brasileiro com DDD.</mat-error>
             </mat-form-field>
 
+            <h4 class="booking-step">Seu atendimento</h4>
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Barbeiro</mat-label>
               <mat-select formControlName="barbeiroId">
@@ -76,6 +81,7 @@
               </mat-select>
             </mat-form-field>
 
+            <h4 class="booking-step">Data e horário</h4>
             <mat-form-field appearance="outline" class="full-width" style="cursor:pointer">
               <mat-label>Data</mat-label>
               <input matInput [matDatepicker]="picker" formControlName="data" (click)="picker.open()" readonly
@@ -102,11 +108,18 @@
             </mat-form-field>
 
             <div class="booking-status" role="alert" *ngIf="erroHorarios">Não foi possível consultar os horários. <button type="button" mat-button (click)="onDataOuBarbeiroChange()">Tentar novamente</button></div>
-            <button mat-raised-button class="btn-confirmar" type="submit" aria-label="Confirmar agendamento" [disabled]="enviando || carregandoHorarios || carregandoCatalogo || erroCatalogo || form.invalid">
-              <mat-icon>event_available</mat-icon>
-              {{ enviando ? 'CONFIRMANDO…' : 'CONFIRMAR AGENDAMENTO' }}
+            <div class="booking-resumo" *ngIf="servicoSelecionado as servico">
+              <div><span class="resumo-label">SERVIÇO SELECIONADO</span><strong>{{ servico.nome }}</strong><small>Reserva de 30 minutos</small></div>
+              <div class="resumo-preco"><span class="resumo-label">VALOR DO SERVIÇO</span><strong>{{ servico.preco | currency:'BRL' }}</strong></div>
+            </div>
+            <button mat-raised-button class="btn-confirmar" type="submit" aria-label="Confirmar agendamento" [disabled]="!prontoParaReservar">
+              <span class="confirmar-conteudo">
+                <mat-icon aria-hidden="true">event_available</mat-icon>
+                <span>{{ enviando ? 'CONFIRMANDO…' : 'CONFIRMAR AGENDAMENTO' }}</span>
+              </span>
             </button>
 
+            <p class="booking-footnote"><mat-icon aria-hidden="true">info_outline</mat-icon>Seu horário é reservado somente após a confirmação do sistema.</p>
           </div>
         </form>
       </mat-tab>
@@ -166,9 +179,10 @@
           <div class="avaliacao-resumo">
             <mat-icon class="loc-icon-grande">star_outline</mat-icon>
             <h3 class="loc-titulo">A opinião de quem nos visita</h3>
-            <p class="nota-label">As avaliações e os links comerciais reais foram omitidos nesta versão demonstrativa.</p>
+            <p class="nota-label">{{ mapsUrl ? 'Consulte as informações e avaliações disponíveis no Google Maps.' : 'As avaliações e os links comerciais reais foram omitidos nesta versão demonstrativa.' }}</p>
           </div>
 
+          <a *ngIf="mapsUrl" mat-raised-button class="btn-maps" [href]="mapsUrl" target="_blank" rel="noopener noreferrer"><mat-icon>star_outline</mat-icon> VER NO GOOGLE MAPS</a>
           <button mat-raised-button class="btn-confirmar" (click)="activeTab = 0" type="button">VOLTAR AO AGENDAMENTO</button>
 
         </div>
@@ -193,4 +207,10 @@
     <span>⭐ · CONFIANÇA</span>
   </footer>
 
+  <a *ngIf="whatsappUrl" class="whatsapp-flutuante" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer" aria-label="Fale com a barbearia pelo WhatsApp (abre em outra aba)" title="Fale com a barbearia pelo WhatsApp">
+    <!-- WhatsApp: Bootstrap Icons (MIT), https://icons.getbootstrap.com/icons/whatsapp/ -->
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
+    </svg>
+  </a>
 </main>

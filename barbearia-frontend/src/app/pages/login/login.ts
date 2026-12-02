@@ -17,6 +17,7 @@ export class Login {
 
   form: FormGroup;
   erro = '';
+  mostrarSenha = false;
   carregando = false;
 
   constructor(
@@ -31,7 +32,8 @@ export class Login {
   }
 
   entrar() {
-    if (this.form.invalid || this.carregando) return;
+    if (this.carregando) return;
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
 
     this.carregando = true;
     this.erro = '';

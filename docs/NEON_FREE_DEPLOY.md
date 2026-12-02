@@ -89,3 +89,6 @@ Validação local: 27/27 Angular, build estático compilado e origem de QA injet
 
 ### Localização comercial
 Defina `MAPS_URL` no ambiente de build do Static Site com o link HTTPS compartilhado pelo Google Maps (`https://maps.app.goo.gl/IDENTIFICADOR`). O build injeta a configuração pública no HTML; sem a variável, o portfólio mostra o estado demonstrativo. Não versionar o endereço comercial no código. O botão abre a localização em outra aba; o cliente seleciona Rotas no Google Maps. Não é necessário usar API key.
+
+### Contato comercial pelo WhatsApp
+Defina `WHATSAPP_URL` no build estático com um link de contato HTTPS `https://wa.me/NUMERO_INTERNACIONAL` ou `https://wa.me/message/IDENTIFICADOR`; também aceita links oficiais `https://api.whatsapp.com/send/?phone=NUMERO_INTERNACIONAL` sem texto pré-preenchido. Sem configuração válida, o botão não aparece. Abre somente o contato escolhido em outra aba; nenhuma mensagem automática, API paga ou integração de terceiros. A URL é pública no HTML servido, mas não deve ser versionada no Git.

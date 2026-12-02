@@ -134,9 +134,9 @@
         <div class="col-calendario">
           <div class="calendario-card">
             <div class="calendario-header">
-              <button class="cal-nav" (click)="mesAnterior()">‹</button>
+              <button type="button" class="cal-nav" aria-label="Mês anterior" (click)="mesAnterior()">‹</button>
               <span class="cal-mes-ano">{{ nomeMes }} {{ anoAtual }}</span>
-              <button class="cal-nav" (click)="proximoMes()">›</button>
+              <button type="button" class="cal-nav" aria-label="Próximo mês" (click)="proximoMes()">›</button>
             </div>
             <div class="calendario-dias-semana">
               <span *ngFor="let d of ['D','S','T','Q','Q','S','S']">{{ d }}</span>
@@ -144,7 +144,7 @@
             <div class="calendario-grid">
               <div *ngFor="let dia of diasCalendario" class="cal-dia" [class.vazio]="!dia"
                 [class.hoje]="dia && isHoje(dia)" [class.selecionado]="dia && isSelecionado(dia)"
-                [class.tem-agendamento]="dia && temAgendamento(dia)" (click)="dia && selecionarDia(dia)">
+                [class.tem-agendamento]="dia && temAgendamento(dia)" [attr.role]="dia ? 'button' : null" [attr.tabindex]="dia ? 0 : null" [attr.aria-label]="dia ? dia + ' de ' + nomeMes + ' de ' + anoAtual : null" [attr.aria-pressed]="dia ? isSelecionado(dia) : null" (keydown.enter)="dia && selecionarDia(dia)" (keydown.space)="$event.preventDefault(); dia && selecionarDia(dia)" (click)="dia && selecionarDia(dia)">
                 <span *ngIf="dia">{{ dia }}</span>
                 <div *ngIf="dia && temAgendamento(dia)" class="cal-dot"></div>
               </div>
@@ -155,9 +155,10 @@
           </p>
         </div>
         <div class="col-lista">
+          <div class="agenda-resumo" *ngIf="!carregando && !erroAgenda"><div><span>AGENDA SELECIONADA</span><strong>{{ dataSelecionada | date:'dd/MM/yyyy' }}</strong></div><div><span>REGISTROS</span><strong>{{ agendamentosFiltrados.length }}</strong></div></div>
           <p *ngIf="carregando" class="empty-msg">⏳ Carregando...</p>
           <p *ngIf="!carregando && !erroAgenda && agendamentosFiltrados.length === 0" class="empty-msg lista-vazia">
-            Nenhum agendamento<br><span>para esta data</span>
+            Nenhum agendamento nesta data<br><span>Selecione outro dia no calendário para consultar a agenda.</span>
           </p>
           <div *ngIf="!carregando && agendamentosFiltrados.length > 0" class="agendamentos-list">
             <div *ngFor="let ag of agendamentosFiltrados" class="agendamento-card">
