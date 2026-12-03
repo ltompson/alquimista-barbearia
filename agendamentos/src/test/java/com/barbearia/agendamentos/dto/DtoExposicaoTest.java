@@ -83,7 +83,7 @@ class DtoExposicaoTest {
                 .map(java.lang.reflect.RecordComponent::getName)
                 .toArray(String[]::new);
 
-        assertArrayEquals(new String[]{"dataHora", "status"}, campos);
+        assertArrayEquals(new String[]{"dataHora", "status", "duracaoMinutos"}, campos);
         assertFalse(java.util.Arrays.stream(AgendamentoAdminResponseDTO.class.getRecordComponents())
                 .map(java.lang.reflect.RecordComponent::getName)
                 .anyMatch("clienteId"::equals));

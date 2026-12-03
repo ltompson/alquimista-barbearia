@@ -45,7 +45,14 @@ docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d bench >/dev/null
 for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql; do
   docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < "docs/migrations-proposta/$f" >/dev/null
 done
-docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "CREATE EXTENSION pgcrypto; INSERT INTO barbeiros(nome,telefone) VALUES ('QA Barbeiro','11900000001'),('QA Outro','11900000002'); INSERT INTO servicos(nome,preco,duracao_minutos) VALUES ('QA Corte',35,30); INSERT INTO admins(nome,usuario,senha,role,barbeiro_id) VALUES ('QA Admin','qa-admin',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',NULL),('QA Staff','qa-staff',crypt('qa-fixture-pass',gen_salt('bf',10)),'FUNCIONARIO',1);" >/dev/null
+docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "CREATE EXTENSION pgcrypto; INSERT INTO barbeiros(nome,telefone) VALUES ('QA Barbeiro','11900000001'),('QA Outro','11900000002'); INSERT INTO admins(nome,usuario,senha,role,barbeiro_id) VALUES ('QA Admin','qa-admin',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',NULL),('QA Staff','qa-staff',crypt('qa-fixture-pass',gen_salt('bf',10)),'FUNCIONARIO',1);" >/dev/null
+docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < native/qa/catalogo-fixture.sql >/dev/null
+docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < docs/migrations-proposta/V5__duracao_real_servicos.sql >/dev/null
+# Idempotência e conferência do catálogo completo (apenas banco descartável).
+docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < docs/migrations-proposta/V5__duracao_real_servicos.sql >/dev/null
+durations=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT string_agg(duracao_minutos::text, ',' ORDER BY id) FROM servicos;")
+[[ "$durations" == '45,30,15,50,50,55,80,90,120,120,20,25,30,25' ]]
+echo PASS_CATALOGO_V5
 echo FIXTURE_TLS_READY
 run_app() {
   local name="$1" host="$2"
@@ -72,6 +79,10 @@ echo "STARTUP_WALL_SECONDS=$(( $(date +%s)-start ))"
 docker logs "$app" 2>&1 | grep 'Started AgendamentosApplication in'
 docker stats --no-stream --format '{{.MemUsage}}' "$app"
 docker run --rm -i --network "container:$app" --entrypoint node node:24-bookworm-slim - < native/qa/qa-native.cjs
+# A resposta administrativa permanece reduzida; confirme a duração persistida diretamente no banco de QA.
+snapshots=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT count(*) FROM agendamentos WHERE duracao_minutos IS DISTINCT FROM 45;")
+[[ "$snapshots" == 0 ]]
+echo PASS_DURACAO_PERSISTIDA
 tls_count=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT count(*) FROM pg_stat_ssl s JOIN pg_stat_activity a ON s.pid=a.pid WHERE s.ssl AND a.datname='bench';")
 [[ "$tls_count" -gt 0 ]]
 echo "PASS conexao PostgreSQL com TLS verify-full ($tls_count conexoes)"

@@ -142,9 +142,9 @@ public class ServicoService {
         }
 
         if (servico.getDuracaoMinutos() == null
-                || servico.getDuracaoMinutos() <= 0) {
+                || servico.getDuracaoMinutos() <= 0 || servico.getDuracaoMinutos() > 660) {
             throw new IllegalArgumentException(
-                    "A duracao deve ser maior que zero."
+                    "A duracao deve estar entre 1 e 660 minutos."
             );
         }
 

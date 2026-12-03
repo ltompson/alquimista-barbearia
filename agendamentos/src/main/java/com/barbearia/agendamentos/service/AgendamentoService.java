@@ -42,8 +42,8 @@ public class AgendamentoService {
     private static final LocalTime INICIO_EXPEDIENTE = LocalTime.of(8, 0);
     private static final LocalTime FIM_EXPEDIENTE = LocalTime.of(19, 0);
 
-    private static final int INTERVALO_MINUTOS = 30;
-    private static final int DURACAO_AGENDAMENTO_MINUTOS = 30;
+    private static final int GRADE_RESERVA_MINUTOS = 5;
+    private static final int INTERVALO_LIBERACAO_MINUTOS = 30;
 
     // =========================================================
     // VALIDAÇÃO DO BARBEIRO
@@ -161,13 +161,13 @@ public class AgendamentoService {
 
         Integer duracao = servico.getDuracaoMinutos();
 
-        if (duracao == null || duracao <= 0) {
+        if (duracao == null || duracao <= 0 || duracao > 660) {
             throw new IllegalArgumentException(
-                    "A duração do serviço deve ser positiva."
+                    "A duração do serviço deve estar entre 1 e 660 minutos."
             );
         }
 
-        return DURACAO_AGENDAMENTO_MINUTOS;
+        return duracao;
     }
 
     // =========================================================
@@ -279,17 +279,22 @@ public class AgendamentoService {
     ) {
 
         LocalTime fim = inicio.plusMinutes(duracaoMinutos);
-        LocalTime horarioAtual = inicio;
+        if (!fim.isAfter(inicio)) return false;
 
-        while (horarioAtual.isBefore(fim)) {
-
-            if (!horariosLiberados.contains(horarioAtual)) {
-                return false;
+        // Cada liberação existente representa 30 minutos, mesmo quando
+        // o início da nova reserva está na grade de 5 minutos.
+        LocalTime cursor = inicio;
+        while (cursor.isBefore(fim)) {
+            LocalTime cobertura = cursor;
+            for (LocalTime liberado : horariosLiberados) {
+                LocalTime fimLiberado = liberado.plusMinutes(INTERVALO_LIBERACAO_MINUTOS);
+                if (!liberado.isAfter(cursor) && fimLiberado.isAfter(cobertura)) {
+                    cobertura = fimLiberado;
+                }
             }
-
-            horarioAtual = horarioAtual.plusMinutes(INTERVALO_MINUTOS);
+            if (!cobertura.isAfter(cursor)) return false;
+            cursor = cobertura;
         }
-
         return true;
     }
 
@@ -349,7 +354,7 @@ public class AgendamentoService {
                     bloqueio.getData().atTime(bloqueio.getHorario());
 
             LocalTime fimLocal = bloqueio.getFimHorario() == null
-                    ? bloqueio.getHorario().plusMinutes(INTERVALO_MINUTOS)
+                    ? bloqueio.getHorario().plusMinutes(INTERVALO_LIBERACAO_MINUTOS)
                     : bloqueio.getFimHorario();
 
             LocalDateTime fimBloqueio =
@@ -381,7 +386,7 @@ public class AgendamentoService {
             );
         }
 
-        if (!ExpedienteSemanal.inicioValido(dataHora.toLocalTime())) {
+        if (!ExpedienteSemanal.inicioReservaValido(dataHora.toLocalTime())) {
 
             throw new IllegalArgumentException(
                     "O horário deve pertencer à grade de agendamento."
@@ -611,22 +616,14 @@ public class AgendamentoService {
     // =========================================================
 
     private List<LocalTime> gerarSlots(int duracaoMinutos) {
-
         List<LocalTime> slots = new ArrayList<>();
-
         LocalTime atual = INICIO_EXPEDIENTE;
-
-        while (atual.plusMinutes(duracaoMinutos)
-                .compareTo(FIM_EXPEDIENTE) <= 0) {
-
+        while (atual.isBefore(FIM_EXPEDIENTE)
+                && !atual.plusMinutes(duracaoMinutos).isAfter(FIM_EXPEDIENTE)
+                && atual.plusMinutes(duracaoMinutos).isAfter(atual)) {
             slots.add(atual);
-
-            atual = atual.plusMinutes(INTERVALO_MINUTOS);
+            atual = atual.plusMinutes(GRADE_RESERVA_MINUTOS);
         }
-
-        slots.add(LocalTime.of(11, 15));
-        slots.add(LocalTime.of(18, 15));
-        slots.sort(LocalTime::compareTo);
         return slots;
     }
 

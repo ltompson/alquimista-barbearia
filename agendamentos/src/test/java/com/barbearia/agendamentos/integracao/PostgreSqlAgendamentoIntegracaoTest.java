@@ -334,11 +334,12 @@ class PostgreSqlAgendamentoIntegracaoTest {
         LocalDate segunda = LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY));
         if (segunda.equals(DATA_TESTE)) segunda = segunda.plusWeeks(1);
         List<LocalTime> slots = agendamentoService.getHorariosDisponiveis(segunda, barbeiroA.getId(), servico30.getId());
-        assertEquals(16, slots.size());
+        assertEquals(86, slots.size());
         assertTrue(slots.contains(LocalTime.of(9, 0)));
         assertFalse(slots.contains(LocalTime.of(12, 30)));
         assertTrue(slots.contains(LocalTime.of(18, 15)));
-        assertFalse(slots.contains(LocalTime.of(18, 30)));
+        assertTrue(slots.contains(LocalTime.of(18, 30)));
+        assertFalse(slots.contains(LocalTime.of(18, 35)));
         LocalDateTime inicio = segunda.atTime(11, 15);
         HttpResult criada = criarReserva(barbeiroA.getId(), servico30.getId(), inicio, "11900000991");
         assertEquals(200, criada.statusCode(), criada.body());
@@ -489,7 +490,7 @@ class PostgreSqlAgendamentoIntegracaoTest {
                 .orElseThrow();
 
         assertEquals("AGENDADO", novaReserva.getStatus());
-        assertEquals(30, novaReserva.getDuracaoMinutos());
+        assertEquals(45, novaReserva.getDuracaoMinutos());
         assertEquals(45, novaReserva.getServico().getDuracaoMinutos());
 
         assertTrue(
@@ -504,12 +505,12 @@ class PostgreSqlAgendamentoIntegracaoTest {
 
         assertTrue(
                 horariosDisponiveis(barbeiroA, servico45)
-                        .contains(LocalTime.of(11, 0))
+                        .contains(LocalTime.of(10, 45))
         );
     }
 
     @Test
-    void agendamentosMantemDuracaoFixaIndependentementeDaDuracaoDoServico()
+    void agendamentosOcupamDuracaoRealDoServico()
             throws Exception {
 
         LocalDateTime inicio45 =
@@ -524,18 +525,22 @@ class PostgreSqlAgendamentoIntegracaoTest {
 
         assertEquals(200, resposta.statusCode(), resposta.body());
 
+        assertEquals(45, json(resposta).path("duracaoMinutos").asInt());
+        assertEquals(45, buscarReserva(barbeiroA.getId(), inicio45).getDuracaoMinutos());
         List<LocalTime> horarios30 =
                 horariosDisponiveis(barbeiroA, servico30);
 
         assertFalse(horarios30.contains(LocalTime.of(9, 0)));
-        assertTrue(horarios30.contains(LocalTime.of(9, 30)));
+        assertFalse(horarios30.contains(LocalTime.of(9, 30)));
+        assertTrue(horarios30.contains(LocalTime.of(9, 45)));
         assertTrue(horarios30.contains(LocalTime.of(10, 0)));
 
         List<LocalTime> horarios45 =
                 horariosDisponiveis(barbeiroB, servico45);
 
         assertTrue(horarios45.contains(LocalTime.of(18, 0)));
-        assertTrue(horarios45.contains(LocalTime.of(18, 30)));
+        assertFalse(horarios45.contains(LocalTime.of(18, 30)));
+        assertTrue(horarios45.contains(LocalTime.of(18, 15)));
 
         HttpResult foraDoExpediente = criarReserva(
                 barbeiroB.getId(),

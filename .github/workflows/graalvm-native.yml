@@ -1,7 +1,7 @@
 name: GraalVM native (experimental)
 on:
   push:
-    branches: ['experimental/graalvm-native']
+    branches: ['experimental/graalvm-native', 'feat/duracao-servicos-logo']
   workflow_dispatch:
     inputs:
       publish:
@@ -13,8 +13,8 @@ permissions:
   packages: write
 jobs:
   native:
-    # Validação somente na branch experimental; sem deploy automático.
-    if: github.ref_name == 'experimental/graalvm-native'
+    # Validação nas branches de homologação; sem deploy automático.
+    if: github.ref_name == 'experimental/graalvm-native' || github.ref_name == 'feat/duracao-servicos-logo'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
