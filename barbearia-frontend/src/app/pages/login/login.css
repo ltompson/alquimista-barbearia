@@ -146,3 +146,5 @@
   .login-logo{width:min(150px,100%);}
 }
 @media(prefers-reduced-motion:reduce){.btn-entrar{transition:none;}}
+
+.recuperacao-link { background:transparent; border:0; margin:auto; font:inherit; font-size:.85rem; cursor:pointer; }

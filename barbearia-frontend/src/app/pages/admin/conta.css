@@ -1,0 +1,18 @@
+:host {display:block}
+.conta-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.conta-card {display:grid;gap:13px;padding:22px;background:var(--card-bg,#fff);border:1px solid var(--card-borda,#d2d6db);border-radius:14px;color:var(--texto,#222)}
+.conta-card h3 {font-size:1.05rem;margin:0}
+.conta-card p {font-size:.87rem;line-height:1.5;opacity:.85;margin:0}
+.conta-card label {display:grid;gap:6px;font-size:.85rem;font-weight:600}
+.conta-card input {box-sizing:border-box;min-width:0;width:100%;min-height:45px;padding:10px 12px;border:1px solid var(--card-borda,#999);border-radius:8px;background:var(--card-bg,#fff);color:inherit;font:inherit}
+.conta-card button {min-height:45px;padding:10px 14px;border:0;border-radius:8px;background:#c8a15c;color:#171714;font:600 .9rem system-ui;cursor:pointer}
+.conta-card button:disabled {opacity:.5;cursor:not-allowed}
+.conta-card button.secundario {background:transparent;border:1px solid var(--card-borda,#888);color:inherit}
+.conta-card input:focus-visible,.conta-card button:focus-visible {outline:2px solid #b28b43;outline-offset:2px}
+.conta-codigo {display:grid;gap:10px;padding:12px;border:1px solid #c8a15c;border-radius:8px;font-size:.85rem}
+.conta-codigo code {overflow-wrap:anywhere;user-select:all}
+.conta-status {grid-column:1/-1;border:1px solid #8eac83;border-radius:8px;padding:12px;margin:0;font-size:.9rem}
+.conta-erro {border-color:#c25b59}
+:host-context(.dark-theme) .conta-card {background:#1d2026;color:#f6f5f2;border-color:#353941}
+:host-context(.dark-theme) .conta-card input {background:#24272e;border-color:#50545a}
+@media(max-width:480px){.conta-card{padding:16px}}

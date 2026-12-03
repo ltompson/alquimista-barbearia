@@ -13,6 +13,22 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/login`, { usuario, senha });
   }
 
+  alterarSenha(senhaAtual: string, novaSenha: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/conta/senha`, { senhaAtual, novaSenha });
+  }
+
+  gerarCodigoRecuperacao(senhaAtual: string): Observable<{codigo: string}> {
+    return this.http.post<{codigo: string}>(`${this.apiUrl}/conta/recuperacao`, { senhaAtual });
+  }
+
+  recuperarSenha(usuario: string, codigo: string, novaSenha: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/recuperar-senha`, { usuario, codigo, novaSenha });
+  }
+
+  criarAdministrador(dados: {nome: string; usuario: string; senha: string; senhaAtual: string}): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/conta/administradores`, dados);
+  }
+
   logout(): void {
     localStorage.removeItem('jwt');
     localStorage.removeItem('role');

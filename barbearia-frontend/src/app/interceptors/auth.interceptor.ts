@@ -7,7 +7,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = authService.getToken();
 
   // Não envie JWT para recursos externos ou endpoints que não exigem autenticação.
-  const publico = req.url === '/api/auth/login' ||
+  const publico = req.url === '/api/auth/login' || req.url === '/api/auth/recuperar-senha' ||
     (req.method === 'POST' && req.url === '/api/agendamentos') ||
     (req.method === 'GET' && (
       ['/api/barbeiros', '/api/servicos', '/api/agendamentos/disponiveis',

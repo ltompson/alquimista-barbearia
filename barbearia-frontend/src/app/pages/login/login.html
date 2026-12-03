@@ -22,7 +22,8 @@
     <p class="login-intro">Acesso exclusivo da equipe. Entre para gerenciar sua agenda.</p>
 
     <!-- Formulário -->
-    <form [formGroup]="form" (ngSubmit)="entrar()" aria-label="Formulário de login">
+    <p *ngIf="mensagem" role="status" class="login-intro">{{ mensagem }}</p>
+    <form *ngIf="!recuperando" [formGroup]="form" (ngSubmit)="entrar()" aria-label="Formulário de login">
 
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Usuário</mat-label>
@@ -43,6 +44,26 @@
         {{ carregando ? 'Entrando...' : 'Entrar' }}
       </button>
 
+    </form>
+
+    <button *ngIf="!recuperando" type="button" class="login-voltar recuperacao-link" (click)="alternarRecuperacao()" [disabled]="carregando">Esqueci minha senha</button>
+    <form *ngIf="recuperando" [formGroup]="recuperacaoForm" (ngSubmit)="recuperarSenha()" aria-label="Recuperar senha">
+      <p class="login-intro">Use o código de recuperação que você guardou em Minha conta. Se não tiver o código, contate o responsável pela manutenção.</p>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Usuário</mat-label><input matInput formControlName="usuario" autocomplete="username">
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Código de recuperação</mat-label><input matInput type="password" formControlName="codigo" autocomplete="off" spellcheck="false">
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nova senha (mínimo 12 caracteres)</mat-label><input matInput type="password" formControlName="novaSenha" autocomplete="new-password">
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Confirme a nova senha</mat-label><input matInput type="password" formControlName="confirmacao" autocomplete="new-password">
+      </mat-form-field>
+      <p *ngIf="erro" class="erro-msg" role="alert">{{ erro }}</p>
+      <button class="btn-entrar" type="submit" [disabled]="carregando">{{ carregando ? 'Redefinindo...' : 'Redefinir senha' }}</button>
+      <button type="button" class="login-voltar recuperacao-link" (click)="alternarRecuperacao()" [disabled]="carregando">Voltar ao login</button>
     </form>
 
     <!-- Rodapé -->
