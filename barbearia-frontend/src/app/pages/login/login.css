@@ -82,12 +82,9 @@
 }
 .login-logo {
   width:min(170px,100%);margin:0 auto 20px;
-  mix-blend-mode:multiply;
+  background:transparent;
 }
 .login-logo img {width:100%;height:auto;display:block;}
-:host-context(.dark-theme) .login-logo {
-  background:#fff;padding:8px;border-radius:12px;mix-blend-mode:normal;
-}
 .login-titulo {text-align:center;margin:0 0 8px;}
 .login-titulo h1 {
   font:700 clamp(1.65rem,6vw,2.1rem)/1.15 Georgia,serif;

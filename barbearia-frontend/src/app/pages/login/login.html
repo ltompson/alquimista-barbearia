@@ -10,7 +10,7 @@
     <button type="button" class="login-theme" (click)="theme.toggle()" [attr.aria-label]="theme.darkMode ? 'Ativar tema claro' : 'Ativar tema escuro'">{{ theme.darkMode ? '☀' : '☾' }}</button>
 
     <!-- Logo -->
-    <div class="login-logo"><img src="alquimista-logo.webp" alt="Alquimista Barbearia" width="300" height="261" fetchpriority="high"></div>
+    <div class="login-logo"><img [src]="theme.darkMode ? 'alquimista-logo-escuro.png' : 'alquimista-logo-claro.png'" alt="Alquimista Barbearia" width="300" height="261" fetchpriority="high"></div>
 
     <!-- Título -->
     <div class="login-titulo">
@@ -67,7 +67,6 @@
     </form>
 
     <!-- Rodapé -->
-    <a class="login-voltar" href="/">Voltar para o agendamento</a>
     <p class="login-rodape">✂ · CUIDADO · ESTILO · CONFIANÇA</p>
 
   </div>

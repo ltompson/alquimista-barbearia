@@ -43,6 +43,16 @@ describe('Login', () => {
     expect(component.recuperacaoForm.get('codigo')?.value).toBeNull();
   });
 
+  it('não exibe retorno ao agendamento e mantém recuperação de senha', () => {
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[href="/"]')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Esqueci minha senha');
+    component.alternarRecuperacao();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Voltar ao login');
+    expect(fixture.nativeElement.querySelector('a[href="/"]')).toBeNull();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });

@@ -323,7 +323,7 @@ body.dark-theme app-admin {
 }
 app-admin .admin-layout .sidebar { background: var(--sidebar-bg); }
 app-admin .admin-layout .sidebar-header { background: #17191e; padding: 22px 16px 16px; }
-app-admin .admin-layout .logo.marca-admin { width: 60px; height: 56px; padding: 4px; border: 1px solid #c9a765; background: #faf5e7; box-shadow: none; border-radius: 10px; }
+app-admin .admin-layout .logo.marca-admin { width: 60px; height: 56px; padding: 4px; border: 0; background: transparent; box-shadow: none; border-radius: 0; }
 app-admin .admin-layout .sidebar-title { font: 700 1.04rem/1.3 system-ui,sans-serif; letter-spacing: -.02em; }
 app-admin .admin-layout .sidebar-sub { font-size: .7rem; letter-spacing: .02em; color: #c8a15c; text-transform: none; }
 app-admin .admin-layout .sidebar-boas-vindas { color: #bdc2cc; font-size: .76rem; }
@@ -471,10 +471,7 @@ body:not(.dark-theme) app-agendamento .container .header.hero-editorial {
 }
 body app-agendamento .container .header.hero-editorial .marca-publica img {
   box-sizing:border-box; width:clamp(164px,19vw,218px); max-width:100%;
-  height:auto; background:#fff; padding:8px; border-radius:16px; box-shadow:none;
-}
-body:not(.dark-theme) app-agendamento .container .header.hero-editorial .marca-publica img {
-  mix-blend-mode:multiply; border-radius:0; padding:0;
+  height:auto; background:transparent; padding:0; border-radius:0; box-shadow:none;
 }
 body app-agendamento .container .header.hero-editorial .subtitle {
   font:700 clamp(1.75rem,3.3vw,2.45rem)/1.12 Georgia,serif;
@@ -518,8 +515,6 @@ body app-agendamento .container .header.hero-editorial {
 body:not(.dark-theme) app-agendamento .container .header.hero-editorial {--hero-bg:#f0e6da;}
 body app-agendamento .container .header.hero-editorial > :not(.btn-tema) {position:relative;z-index:1;}
 body app-agendamento .container .header.hero-editorial .btn-tema {z-index:2;}
-body:not(.dark-theme) app-agendamento .container .header.hero-editorial .marca-publica {mix-blend-mode:multiply;}
-body:not(.dark-theme) app-agendamento .container .header.hero-editorial .marca-publica img {mix-blend-mode:normal;}
 body app-agendamento .container .header.hero-editorial::before,
 body app-agendamento .container .header.hero-editorial::after {
   content:""; position:absolute; pointer-events:none; z-index:0;

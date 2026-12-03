@@ -6,7 +6,7 @@
 
   <!-- Cabeçalho -->
   <header class="header hero-editorial" role="banner">
-    <h1 class="marca-publica"><img src="alquimista-logo.webp" alt="Alquimista Barbearia" width="300" height="261" fetchpriority="high"></h1>
+    <h1 class="marca-publica"><img [src]="temaEscuro ? 'alquimista-logo-escuro.png' : 'alquimista-logo-claro.png'" alt="Alquimista Barbearia" width="300" height="261" fetchpriority="high"></h1>
     <p class="subtitle">Estilo em cada detalhe</p>
     <div class="header-separador" aria-hidden="true"></div>
     <p class="hero-copy">Escolha o profissional e reserve seu horário sem precisar sair de casa.</p>

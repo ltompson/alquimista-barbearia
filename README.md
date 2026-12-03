@@ -22,6 +22,7 @@ O principal desafio técnico é garantir a consistência das reservas quando vá
 | Exportação do comprovante para calendário | Bloqueios e liberações excepcionais |
 | Localização e contato comercial | Acompanhamento de contatos via WhatsApp |
 | | Notificações Web Push (adesão por dispositivo) |
+| | Gestão de contas, alteração e recuperação de senha |
 
 ## Arquitetura
 
@@ -171,6 +172,17 @@ A agenda e as operações da equipe em temas claro e escuro.
 <tr><td><img src="docs/screenshots/admin-notificacoes-claro-390.jpg" width="320" alt="Preferências de notificações no celular — tema claro"></td><td><img src="docs/screenshots/admin-notificacoes-escuro-390.jpg" width="320" alt="Preferências de notificações no celular — tema escuro"></td></tr>
 </table>
 
+### Minha conta
+
+Administradores e funcionários podem alterar a própria senha, confirmando a senha atual, e gerar um código de recuperação de uso único. O código deve ser guardado em local seguro e pode ser usado na opção **Esqueci minha senha**, na tela de login. A troca ou recuperação da senha invalida as sessões anteriores.
+
+A criação de um novo administrador é exclusiva de ADMIN e exige confirmação da senha atual. Cada administrador possui credenciais independentes, permitindo separar o acesso operacional do acesso de manutenção.
+
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/admin-conta-claro-1440.png" width="460" alt="Minha conta — tema claro"></td><td><img src="docs/screenshots/admin-conta-escuro-1440.png" width="460" alt="Minha conta — tema escuro"></td></tr>
+</table>
+
 As capturas da agenda e do painel utilizam dados de demonstração.
 
 ## Aplicativo web e tela de abertura
@@ -240,6 +252,7 @@ Frontend no Render Static Sites, API no Render Free e PostgreSQL no Neon Free. A
 - [Build e homologação nativa](native/README.md)
 - [Migrations](docs/migrations-proposta)
 - [Web Push](docs/WEB_PUSH.md)
+- [Gestão de contas e recuperação de senha](docs/CONTAS_E_RECUPERACAO.md)
 
 ## Licença
 
