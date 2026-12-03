@@ -6,24 +6,11 @@ Sistema de agendamento desenvolvido para uma barbearia em Teresina (PI). Os clie
 
 **[Acessar a aplicação](https://alquimista-barbearia.onrender.com/)** · [Painel administrativo](https://alquimista-barbearia.onrender.com/admin/login) (login necessário)
 
-![Tela pública de agendamento](docs/screenshots/agendamento-duracoes-desktop.png)
-
 ## Contexto
 
 A proposta foi reduzir o trabalho manual de organizar horários sem introduzir uma mensalidade de software para o estabelecimento. O sistema evoluiu com o retorno do barbeiro: duração real de cada serviço, contato direto pelo WhatsApp, bloqueios de agenda e identidade visual própria.
 
 O principal desafio técnico não é cadastrar uma reserva, mas garantir que dois clientes não ocupem o mesmo intervalo quando consultam a agenda simultaneamente.
-
-<details>
-<summary>Feedback do estabelecimento</summary>
-
-<p align="center">
-  <img src="docs/screenshots/depoimento-barbeiro.webp" width="320" alt="Mensagem de agradecimento do estabelecimento, com trechos anteriores ocultados">
-</p>
-
-Registro de uma conversa sobre a aplicação da marca e o trabalho entregue. Captura editada para preservar a privacidade das mensagens anteriores.
-
-</details>
 
 ## Funcionalidades
 
@@ -34,26 +21,91 @@ Registro de uma conversa sobre a aplicação da marca e o trabalho entregue. Cap
 | Confirmação e comprovante local da reserva | Cadastro de serviços e equipe |
 | Exportação do comprovante para calendário | Bloqueios e liberações excepcionais |
 | Localização e contato comercial | Acompanhamento de contatos via WhatsApp |
+| | Notificações Web Push (adesão por dispositivo) |
 
 O WhatsApp é aberto com mensagens pré-preenchidas quando aplicável; o envio é confirmado pelo operador no aplicativo. O comprovante local não substitui a agenda do servidor nem é atualizado automaticamente após mudanças administrativas.
 
+## Experiência do cliente
+
+O cliente escolhe o serviço e o profissional, consulta os horários livres por turno e confirma os dados. O resumo informa preço, duração e intervalo do atendimento antes do envio. As duas variantes de tema preservam a identidade preta e dourada da marca.
+
+### Agendamento no desktop
+
 <table>
-<tr><th>Agendamento no celular</th><th>Comprovante</th></tr>
-<tr><td><img src="docs/screenshots/agendamento-duracoes-mobile.png" width="320" alt="Agendamento responsivo"></td><td><img src="docs/screenshots/comprovante-mobile.png" width="320" alt="Comprovante de reserva"></td></tr>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/agendamento-horarios-claro-1440.jpg" width="460" alt="Agendamento no desktop — tema claro"></td><td><img src="docs/screenshots/agendamento-horarios-escuro-1440.jpg" width="460" alt="Agendamento no desktop — tema escuro"></td></tr>
 </table>
 
-![Agenda administrativa](docs/screenshots/painel-agenda-atual.png)
+### Seleção de horários no celular
 
-<details>
-<summary>Mais telas</summary>
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/agendamento-horarios-claro-390.jpg" width="320" alt="Seleção de horários no celular — tema claro"></td><td><img src="docs/screenshots/agendamento-horarios-escuro-390.jpg" width="320" alt="Seleção de horários no celular — tema escuro"></td></tr>
+</table>
 
-![Reagendamento](docs/screenshots/painel-reagendamento-atual.png)
+## Painel administrativo
 
-<img src="docs/screenshots/painel-mobile-atual.png" width="320" alt="Painel administrativo no celular">
+A interface administrativa reúne as operações diárias da equipe. Os temas compartilham a mesma hierarquia, disposição e controles.
 
-</details>
+### Agenda
 
-As capturas da aplicação são de homologação com dados fictícios. Podem refletir versões anteriores da interface.
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/admin-agendamentos-claro-1440.jpg" width="460" alt="Agenda — tema claro"></td><td><img src="docs/screenshots/admin-agendamentos-escuro-1440.jpg" width="460" alt="Agenda — tema escuro"></td></tr>
+</table>
+
+### Agenda no celular
+
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/admin-agendamentos-claro-390.jpg" width="320" alt="Agenda no celular — tema claro"></td><td><img src="docs/screenshots/admin-agendamentos-escuro-390.jpg" width="320" alt="Agenda no celular — tema escuro"></td></tr>
+</table>
+
+### Serviços
+
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/admin-servicos-claro-1440.jpg" width="460" alt="Serviços — tema claro"></td><td><img src="docs/screenshots/admin-servicos-escuro-1440.jpg" width="460" alt="Serviços — tema escuro"></td></tr>
+</table>
+
+### Profissionais
+
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/admin-profissionais-claro-1440.jpg" width="460" alt="Profissionais — tema claro"></td><td><img src="docs/screenshots/admin-profissionais-escuro-1440.jpg" width="460" alt="Profissionais — tema escuro"></td></tr>
+</table>
+
+### Bloqueios
+
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/admin-bloqueios-claro-1440.jpg" width="460" alt="Bloqueios — tema claro"></td><td><img src="docs/screenshots/admin-bloqueios-escuro-1440.jpg" width="460" alt="Bloqueios — tema escuro"></td></tr>
+</table>
+
+### Liberações
+
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/admin-liberacao-claro-1440.jpg" width="460" alt="Liberações — tema claro"></td><td><img src="docs/screenshots/admin-liberacao-escuro-1440.jpg" width="460" alt="Liberações — tema escuro"></td></tr>
+</table>
+
+### Notificações
+
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/admin-notificacoes-claro-1440.jpg" width="460" alt="Notificações — tema claro"></td><td><img src="docs/screenshots/admin-notificacoes-escuro-1440.jpg" width="460" alt="Notificações — tema escuro"></td></tr>
+</table>
+
+As capturas foram realizadas em homologação com dados fictícios. O painel administrativo está publicado; as telas públicas mostram o refinamento visual da branch [feat/public-booking-ui](https://github.com/ltompson/alquimista-barbearia/tree/feat/public-booking-ui), ainda não implantado em produção.
+
+## Feedback do estabelecimento
+
+<p align="center">
+  <img src="docs/screenshots/depoimento-barbeiro.webp" width="320" alt="Mensagem de agradecimento do estabelecimento, com trechos anteriores ocultados">
+</p>
+
+Registro de uma conversa sobre a aplicação da marca e o trabalho entregue. Captura editada para preservar a privacidade das mensagens anteriores.
+
 
 ## Arquitetura
 
