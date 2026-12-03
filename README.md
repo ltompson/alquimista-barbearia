@@ -156,7 +156,7 @@ A escolha dos planos gratuitos atende à restrição de custo do estabelecimento
 - [Guia de hospedagem e configuração](docs/NEON_FREE_DEPLOY.md)
 - [Build e homologação nativa](native/README.md)
 - [Scripts de banco de dados](docs/migrations-proposta)
-- [Notificações Web Push — branch de desenvolvimento](https://github.com/ltompson/alquimista-barbearia/tree/feat/web-push-notificacoes) (ativação em produção sujeita à implantação e teste no aparelho)
+- [Notificações Web Push](docs/WEB_PUSH.md) — configuração, instalação e limitações de entrega
 
 ## Estrutura
 
