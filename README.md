@@ -214,6 +214,12 @@ A fila de envio é limitada e mantida em memória; reinícios ou saturação pod
 
 ![Fluxo de ativação de notificações: menu administrativo, preferências do dispositivo e envio de teste](docs/screenshots/ativacao-android-simulacao.png)
 
+**Instalação pelo Chrome no Android**
+
+![Caminho ilustrado no Chrome: abrir o painel, acessar o menu, instalar e abrir o aplicativo pela tela inicial](docs/screenshots/instalacao-chrome-android.png)
+
+Abra o [painel administrativo](https://alquimista-barbearia.onrender.com/admin/login) pelo Chrome, acesse o menu de três pontos e selecione a opção de instalação. O nome dessa opção pode variar conforme a versão do navegador. Consulte a [ajuda oficial do Chrome](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=pt-BR).
+
 Após instalar o painel pelo Chrome, conceda a permissão solicitada e confirme o recebimento do teste no aparelho.
 
 No Android, a instalação é opcional em navegadores compatíveis. No iOS 16.4+, o painel deve ser adicionado à Tela de Início. Dispositivos já inscritos devem salvar novamente as preferências para receber o conteúdo detalhado. A configuração e os procedimentos de manutenção estão em [docs/WEB_PUSH.md](docs/WEB_PUSH.md).
