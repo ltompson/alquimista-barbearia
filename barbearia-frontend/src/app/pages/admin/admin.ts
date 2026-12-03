@@ -58,6 +58,8 @@ import {
   Funcionario
 } from '../../services/funcionario.service';
 
+import { Notificacoes } from './notificacoes';
+
 registerLocaleData(localePt);
 
 @Component({
@@ -70,7 +72,8 @@ registerLocaleData(localePt);
     MatDatepickerModule,
     MatNativeDateModule,
     MatSelectModule,
-    MatIconModule
+    MatIconModule,
+    Notificacoes
   ],
   templateUrl: './admin.html',
   styleUrls: ['./admin.css', './admin-operacional.css'],

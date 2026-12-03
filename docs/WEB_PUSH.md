@@ -1,0 +1,27 @@
+# Notificações de agenda (Web Push)
+
+O painel pode ser instalado como aplicativo web e receber avisos mesmo fechado. O envio não exige polling, serviço pago adicional, servidor permanentemente ligado nem API do WhatsApp. O aviso é genérico, sem dados pessoais, e abre a área administrativa protegida por login. Cada funcionário recebe eventos do próprio profissional; o administrador recebe os de todos. As preferências de novos agendamentos, cancelamentos e reagendamentos são individuais por dispositivo.
+
+## Preparação e ativação
+
+1. Homologue uma nova imagem GraalVM a partir desta branch. O Dockerfile de produção continua fixado ao digest previamente homologado; não o altere antes dos testes nativos.
+2. Revise e aplique a migration [V6](migrations-proposta/V6__notificacoes_push.sql) em um banco de homologação e, com backup e autorização, no banco de produção. A aplicação não executa migrations automaticamente.
+3. Gere um único par VAPID P-256, mantenha a chave privada em variável secreta do Render. Não publique as chaves privadas no Git. Execute localmente com Node.js:
+```js
+const { generateKeyPairSync } = require('node:crypto');
+const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const jwk = publicKey.export({ format: 'jwk' });
+console.log('PUSH_PUBLIC_KEY=' + Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]).toString('base64url'));
+console.log('PUSH_PRIVATE_KEY=' + privateKey.export({type:'pkcs8',format:'der'}).toString('base64url'));
+```
+A chave pública é a chave EC não comprimida de 65 bytes; a privada é PKCS#8 DER em base64url. Use o mesmo par entre deploys. Rotação exige reinscrição dos dispositivos. Sem as variáveis, o envio fica desabilitado e os demais fluxos continuam funcionando.
+4. Após homologar e publicar backend e frontend compatíveis, abra o painel em HTTPS. No iOS 16.4+, adicione-o à tela de início pelo navegador, abra o ícone instalado e entre no painel. No Android, instale pelo navegador se desejar. Em Notificações, escolha preferências, nomeie o dispositivo e conceda permissão. Envie um teste. Até três dispositivos por conta.
+5. O status ACEITO_PELO_PROVEDOR significa aceitação HTTP, não confirmação de exibição. Valide no aparelho real, inclusive com painel fechado, bloqueio de tela e retomada natural da API. Revogue dispositivos não utilizados. Sair do login não revoga a inscrição; não cadastre aparelhos compartilhados.
+
+## Segurança e operação
+- API autenticada, destinatários filtrados pelo vínculo e estado atual da conta. Cadastro aceita endpoints HTTPS de provedores conhecidos, sem redirecionar. Chaves e endpoints não são exibidos em logs nem em respostas públicas.
+- Avisos após retorno da transação confirmada, com fila limitada em memória, uma tentativa adicional em erros 5xx explícitos, remoção de inscrições expiradas (404/410). A reserva não depende do envio. Não há fila durável: reinício, saturação ou suspensão podem causar perda do aviso. Falhas são sinalizadas no último status do dispositivo; reenvio manual pelo teste. Não usar como única fonte de verdade da agenda.
+- Service worker não intercepta rede nem guarda dados da agenda; nenhuma consulta periódica. A inscrição pode expirar e o navegador pode limitar entregas. O plano gratuito continua sujeito às quotas existentes.
+- Testes locais de assinatura VAPID/allowlist e build/testes Angular/JVM não substituem a validação nativa e entrega real Android/iOS. Não ativar em produção antes desta homologação.
+
+Referências: [RFC 8292](https://www.rfc-editor.org/rfc/rfc8292.html), [Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push_API), [WebKit/iOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/).

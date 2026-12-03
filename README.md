@@ -83,6 +83,10 @@ A reserva só é confirmada após a resposta de sucesso da API. O navegador guar
 
 O painel administrativo permite negociar uma nova data pelo WhatsApp antes de modificar a reserva e, após sucesso do reagendamento, preparar uma mensagem com os dados atualizados. O link `wa.me` abre o aplicativo com o texto pronto; o operador confirma o envio manualmente. Não há disparo automático nem dependência de API paga.
 
+### Notificações de agenda no celular
+
+A branch de desenvolvimento inclui uma PWA administrativa com Web Push e VAPID, cadastro/revogação de dispositivos, preferências e envio de teste. Os eventos de agenda confirmados originam avisos genéricos, sem dados pessoais na tela bloqueada. O envio não exige pings nem hospedagem adicional. A ativação em produção depende da migration, chaves privadas, homologação da imagem nativa e teste nos aparelhos. Consulte [o guia de configuração e validação](docs/WEB_PUSH.md).
+
 ## Tecnologias
 
 | Camada | Stack |

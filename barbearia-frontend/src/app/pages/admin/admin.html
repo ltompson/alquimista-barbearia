@@ -59,6 +59,7 @@
           <span class="menu-icon">✅</span>
           <span>Liberar</span>
         </li>
+        <li class="menu-item" [class.active]="secaoAtiva === 'notificacoes'" (click)="navegarPara('notificacoes')" role="button" tabindex="0" [attr.aria-current]="secaoAtiva === 'notificacoes' ? 'page' : null" (keydown.enter)="navegarPara('notificacoes')" (keydown.space)="$event.preventDefault(); navegarPara('notificacoes')"><span class="menu-icon">🔔</span><span>Notificações</span></li>
       </ul>
       <div class="sidebar-footer">
         <p>✂ · CUIDADO · ESTILO · CONFIANÇA</p>
@@ -67,6 +68,10 @@
   </aside>
   <!-- CONTEÚDO PRINCIPAL -->
   <main class="main-content">
+    <section *ngIf="secaoAtiva === 'notificacoes'" class="secao-operacional">
+      <div class="secao-titulo"><h2>NOTIFICAÇÕES</h2><div class="linha-dec"></div></div>
+      <app-notificacoes></app-notificacoes>
+    </section>
     <!-- AGENDAMENTOS -->
     <section *ngIf="secaoAtiva === 'agendamentos'" class="secao-agendamentos">
       <div class="secao-titulo">

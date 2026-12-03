@@ -86,6 +86,11 @@ public class GlobalExceptionHandler {
         return criarResposta(HttpStatus.NOT_FOUND, "Recurso não encontrado.");
     }
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleStatus(org.springframework.web.server.ResponseStatusException ex) {
+        return criarResposta(HttpStatus.valueOf(ex.getStatusCode().value()), "Não foi possível concluir a operação.");
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleErroInterno(
             Exception ex

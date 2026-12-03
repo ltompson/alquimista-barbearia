@@ -7,6 +7,8 @@ import com.barbearia.agendamentos.dto.AgendamentoPublicoResponseDTO;
 import com.barbearia.agendamentos.service.AgendamentoService;
 import com.barbearia.agendamentos.service.DiaDisponivelService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import com.barbearia.agendamentos.service.WebPushService.AgendaAlterada;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +26,17 @@ public class AgendamentoController {
 
     private final AgendamentoService agendamentoService;
     private final DiaDisponivelService diaDisponivelService;
+    private final ApplicationEventPublisher events;
+
+    // O service transacional já retornou: a reserva foi confirmada antes do push.
+    private void notificar(Agendamento agendamento, String tipo) {
+        notificar(agendamento, agendamento.getBarbeiro().getId(), tipo);
+    }
+
+    private void notificar(Agendamento agendamento, long barbeiroAnterior, String tipo) {
+        try { events.publishEvent(new AgendaAlterada(agendamento.getBarbeiro().getId(), barbeiroAnterior, tipo)); }
+        catch (RuntimeException e) { org.slf4j.LoggerFactory.getLogger(getClass()).warn("Notificação indisponível; reserva preservada."); }
+    }
 
     // =========================================================
     // LISTAR TODOS OS AGENDAMENTOS PERMITIDOS
@@ -146,14 +159,8 @@ public class AgendamentoController {
 
         String usuario = authentication.getName();
 
-        // Busca o agendamento original.
-
-
-        // Valida acesso ao barbeiro original.
-
-
-        // Valida acesso ao barbeiro escolhido para o novo horário.
-
+        // O service revalida escopo e status dentro da transação.
+        long barbeiroAnterior = agendamentoService.buscarPorId(id).getBarbeiro().getId();
 
         Agendamento reagendado = agendamentoService.reagendar(
                         id,
@@ -161,6 +168,7 @@ public class AgendamentoController {
                         request.servicoId(),
                         request.dataHora(),
                         usuario);
+        notificar(reagendado, barbeiroAnterior, "REAGENDADO");
         return ResponseEntity.ok(AgendamentoAdminResponseDTO.fromEntity(reagendado));
     }
 
@@ -178,6 +186,7 @@ public class AgendamentoController {
                         request.barbeiroId(),
                         request.servicoId(),
                         request.dataHora());
+        notificar(agendamento, "NOVO");
         return ResponseEntity.ok(AgendamentoPublicoResponseDTO.fromEntity(agendamento));
     }
 
@@ -191,6 +200,7 @@ public class AgendamentoController {
             Authentication authentication) {
 
         Agendamento cancelado = agendamentoService.cancelar(id, authentication.getName());
+        notificar(cancelado, "CANCELADO");
         return ResponseEntity.ok(AgendamentoAdminResponseDTO.fromEntity(cancelado));
     }
 

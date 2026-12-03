@@ -188,6 +188,8 @@ public class SecurityConfig {
                                 "/api/agendamentos/*/reagendar"
                         ).hasAnyRole("ADMIN", "FUNCIONARIO")
 
+                        .requestMatchers("/api/notificacoes/**").hasAnyRole("ADMIN", "FUNCIONARIO")
+
                         // Qualquer outra rota exige autenticacao
                         .anyRequest().authenticated()
                 )
