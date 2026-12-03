@@ -1,6 +1,17 @@
 # Alquimista Barbearia
 
-<img src="barbearia-frontend/public/alquimista-logo.webp" width="140" alt="Alquimista Barbearia">
+<table>
+<tr>
+<td align="center">
+  <img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" width="420" alt="Tela de agendamento da Alquimista Barbearia"><br>
+  <sub><b>Agendamento online</b></sub>
+</td>
+<td align="center">
+  <img src="docs/screenshots/admin-agendamentos-escuro-1440-ouro.png" width="420" alt="Painel administrativo da Alquimista Barbearia"><br>
+  <sub><b>Painel administrativo</b></sub>
+</td>
+</tr>
+</table>
 
 Sistema de agendamento desenvolvido para uma barbearia em Teresina (PI). Os clientes consultam a disponibilidade dos profissionais e reservam um atendimento pela web. A equipe administra a agenda, o catálogo de serviços e as exceções ao horário de funcionamento em um painel restrito.
 
