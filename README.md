@@ -96,7 +96,31 @@ A interface administrativa reúne as operações diárias da equipe. Os temas co
 <tr><td><img src="docs/screenshots/admin-notificacoes-claro-1440.jpg" width="460" alt="Notificações — tema claro"></td><td><img src="docs/screenshots/admin-notificacoes-escuro-1440.jpg" width="460" alt="Notificações — tema escuro"></td></tr>
 </table>
 
-As capturas foram realizadas em homologação com dados fictícios. O painel administrativo está publicado; as telas públicas mostram o refinamento visual da branch [feat/public-booking-ui](https://github.com/ltompson/alquimista-barbearia/tree/feat/public-booking-ui), ainda não implantado em produção.
+#### Preferências de notificação no celular
+
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/admin-notificacoes-claro-390.jpg" width="320" alt="Preferências de notificações no celular — tema claro"></td><td><img src="docs/screenshots/admin-notificacoes-escuro-390.jpg" width="320" alt="Preferências de notificações no celular — tema escuro"></td></tr>
+</table>
+
+Os avisos de novos agendamentos, cancelamentos e reagendamentos incluem serviço, profissional, data e intervalo de atendimento. O nome do cliente é opcional; o telefone fica restrito ao painel. A configuração é individual por dispositivo, com payload criptografado via Web Push (RFC 8291). O teste de recebimento do aviso genérico no Android foi confirmado; a entrega detalhada no aparelho ainda requer validação.
+
+As capturas da agenda e do painel foram feitas em homologação com dados fictícios. A interface pública refinada e as notificações detalhadas estão publicadas na versão 251c3bd.
+
+## Aplicativo web e tela de abertura
+
+A versão de abertura mantém a identidade da barbearia, com o símbolo em dourado sobre fundo escuro. A página pública e a área administrativa identificam o contexto de acesso e encerram o carregamento quando a rota inicial está pronta, sem acrescentar um atraso artificial.
+
+<table>
+<tr><th>Agendamento público</th><th>Painel administrativo</th></tr>
+<tr><td><img src="docs/screenshots/abertura-publica-mobile.png" width="320" alt="Tela de abertura do agendamento público"></td><td><img src="docs/screenshots/abertura-admin-mobile.png" width="320" alt="Tela de abertura do painel administrativo"></td></tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/icone-pwa-v2.png" width="128" alt="Novo ícone do aplicativo web">
+</p>
+
+Capturas da nova abertura web e ícone PWA em homologação, na branch [feat/abertura-pwa](https://github.com/ltompson/alquimista-barbearia/tree/feat/abertura-pwa). A tela nativa de abertura é gerenciada pelo sistema operacional e sua atualização depende do navegador.
 
 ## Feedback do estabelecimento
 
@@ -104,7 +128,7 @@ As capturas foram realizadas em homologação com dados fictícios. O painel adm
   <img src="docs/screenshots/depoimento-barbeiro.webp" width="320" alt="Mensagem de agradecimento do estabelecimento, com trechos anteriores ocultados">
 </p>
 
-Registro de uma conversa sobre a aplicação da marca e o trabalho entregue. Captura editada para preservar a privacidade das mensagens anteriores.
+Registro de uma conversa sobre a aplicação da marca e o trabalho entregue. Captura editada com ocultação opaca das mensagens anteriores à logo, para preservar a privacidade da conversa.
 
 
 ## Arquitetura
