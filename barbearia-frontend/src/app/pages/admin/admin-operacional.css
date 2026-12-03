@@ -111,3 +111,64 @@
 .ag-info{min-width:0;overflow-wrap:anywhere}.ag-acoes .btn-acao{min-height:36px;line-height:1.3}
 :host-context(.dark-theme) .agenda-resumo span{color:#b9b7b2}
 @media(max-width:600px){.agenda-resumo{padding:13px 14px}.ag-acoes .btn-acao{min-height:40px}.cal-nav{min-width:40px;min-height:40px}.reagendamento-card .form-acoes .btn-admin{min-height:44px}}
+
+/* Agenda: cartões compactos em colunas, adaptados à largura real da lista. */
+.secao-agendamentos .agendamentos-layout{grid-template-columns:280px minmax(0,1fr)}
+.secao-agendamentos .col-lista{min-width:0;container-type:inline-size}
+.agendamentos-list .agendamento-card{
+  display:grid;grid-template-columns:76px minmax(0,1.3fr) minmax(140px,.9fr) 275px;
+  grid-template-areas:"hora cliente contato acoes";align-items:center;
+  gap:16px;padding:14px 16px;min-height:88px;border-radius:12px;box-sizing:border-box;
+}
+.agendamentos-list .ag-horario-badge{
+  grid-area:hora;min-width:0;min-height:44px;display:grid;place-items:center;
+  padding:6px;font-family:inherit;font-size:1rem;font-variant-numeric:tabular-nums;
+}
+.agendamentos-list .ag-info{grid-area:cliente;min-width:0}
+.agendamentos-list .ag-cliente{font-size:1rem;line-height:1.35;margin:0 0 5px}
+.agendamentos-list .ag-detalhe{font-size:.82rem;line-height:1.45;margin:0}
+.agendamentos-list .ag-contato-cliente{
+  grid-area:contato;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+}
+.agendamentos-list .ag-telefone{opacity:1;font-size:.82rem;line-height:1.35;overflow-wrap:anywhere}
+.agendamentos-list .ag-whatsapp-cliente{
+  flex:0 0 auto;width:auto;height:36px;min-height:36px;padding:0 12px;gap:7px;
+  border-radius:8px;font-size:.78rem;font-weight:600;white-space:nowrap;
+}
+.agendamentos-list .ag-whatsapp-cliente svg{width:18px;height:18px;flex-shrink:0}
+.agendamentos-list .ag-acoes{
+  grid-area:acoes;width:auto;min-width:0;flex-direction:row;flex-wrap:wrap;
+  justify-content:flex-end;align-items:center;gap:8px;
+}
+.agendamentos-list .ag-status{white-space:nowrap}
+.agendamentos-list .ag-acoes .btn-acao{min-height:36px;white-space:nowrap;border-radius:8px;padding:6px 11px}
+@container (max-width:780px){
+  .agendamentos-list .agendamento-card{
+    grid-template-columns:76px minmax(0,1fr) minmax(130px,.7fr);
+    grid-template-areas:"hora cliente contato" "acoes acoes acoes";gap:12px;
+  }
+  .agendamentos-list .ag-acoes{border-top:1px solid var(--card-borda);padding-top:10px}
+  .agendamentos-list .ag-status{margin-right:auto}
+}
+@container (max-width:490px){
+  .agendamentos-list .agendamento-card{
+    grid-template-columns:64px minmax(0,1fr);grid-template-areas:"hora cliente" "contato contato" "acoes acoes";
+    padding:12px;gap:12px;
+  }
+  .agendamentos-list .ag-contato-cliente{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+  .agendamentos-list .ag-whatsapp-cliente{min-height:44px}
+  .agendamentos-list .ag-acoes{justify-content:flex-start}
+  .agendamentos-list .ag-status{flex:0 0 auto;margin-right:0}
+  .agendamentos-list .ag-acoes .btn-acao{flex:1 1 auto;min-height:44px}
+}
+@container (max-width:350px){
+  .agendamentos-list .ag-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .agendamentos-list .ag-status{grid-column:1/-1;justify-self:start}
+  .agendamentos-list .ag-acoes .btn-acao{padding-inline:6px}
+}
+/* Ao redimensionar para celular, não deixar o menu fechado sobre a agenda. */
+@media(max-width:768px){.sidebar nav:not(.menu-aberto):not(.menu-fechando){display:none}}
+@media(max-width:1050px){
+  .secao-agendamentos .agendamentos-layout{grid-template-columns:minmax(0,1fr)}
+  .secao-agendamentos .col-calendario{position:static;max-width:360px}
+}
