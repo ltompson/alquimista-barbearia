@@ -95,14 +95,14 @@ Seleção de serviço, profissional e horário disponível, com resumo de preço
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/agendamento-claro-desktop.png" width="460" alt="Agendamento no desktop — tema claro"></td><td><img src="docs/screenshots/agendamento-escuro-desktop.png" width="460" alt="Agendamento no desktop — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/agendamento-claro-desktop-logo-transparente.png" width="460" alt="Agendamento no desktop — tema claro"></td><td><img src="docs/screenshots/agendamento-escuro-desktop-logo-transparente.png" width="460" alt="Agendamento no desktop — tema escuro"></td></tr>
 </table>
 
 ### Celular
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/agendamento-claro-mobile.png" width="320" alt="Agendamento no celular — tema claro"></td><td><img src="docs/screenshots/agendamento-escuro-mobile.png" width="320" alt="Agendamento no celular — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/agendamento-claro-mobile-logo-transparente.png" width="320" alt="Agendamento no celular — tema claro"></td><td><img src="docs/screenshots/agendamento-escuro-mobile-logo-transparente.png" width="320" alt="Agendamento no celular — tema escuro"></td></tr>
 </table>
 
 ## Painel administrativo
