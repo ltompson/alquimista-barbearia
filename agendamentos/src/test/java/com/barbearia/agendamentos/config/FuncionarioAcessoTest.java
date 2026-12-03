@@ -40,6 +40,7 @@ class FuncionarioAcessoTest {
 
     @BeforeEach
     void configurarTokensDeTeste() {
+        when(jwtService.validarVinculoSenha("token-funcionario", null)).thenReturn(true);
         when(jwtService.validarToken("token-funcionario")).thenReturn(true);
         when(jwtService.extrairUsuario("token-funcionario"))
                 .thenReturn("funcionario");
@@ -48,6 +49,7 @@ class FuncionarioAcessoTest {
         when(jwtService.extrairBarbeiroId("token-funcionario"))
                 .thenReturn(1L);
 
+        when(jwtService.validarVinculoSenha("token-admin", null)).thenReturn(true);
         when(jwtService.validarToken("token-admin")).thenReturn(true);
         when(jwtService.extrairUsuario("token-admin")).thenReturn("admin");
         when(jwtService.extrairRole("token-admin")).thenReturn("ADMIN");

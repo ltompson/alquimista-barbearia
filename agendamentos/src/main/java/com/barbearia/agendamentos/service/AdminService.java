@@ -10,8 +10,10 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+
 import java.util.List;
-import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -75,6 +77,7 @@ public class AdminService {
         return adminRepository.findAll();
     }
 
+    @Transactional
     public Admin toggleAtivo(Long id) {
 
         if (id == null) {
@@ -83,27 +86,28 @@ public class AdminService {
             );
         }
 
-        Admin admin = adminRepository.findById(id)
+        Admin admin = adminRepository.buscarPorIdComLock(id)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Admin nao encontrado."
                 ));
 
+        exigirFuncionario(admin);
         admin.setAtivo(!Boolean.TRUE.equals(admin.getAtivo()));
 
         return adminRepository.save(admin);
     }
 
+    @Transactional
     public void deletar(Long id) {
 
-        if (id == null || !adminRepository.existsById(id)) {
-            throw new IllegalArgumentException(
-                    "Admin nao encontrado."
-            );
-        }
-
-        adminRepository.deleteById(id);
+        if (id == null) throw new IllegalArgumentException("Admin nao encontrado.");
+        Admin admin = adminRepository.buscarPorIdComLock(id)
+                .orElseThrow(() -> new IllegalArgumentException("Admin nao encontrado."));
+        exigirFuncionario(admin);
+        adminRepository.delete(admin);
     }
 
+    @Transactional
     public Admin atualizar(Long id, Admin dados) {
 
         if (id == null) {
@@ -118,10 +122,12 @@ public class AdminService {
             );
         }
 
-        Admin admin = adminRepository.findById(id)
+        Admin admin = adminRepository.buscarPorIdComLock(id)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Admin nao encontrado."
                 ));
+
+        exigirFuncionario(admin);
 
         if (dados.getNome() == null || dados.getNome().isBlank()
                 || dados.getUsuario() == null || dados.getUsuario().isBlank()) {
@@ -139,21 +145,7 @@ public class AdminService {
             );
         }
 
-        String roleAtual = admin.getRole() == null
-                ? ""
-                : admin.getRole().trim().toUpperCase(Locale.ROOT);
-
-        if ("FUNCIONARIO".equals(roleAtual)) {
-            validarBarbeiro(dados.getBarbeiroId());
-        } else if ("ADMIN".equals(roleAtual)) {
-            if (dados.getBarbeiroId() != null) {
-                validarBarbeiro(dados.getBarbeiroId());
-            }
-        } else {
-            throw new IllegalArgumentException(
-                    "Perfil de acesso invalido para atualizacao."
-            );
-        }
+        validarBarbeiro(dados.getBarbeiroId());
 
         admin.setNome(dados.getNome().trim());
         admin.setUsuario(novoUsuario);
@@ -161,9 +153,16 @@ public class AdminService {
 
         if (dados.getSenha() != null && !dados.getSenha().isBlank()) {
             admin.setSenha(passwordEncoder.encode(dados.getSenha()));
+            admin.setCodigoRecuperacaoHash(null);
         }
 
         return adminRepository.save(admin);
+    }
+
+    private void exigirFuncionario(Admin admin) {
+        if (!"FUNCIONARIO".equals(admin.getRole())) {
+            throw new AccessDeniedException("Contas administrativas são gerenciadas na seção Minha conta.");
+        }
     }
 
     private void validarBarbeiro(Long barbeiroId) {

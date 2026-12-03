@@ -53,7 +53,8 @@ public class JwtService {
     public String gerarToken(
             String usuario,
             String role,
-            Long barbeiroId
+            Long barbeiroId,
+            String hashSenha
     ) {
 
         if (usuario == null || usuario.isBlank()) {
@@ -94,6 +95,7 @@ public class JwtService {
         Map<String, Object> claims = new HashMap<>();
 
         claims.put("role", roleNormalizada);
+        claims.put("cred", vinculoSenha(hashSenha));
 
         if (barbeiroId != null) {
             claims.put("barbeiroId", barbeiroId);
@@ -110,6 +112,27 @@ public class JwtService {
                 )
                 .signWith(getKey(), SignatureAlgorithm.HS256)
                 .compact();
+    }
+
+    private String vinculoSenha(String hashSenha) {
+        if (hashSenha == null || hashSenha.isBlank()) {
+            throw new IllegalArgumentException("Credencial indisponível.");
+        }
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(getKey().getEncoded(), "HmacSHA256"));
+            return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(
+                    mac.doFinal(("credencial:" + hashSenha).getBytes(StandardCharsets.UTF_8)));
+        } catch (java.security.GeneralSecurityException e) {
+            throw new IllegalStateException("Não foi possível validar a credencial.", e);
+        }
+    }
+
+    public boolean validarVinculoSenha(String token, String hashSenha) {
+        String cred = getClaims(token).get("cred", String.class);
+        return cred != null && java.security.MessageDigest.isEqual(
+                cred.getBytes(StandardCharsets.US_ASCII),
+                vinculoSenha(hashSenha).getBytes(StandardCharsets.US_ASCII));
     }
 
     public String extrairUsuario(String token) {

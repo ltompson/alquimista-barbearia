@@ -90,7 +90,8 @@ public class AuthController {
         String token = jwtService.gerarToken(
                 admin.getUsuario(),
                 roleNormalizada,
-                barbeiroId
+                barbeiroId,
+                admin.getSenha()
         );
 
         Map<String, Object> resposta = new HashMap<>();

@@ -33,61 +33,17 @@ class AdminServiceTest {
     private AdminService adminService;
 
     @Test
-    void deveAtualizarAdminSemBarbeiroAssociado() {
+    void protegeAdministradoresDeOperacoesDeFuncionario() {
         Admin admin = criarAdmin(1L, "ADMIN", null);
-        Admin dados = criarDadosAtualizacao(null);
-
-        when(adminRepository.findById(1L)).thenReturn(Optional.of(admin));
-        when(adminRepository.save(any(Admin.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        Admin atualizado = adminService.atualizar(1L, dados);
-
-        assertNull(atualizado.getBarbeiroId());
-        assertEquals("Novo Nome", atualizado.getNome());
-        assertEquals("novo.usuario", atualizado.getUsuario());
-        assertEquals("ADMIN", atualizado.getRole());
-        assertTrue(atualizado.getAtivo());
-
-        verify(barbeiroRepository, never()).findById(any());
-        verify(adminRepository).save(admin);
-    }
-
-    @Test
-    void deveAtualizarAdminComBarbeiroAtivo() {
-        Admin admin = criarAdmin(1L, "ADMIN", null);
-        Admin dados = criarDadosAtualizacao(10L);
-
-        when(adminRepository.findById(1L)).thenReturn(Optional.of(admin));
-        when(barbeiroRepository.findById(10L))
-                .thenReturn(Optional.of(criarBarbeiro(10L, true)));
-        when(adminRepository.save(any(Admin.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        Admin atualizado = adminService.atualizar(1L, dados);
-
-        assertEquals(10L, atualizado.getBarbeiroId());
-        assertEquals("ADMIN", atualizado.getRole());
-
-        verify(barbeiroRepository).findById(10L);
-        verify(adminRepository).save(admin);
-    }
-
-    @Test
-    void naoDeveAtualizarAdminComBarbeiroInativo() {
-        Admin admin = criarAdmin(1L, "ADMIN", null);
-        Admin dados = criarDadosAtualizacao(10L);
-
-        when(adminRepository.findById(1L)).thenReturn(Optional.of(admin));
-        when(barbeiroRepository.findById(10L))
-                .thenReturn(Optional.of(criarBarbeiro(10L, false)));
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> adminService.atualizar(1L, dados)
-        );
-
+        when(adminRepository.buscarPorIdComLock(1L)).thenReturn(Optional.of(admin));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> adminService.atualizar(1L, criarDadosAtualizacao(null)));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> adminService.toggleAtivo(1L));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> adminService.deletar(1L));
         verify(adminRepository, never()).save(any(Admin.class));
+        verify(adminRepository, never()).delete(any(Admin.class));
     }
 
     @Test
@@ -95,7 +51,7 @@ class AdminServiceTest {
         Admin admin = criarAdmin(1L, "FUNCIONARIO", 10L);
         Admin dados = criarDadosAtualizacao(20L);
 
-        when(adminRepository.findById(1L)).thenReturn(Optional.of(admin));
+        when(adminRepository.buscarPorIdComLock(1L)).thenReturn(Optional.of(admin));
         when(barbeiroRepository.findById(20L))
                 .thenReturn(Optional.of(criarBarbeiro(20L, true)));
         when(adminRepository.save(any(Admin.class)))
@@ -114,7 +70,7 @@ class AdminServiceTest {
         Admin admin = criarAdmin(1L, "FUNCIONARIO", 10L);
         Admin dados = criarDadosAtualizacao(null);
 
-        when(adminRepository.findById(1L)).thenReturn(Optional.of(admin));
+        when(adminRepository.buscarPorIdComLock(1L)).thenReturn(Optional.of(admin));
 
         assertThrows(
                 IllegalArgumentException.class,
@@ -133,7 +89,7 @@ class AdminServiceTest {
         dados.setRole("ADMIN");
         dados.setAtivo(true);
 
-        when(adminRepository.findById(1L)).thenReturn(Optional.of(admin));
+        when(adminRepository.buscarPorIdComLock(1L)).thenReturn(Optional.of(admin));
         when(barbeiroRepository.findById(20L))
                 .thenReturn(Optional.of(criarBarbeiro(20L, true)));
         when(adminRepository.save(any(Admin.class)))
@@ -147,11 +103,12 @@ class AdminServiceTest {
 
     @Test
     void deveCriptografarNovaSenhaQuandoInformada() {
-        Admin admin = criarAdmin(1L, "ADMIN", null);
-        Admin dados = criarDadosAtualizacao(null);
+        Admin admin = criarAdmin(1L, "FUNCIONARIO", 10L);
+        Admin dados = criarDadosAtualizacao(10L);
         dados.setSenha("novaSenha123");
 
-        when(adminRepository.findById(1L)).thenReturn(Optional.of(admin));
+        when(adminRepository.buscarPorIdComLock(1L)).thenReturn(Optional.of(admin));
+        when(barbeiroRepository.findById(10L)).thenReturn(Optional.of(criarBarbeiro(10L, true)));
         when(passwordEncoder.encode("novaSenha123"))
                 .thenReturn("senhaCriptografada");
         when(adminRepository.save(any(Admin.class)))
@@ -165,13 +122,14 @@ class AdminServiceTest {
 
     @Test
     void devePreservarSenhaQuandoNaoInformada() {
-        Admin admin = criarAdmin(1L, "ADMIN", null);
+        Admin admin = criarAdmin(1L, "FUNCIONARIO", 10L);
         admin.setSenha("hashExistente");
 
-        Admin dados = criarDadosAtualizacao(null);
+        Admin dados = criarDadosAtualizacao(10L);
         dados.setSenha(null);
 
-        when(adminRepository.findById(1L)).thenReturn(Optional.of(admin));
+        when(adminRepository.buscarPorIdComLock(1L)).thenReturn(Optional.of(admin));
+        when(barbeiroRepository.findById(10L)).thenReturn(Optional.of(criarBarbeiro(10L, true)));
         when(adminRepository.save(any(Admin.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 

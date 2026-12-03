@@ -59,7 +59,7 @@ class AuthControllerTest {
                 .thenReturn(admin);
         when(passwordEncoder.matches("senha123", "hash-bcrypt"))
                 .thenReturn(true);
-        when(jwtService.gerarToken("usuario.teste", "ADMIN", null))
+        when(jwtService.gerarToken("usuario.teste", "ADMIN", null, "hash-bcrypt"))
                 .thenReturn("token-teste");
 
         ResponseEntity<?> resposta = authController.login(

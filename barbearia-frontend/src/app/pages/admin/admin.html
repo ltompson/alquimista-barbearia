@@ -262,6 +262,10 @@
             /></svg
           ><span>Notificações</span>
         </li>
+        <li class="menu-item" [class.active]="secaoAtiva === 'conta'" (click)="navegarPara('conta')" role="button" tabindex="0"
+          [attr.aria-current]="secaoAtiva === 'conta' ? 'page' : null" (keydown.enter)="navegarPara('conta')" (keydown.space)="$event.preventDefault(); navegarPara('conta')">
+          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Minha conta</span>
+        </li>
       </ul>
       <div class="sidebar-footer">
         <p>Alquimista Barbearia<br />Gestão de atendimentos</p>
@@ -270,6 +274,10 @@
   </aside>
   <!-- CONTEÚDO PRINCIPAL -->
   <main class="main-content">
+    <section *ngIf="secaoAtiva === 'conta'" class="secao-operacional">
+      <div class="secao-titulo"><div class="section-heading"><h2>Minha conta</h2><p>Gerencie sua senha, recuperação e acessos autorizados.</p></div><div class="linha-dec"></div></div>
+      <app-conta></app-conta>
+    </section>
     <section *ngIf="secaoAtiva === 'notificacoes'" class="secao-operacional">
       <div class="secao-titulo">
         <div class="section-heading">

@@ -2813,6 +2813,56 @@ class PostgreSqlAgendamentoIntegracaoTest {
         );
     }
 
+    @Test
+    void recuperacaoDeContaECriacaoDeAdminComAutorizacaoReal() throws Exception {
+        String token = emitirToken("admin-conta", "ADMIN", null);
+        String staff = emitirToken("staff-conta", "FUNCIONARIO", barbeiroA.getId());
+        String senhaNova = "senha-ficticia-nova-conta";
+        String bodyNovaConta = objectMapper.writeValueAsString(Map.of(
+                "nome", "Manutenção QA", "usuario", "manutencao-qa",
+                "senha", senhaNova, "senhaAtual", SENHA_TESTE));
+        assertEquals(403, requisitar(HttpMethod.POST, "/api/auth/conta/administradores", bodyNovaConta, null).statusCode());
+        assertEquals(403, requisitar(HttpMethod.POST, "/api/auth/conta/administradores", bodyNovaConta, staff).statusCode());
+        assertEquals(200, requisitar(HttpMethod.POST, "/api/auth/conta/administradores", bodyNovaConta, token).statusCode());
+        HttpResult loginNovo = requisitar(HttpMethod.POST, "/api/auth/login",
+                objectMapper.writeValueAsString(Map.of("usuario", "manutencao-qa", "senha", senhaNova)), null);
+        assertEquals(200, loginNovo.statusCode());
+        String tokenNovo = json(loginNovo).path("token").asText();
+        assertEquals(200, requisitar(HttpMethod.GET, "/api/admin", null, tokenNovo).statusCode());
+        Long idOriginal = adminRepository.findByUsuario("admin-conta").orElseThrow().getId();
+        assertEquals(403, requisitar(HttpMethod.DELETE, "/api/admin/" + idOriginal, null, tokenNovo).statusCode());
+
+        String gerar = objectMapper.writeValueAsString(Map.of("senhaAtual", SENHA_TESTE));
+        assertEquals(403, requisitar(HttpMethod.POST, "/api/auth/conta/recuperacao", gerar, null).statusCode());
+        HttpResult gerado = requisitar(HttpMethod.POST, "/api/auth/conta/recuperacao", gerar, token);
+        assertEquals(200, gerado.statusCode());
+        String codigo = json(gerado).path("codigo").asText();
+        assertEquals(43, codigo.length());
+        String recuperar = objectMapper.writeValueAsString(Map.of("usuario", "admin-conta", "codigo", codigo, "novaSenha", senhaNova));
+        // Duas requisições reais: o lock e o consumo devem permitir apenas uma.
+        var executor = Executors.newFixedThreadPool(2);
+        try {
+            CountDownLatch inicio = new CountDownLatch(1);
+            Future<Integer> primeira = executor.submit(() -> { inicio.await(); return requisitar(HttpMethod.POST, "/api/auth/recuperar-senha", recuperar, null).statusCode(); });
+            Future<Integer> segunda = executor.submit(() -> { inicio.await(); return requisitar(HttpMethod.POST, "/api/auth/recuperar-senha", recuperar, null).statusCode(); });
+            inicio.countDown();
+            List<Integer> status = new ArrayList<>(List.of(primeira.get(20, TimeUnit.SECONDS), segunda.get(20, TimeUnit.SECONDS)));
+            status.sort(Integer::compareTo);
+            assertEquals(List.of(204, 400), status);
+        } finally {
+            executor.shutdownNow();
+        }
+        assertEquals(403, requisitar(HttpMethod.GET, "/api/admin", null, token).statusCode());
+        assertEquals(401, requisitar(HttpMethod.POST, "/api/auth/login", objectMapper.writeValueAsString(Map.of("usuario", "admin-conta", "senha", SENHA_TESTE)), null).statusCode());
+        HttpResult loginRecuperado = requisitar(HttpMethod.POST, "/api/auth/login", objectMapper.writeValueAsString(Map.of("usuario", "admin-conta", "senha", senhaNova)), null);
+        assertEquals(200, loginRecuperado.statusCode());
+        String tokenRecuperado = json(loginRecuperado).path("token").asText();
+        assertEquals(204, requisitar(HttpMethod.POST, "/api/auth/conta/senha",
+                objectMapper.writeValueAsString(Map.of("senhaAtual", senhaNova, "novaSenha", SENHA_TESTE)), tokenRecuperado).statusCode());
+        assertEquals(403, requisitar(HttpMethod.GET, "/api/admin", null, tokenRecuperado).statusCode());
+        assertEquals(200, requisitar(HttpMethod.GET, "/api/admin", null, tokenNovo).statusCode());
+    }
+
     private void confirmarIdentidadeDaConexao()
             throws Exception {
 

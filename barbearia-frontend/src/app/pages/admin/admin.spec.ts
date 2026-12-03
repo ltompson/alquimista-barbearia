@@ -35,7 +35,7 @@ describe('Reagendamento administrativo', () => {
 
   afterEach(() => { http.verify(); fixture.destroy(); });
 
-  it('exibe as seis seções administrativas incluindo Notificações sem Funcionamento', () => {
+  it('exibe as sete seções administrativas incluindo Notificações e Minha conta', () => {
     vi.spyOn(component, 'isMobile').mockReturnValue(false);
     fixture.detectChanges();
     for (const url of ['/agendamentos', '/barbeiros/todos', '/servicos/todos', '/admin', '/bloqueios/todos']) {
@@ -43,7 +43,7 @@ describe('Reagendamento administrativo', () => {
     }
     fixture.detectChanges();
     const menu = Array.from(fixture.nativeElement.querySelectorAll('.menu-item span:last-child')) as HTMLElement[];
-    expect(menu.map(item => item.textContent?.trim())).toEqual(['Agendamentos', 'Serviços', 'Profissionais', 'Bloquear', 'Liberar', 'Notificações']);
+    expect(menu.map(item => item.textContent?.trim())).toEqual(['Agendamentos', 'Serviços', 'Profissionais', 'Bloquear', 'Liberar', 'Notificações', 'Minha conta']);
     expect(fixture.nativeElement.textContent).not.toContain('FUNCIONAMENTO');
   });
 

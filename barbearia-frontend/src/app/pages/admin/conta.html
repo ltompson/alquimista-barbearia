@@ -1,0 +1,33 @@
+<div class="conta-grid">
+  <p class="conta-status" *ngIf="mensagem" role="status">{{ mensagem }}</p>
+  <p class="conta-status conta-erro" *ngIf="erro" role="alert">{{ erro }}</p>
+  <form #troca="ngForm" (ngSubmit)="alterarSenha()" class="conta-card">
+    <h3>Alterar senha</h3>
+    <p>Confirme sua senha atual. As outras sessões serão encerradas após a alteração.</p>
+    <label>Senha atual<input name="atual" type="password" autocomplete="current-password" [(ngModel)]="senhaAtual" required></label>
+    <label>Nova senha (mínimo 12 caracteres)<input name="nova" type="password" autocomplete="new-password" [(ngModel)]="novaSenha" required minlength="12" maxlength="72"></label>
+    <label>Confirme a nova senha<input name="confirmacao" type="password" autocomplete="new-password" [(ngModel)]="confirmacao" required></label>
+    <button type="submit" [disabled]="ocupado || troca.invalid">Salvar nova senha</button>
+  </form>
+  <form #recuperacao="ngForm" (ngSubmit)="gerarCodigo()" class="conta-card">
+    <h3>Código de recuperação</h3>
+    <p>Gere um código de uso único para redefinir sua senha caso a esqueça. Um novo código substitui o anterior; a troca de senha também o invalida.</p>
+    <label>Senha atual<input name="senhaCodigo" type="password" autocomplete="current-password" [(ngModel)]="senhaCodigo" required></label>
+    <button type="submit" [disabled]="ocupado || recuperacao.invalid">Gerar código de recuperação</button>
+    <div *ngIf="codigo" class="conta-codigo">
+      <strong>Guarde este código agora. Ele não será exibido novamente.</strong>
+      <code>{{ codigo }}</code>
+      <button type="button" class="secundario" (click)="codigo = ''">Já guardei — ocultar</button>
+    </div>
+  </form>
+  <form *ngIf="auth.isAdmin()" #cadastro="ngForm" (ngSubmit)="criarAdministrador()" class="conta-card">
+    <h3>Novo administrador</h3>
+    <p>Crie uma conta independente para uma pessoa autorizada. Administradores têm acesso total à agenda, aos cadastros e às configurações.</p>
+    <label>Nome<input name="nome" [(ngModel)]="novoAdmin.nome" autocomplete="off" required maxlength="100"></label>
+    <label>Usuário<input name="usuario" [(ngModel)]="novoAdmin.usuario" autocomplete="off" required minlength="3" maxlength="50"></label>
+    <label>Senha da nova conta (mínimo 12 caracteres)<input name="senha" type="password" [(ngModel)]="novoAdmin.senha" autocomplete="new-password" required minlength="12" maxlength="72"></label>
+    <label>Confirme a senha da nova conta<input name="confirmacaoAdmin" type="password" [(ngModel)]="novoAdmin.confirmacao" autocomplete="new-password" required></label>
+    <label>Sua senha atual<input name="senhaAtualAdmin" type="password" [(ngModel)]="novoAdmin.senhaAtual" autocomplete="current-password" required></label>
+    <button type="submit" [disabled]="ocupado || cadastro.invalid">Criar administrador</button>
+  </form>
+</div>

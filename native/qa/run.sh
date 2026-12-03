@@ -43,7 +43,7 @@ for i in $(seq 1 60); do
   sleep 1
 done
 docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d bench >/dev/null
-for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql V7__push_conteudo.sql; do
+for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql V7__push_conteudo.sql V8__recuperacao_conta.sql; do
   docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < "docs/migrations-proposta/$f" >/dev/null
 done
 docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "CREATE EXTENSION pgcrypto; INSERT INTO barbeiros(nome,telefone) VALUES ('QA Barbeiro','11900000001'),('QA Outro','11900000002'); INSERT INTO admins(nome,usuario,senha,role,barbeiro_id) VALUES ('QA Admin','qa-admin',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',NULL),('QA Staff','qa-staff',crypt('qa-fixture-pass',gen_salt('bf',10)),'FUNCIONARIO',1);" >/dev/null

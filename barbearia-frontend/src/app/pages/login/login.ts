@@ -31,6 +31,9 @@ export class Login {
   erro = "";
   mostrarSenha = false;
   carregando = false;
+  recuperando = false;
+  mensagem = '';
+  recuperacaoForm: FormGroup;
 
   constructor(
     private fb: FormBuilder,
@@ -41,6 +44,54 @@ export class Login {
     this.form = this.fb.group({
       usuario: ["", Validators.required],
       senha: ["", Validators.required],
+    });
+    this.recuperacaoForm = this.fb.group({
+      usuario: ["", Validators.required],
+      codigo: ["", Validators.required],
+      novaSenha: ["", [Validators.required, Validators.minLength(12)]],
+      confirmacao: ["", Validators.required],
+    });
+    if (this.router.currentNavigation()?.extras.state?.['senhaAlterada']) {
+      this.mensagem = "Senha alterada. Entre novamente.";
+    }
+  }
+
+  alternarRecuperacao() {
+    if (this.carregando) return;
+    this.recuperando = !this.recuperando;
+    this.erro = "";
+    this.mensagem = "";
+    this.form.get("senha")?.reset("");
+    this.recuperacaoForm.reset({usuario: this.form.get("usuario")?.value || ""});
+  }
+
+  recuperarSenha() {
+    if (this.carregando) return;
+    this.erro = "";
+    if (this.recuperacaoForm.invalid) {
+      this.recuperacaoForm.markAllAsTouched();
+      return;
+    }
+    const {usuario, codigo, novaSenha, confirmacao} = this.recuperacaoForm.value;
+    if (novaSenha !== confirmacao) {
+      this.erro = "As senhas precisam ser iguais.";
+      return;
+    }
+    this.carregando = true;
+    this.authService.recuperarSenha(usuario.trim(), codigo.trim(), novaSenha).subscribe({
+      next: () => {
+        this.authService.logout();
+        this.carregando = false;
+        this.recuperando = false;
+        this.recuperacaoForm.reset();
+        this.form.reset({usuario, senha: ""});
+        this.mensagem = "Senha redefinida. Entre com a nova senha.";
+      },
+      error: err => {
+        this.carregando = false;
+        this.erro = err.error?.erro || "Não foi possível recuperar a senha. Confira os dados.";
+        this.recuperacaoForm.patchValue({novaSenha: "", confirmacao: ""});
+      }
     });
   }
 

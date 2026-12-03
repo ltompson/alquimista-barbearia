@@ -53,6 +53,7 @@ import {
 } from "../../services/funcionario.service";
 
 import { Notificacoes } from "./notificacoes";
+import { Conta } from "./conta";
 
 registerLocaleData(localePt);
 
@@ -68,6 +69,7 @@ registerLocaleData(localePt);
     MatSelectModule,
     MatIconModule,
     Notificacoes,
+    Conta,
   ],
   templateUrl: "./admin.html",
   styleUrls: ["./admin.css", "./admin-operacional.css"],
@@ -1368,7 +1370,7 @@ export class Admin implements OnInit {
   carregarFuncionarios() {
     this.funcionarioService.listarTodos().subscribe({
       next: (dados) => {
-        this.funcionarios = dados;
+        this.funcionarios = dados.filter(f => f.role !== "ADMIN");
         this.cdr.detectChanges();
       },
       error: (err) => console.error(err),

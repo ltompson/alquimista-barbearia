@@ -103,5 +103,22 @@ function check(name,condition){assert.ok(condition,name);count++;console.log('PA
  r=await call('/api/notificacoes/dispositivos','POST',device('fourth','QA quarto'),admin);check('push limite de tres dispositivos',r.status===400);
  r=await call('/api/notificacoes/desativar','POST',{endpoint:endpoint('staff')},staff);check('push desativacao propria',r.status===204&&(await list(staff)).length===0);
  r=await call('/api/notificacoes/dispositivos/'+aid,'DELETE',undefined,admin);check('push revogacao propria',r.status===204&&(await list(admin)).every(x=>x.id!==aid));
+ // Contas ficticias: nunca testar recuperacao com credenciais reais.
+ const novaSenha='qa-fixture-new-pass-2026';
+ const dadosConta={nome:'QA Manutencao',usuario:'qa-manutencao',senha:novaSenha,senhaAtual:'qa-fixture-pass'};
+ r=await call('/api/auth/conta/administradores','POST',dadosConta);check('novo admin exige autenticacao',r.status===401||r.status===403);
+ r=await call('/api/auth/conta/administradores','POST',dadosConta,staff);check('funcionario nao cria admin',r.status===403);
+ r=await call('/api/auth/conta/administradores','POST',dadosConta,admin);check('novo admin independente',r.status===200&&r.body.role==='ADMIN'&&!('senha'in r.body)&&!('codigoRecuperacaoHash'in r.body));
+ r=await call('/api/auth/login','POST',{usuario:'qa-manutencao',senha:novaSenha});check('novo admin consegue entrar',r.status===200&&r.body.role==='ADMIN');const manutencao=r.body.token;
+ r=await call('/api/auth/conta/recuperacao','POST',{senhaAtual:'errada'},admin);check('codigo exige senha atual',r.status===400);
+ r=await call('/api/auth/conta/recuperacao','POST',{senhaAtual:'qa-fixture-pass'},admin);check('codigo gerado na imagem nativa',r.status===200&&typeof r.body.codigo==='string'&&r.body.codigo.length===43);const codigo=r.body.codigo;
+ const reset={usuario:'qa-admin',codigo,novaSenha};
+ const resets=await Promise.all([call('/api/auth/recuperar-senha','POST',reset),call('/api/auth/recuperar-senha','POST',reset)]);
+ check('recuperacao concorrente de uso unico',resets.map(x=>x.status).sort((a,b)=>a-b).join(',')==='204,400');
+ r=await call('/api/admin','GET',undefined,admin);check('JWT antigo invalidado',r.status===403||r.status===401);
+ r=await call('/api/auth/login','POST',{usuario:'qa-admin',senha:novaSenha});check('login com senha recuperada',r.status===200);const recuperado=r.body.token;
+ r=await call('/api/auth/conta/senha','POST',{senhaAtual:novaSenha,novaSenha:'qa-fixture-pass'},recuperado);check('troca autenticada de senha',r.status===204);
+ r=await call('/api/admin','GET',undefined,recuperado);check('JWT invalidado apos troca',r.status===403||r.status===401);
+ r=await call('/api/admin','GET',undefined,manutencao);check('sessao de outra conta preservada',r.status===200);
  console.log('QA_PASS '+count);
 })().catch(e=>{console.error('QA_FAIL '+e.message);process.exitCode=1;});

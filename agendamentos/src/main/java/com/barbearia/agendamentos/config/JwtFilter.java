@@ -71,6 +71,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
                             boolean contaValida = contaAtual.filter(admin ->
                                     Boolean.TRUE.equals(admin.getAtivo())
+                                            && jwtService.validarVinculoSenha(token, admin.getSenha())
                                             && admin.getRole() != null
                                             && roleNormalizada.equals(admin.getRole().trim()
                                                     .toUpperCase(Locale.ROOT))
