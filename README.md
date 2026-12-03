@@ -10,6 +10,18 @@ Aplicação web para organizar a operação de uma barbearia: o cliente escolhe 
 
 Este repositório apresenta o código do sistema para fins de portfólio. A aplicação atende a um negócio real; as capturas de tela e os dados de teste são demonstrativos, não registros de clientes da produção. O objetivo é apresentar decisões de engenharia, modelagem de processos de negócio, segurança e qualidade de software.
 
+## Impacto real e feedback do estabelecimento
+
+O sistema foi desenvolvido para uma barbearia real, com o objetivo de reduzir o trabalho manual de organizar horários, disponibilizar a agenda aos clientes e facilitar a rotina de atendimento. A evolução do catálogo e da identidade visual foi guiada pelo diálogo com o estabelecimento, incluindo o pedido de utilização da sua logo.
+
+Durante o acompanhamento do projeto em dezembro de 2026, o barbeiro compartilhou um agradecimento espontâneo pelo trabalho realizado, ao solicitar a aplicação da identidade visual da barbearia. Esse retorno documenta a relação entre a entrega técnica e a utilidade percebida pelo usuário final, sem representar uma medição quantitativa de resultados.
+
+<p align="center">
+  <img src="docs/screenshots/depoimento-barbeiro.webp" width="400" alt="Depoimento do barbeiro agradecendo pelo desenvolvimento do sistema, com o conteúdo anterior da conversa ocultado">
+</p>
+
+*Registro de feedback do estabelecimento: versão da captura enviada pelo usuário editada digitalmente com IA para ocultar o conteúdo das mensagens anteriores. Não é uma captura bruta de produção nem contém registros de agendamento de clientes.*
+
 ## Demonstração
 
 - [Página pública de agendamento](https://alquimista-barbearia.onrender.com/)
