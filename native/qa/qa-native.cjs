@@ -50,7 +50,12 @@ function check(name,condition){assert.ok(condition,name);count++;console.log('PA
  };
  const qaKeys={p256dh:'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4',auth:'BTBZMqHH6r4Tts7J_aSIgg'};
  r=await call('/api/notificacoes/dispositivos','POST',{...device('admin'),...qaKeys,exibirCliente:true},admin);check('push cadastro admin detalhado',r.status===204);
- r=await call('/api/notificacoes/dispositivos','POST',{...device('staff'),...qaKeys,exibirCliente:false},staff);check('push cadastro funcionario',r.status===204);
+ r=await call('/api/notificacoes/dispositivos','POST',{...device('staff'),exibirCliente:true},staff);check('push cadastro legado preservado',r.status===204);
+ const legacy=(await list(staff))[0];check('push legado sem nome e detalhes',!legacy.detalhesDisponiveis&&!legacy.exibirCliente);
+ r=await call('/api/notificacoes/dispositivos','POST',{...device('staff'),...qaKeys,auth:'invalid',exibirCliente:true},staff);check('push chaves invalidas rejeitadas',r.status===400);
+ check('push inscricao preservada apos chaves invalidas',(await list(staff)).length===1&&(await list(staff))[0].id===legacy.id&&!(await list(staff))[0].detalhesDisponiveis);
+ r=await call('/api/notificacoes/dispositivos','POST',{...device('staff'),...qaKeys,exibirCliente:false},staff);check('push atualiza inscricao antiga',r.status===204);
+ const upgraded=await list(staff);check('push atualizacao sem duplicar dispositivo',upgraded.length===1&&upgraded[0].id===legacy.id&&upgraded[0].detalhesDisponiveis&&!upgraded[0].exibirCliente);
  r=await call('/api/notificacoes/dispositivos','POST',device('admin'),staff);check('push endpoint nao pode migrar de conta',r.status===409);
  r=await call('/api/notificacoes/dispositivos','POST',{...device('invalid'),endpoint:'https://localhost/a'},admin);check('push rejeita destino arbitrario',r.status===400);
  let aa=await list(admin),ss=await list(staff);
