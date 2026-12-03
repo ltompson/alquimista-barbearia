@@ -98,11 +98,6 @@ body:not(.dark-theme) .mat-mdc-select-value {
   color: #333 !important;
 }
 
-body:not(.dark-theme) app-admin .main-content {
-  margin-top: 60px !important;
-  padding-top: 0px !important;
-}
-
 body:not(.dark-theme) .mat-mdc-select-arrow {
   color: #555 !important;
 }
@@ -292,135 +287,161 @@ body:not(.dark-theme) app-agendamento .header .subtitle {
   color: #C9A84C !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   7. APP-ADMIN
-   ═══════════════════════════════════════════════════════════════ */
-
-/* Logo dourado sempre */
-app-admin .logo {
-  background: linear-gradient(135deg, #a07830, #C9A84C) !important;
-  color: #1a1100 !important;
+/* Painel administrativo: tokens locais, sem interferir no agendamento público. */
+app-admin {
+  --main-bg: #f5f6f8;
+  --card-bg: #fff;
+  --card-borda: #dce0e5;
+  --campo-bg: #fafbfc;
+  --texto: #222831;
+  --texto-sec: #626c78;
+  --sidebar-bg: #17191e;
+  --sidebar-borda: #30333b;
+  --dourado: #8c6522;
+  --dourado-escuro: #79571e;
+  --admin-accent: #c8a15c;
+  --admin-hover: #f3f1eb;
+  --admin-danger: #a52d35;
+  --admin-success: #236c48;
+  --admin-shadow: 0 2px 8px #17191e09;
+  display: block;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  color: var(--texto);
+}
+body.dark-theme app-admin {
+  --main-bg: #121418;
+  --card-bg: #1b1e24;
+  --card-borda: #333842;
+  --campo-bg: #22262d;
+  --texto: #eef0f3;
+  --texto-sec: #aeb6c2;
+  --sidebar-bg: #17191e;
+  --sidebar-borda: #30333b;
+  --dourado: #e3bf79;
+  --dourado-escuro: #c8a15c;
+  --admin-hover: #292b2c;
+  --admin-danger: #f3a2aa;
+  --admin-success: #8cd7a9;
+  --admin-shadow: none;
+}
+app-admin .admin-layout .sidebar { background: var(--sidebar-bg); }
+app-admin .admin-layout .sidebar-header { background: #17191e; padding: 22px 16px 16px; }
+app-admin .admin-layout .logo.marca-admin { width: 60px; height: 56px; padding: 4px; border: 1px solid #c9a765; background: #faf5e7; box-shadow: none; border-radius: 10px; }
+app-admin .admin-layout .sidebar-title { font: 700 1.04rem/1.3 system-ui,sans-serif; letter-spacing: -.02em; }
+app-admin .admin-layout .sidebar-sub { font-size: .7rem; letter-spacing: .02em; color: #c8a15c; text-transform: none; }
+app-admin .admin-layout .sidebar-boas-vindas { color: #bdc2cc; font-size: .76rem; }
+app-admin .admin-layout .theme-icon { width: 17px; height: 17px; flex: 0 0 17px; }
+app-admin .admin-layout .btn-tema, app-admin .admin-layout .btn-logout, app-admin .admin-layout .btn-hamburger {
+  background: #22262d; color: #e0e4eb; border: 1px solid #3b414b; box-shadow: none; border-radius: 8px;
+}
+app-admin .admin-layout .btn-tema:hover, app-admin .admin-layout .btn-logout:hover, app-admin .admin-layout .btn-hamburger:hover { background: #31363e; border-color: #777e87; }
+app-admin .admin-layout .menu-list { padding: 12px 10px; }
+app-admin .admin-layout .menu-item { min-height: 46px; padding: 10px 13px; margin: 3px 0; font-size: .86rem; border: 1px solid transparent; border-radius: 8px; color: #c0c6d0; gap: 12px; }
+app-admin .admin-layout .menu-icon { width: 19px; height: 19px; flex-shrink: 0; }
+app-admin .admin-layout .menu-item:hover { color: #fff; background: #262b33; }
+app-admin .admin-layout .menu-item.active { color: #f3d99f; background: #3b3225; border-color: #6d5633; font-weight: 650; }
+app-admin .admin-layout .sidebar-footer { border-top: 1px solid #30333b; }
+app-admin .admin-layout .sidebar-footer p { text-align: left; color: #a1aab7; opacity: 1; font-size: .7rem; letter-spacing: 0; line-height: 1.65; }
+app-admin .admin-layout .main-content { padding: 30px 32px; background: var(--main-bg); }
+app-admin .admin-layout .main-content > section { max-width: 1440px; margin-inline: auto; }
+app-admin .admin-layout .secao-titulo { margin: 0 0 24px; padding: 0 0 18px; border-bottom: 1px solid var(--card-borda); display: block; }
+app-admin .admin-layout .section-heading h2 { margin: 0 0 6px; color: var(--texto); font: 700 clamp(1.45rem,2.4vw,1.9rem)/1.2 system-ui,sans-serif; letter-spacing: -.035em; white-space: normal; }
+app-admin .admin-layout .section-heading p { margin: 0; color: var(--texto-sec); line-height: 1.55; font-size: .88rem; }
+app-admin .admin-layout .secao-titulo .linha-dec { display: none; }
+app-admin .admin-layout .calendario-card, app-admin .admin-layout .form-card, app-admin .admin-layout .agendamento-card, app-admin .admin-layout .equipe-grupo, app-admin .admin-layout .agenda-resumo, app-admin .admin-layout .admin-registros-cabecalho, app-admin .admin-layout app-notificacoes .push-card {
+  border: 1px solid var(--card-borda); border-radius: 12px; background: var(--card-bg); box-shadow: var(--admin-shadow);
+}
+app-admin .admin-layout .agendamento-card:hover { border-color: var(--dourado); }
+app-admin .admin-layout .form-titulo, app-admin .admin-layout .equipe-cabecalho h3, app-admin .admin-layout .admin-registros-cabecalho h3, app-admin .admin-layout app-notificacoes h3 { font: 650 1.04rem/1.4 system-ui,sans-serif; color: var(--texto); letter-spacing: -.015em; }
+app-admin .admin-layout .agenda-resumo span { color: var(--texto-sec); font-size: .76rem; text-transform: none; letter-spacing: 0; }
+app-admin .admin-layout .agenda-resumo strong { font-size: 1.25rem; font-weight: 680; letter-spacing: -.03em; }
+app-admin .admin-layout .ag-cliente { color: var(--texto); font-weight: 650; font-size: .91rem; }
+app-admin .admin-layout .ag-detalhe, app-admin .admin-layout .ag-telefone { color: var(--texto-sec); opacity: 1; font-size: .81rem; }
+app-admin .admin-layout .ag-horario-badge { font-family: inherit; background: var(--campo-bg); color: var(--dourado); border-color: var(--card-borda); }
+app-admin .admin-layout .ag-status { letter-spacing: 0; font-size: .68rem; line-height: 1.3; padding: 5px 9px; border-radius: 6px; color: var(--admin-success); }
+app-admin .admin-layout .ag-acoes .btn-acao, app-admin .admin-layout .btn-acao { font: 600 .76rem/1.3 system-ui,sans-serif; letter-spacing: 0; border-radius: 7px; min-height: 36px; }
+app-admin .admin-layout .btn-editar, app-admin .admin-layout .btn-reagendar { background: var(--campo-bg); color: var(--dourado); border: 1px solid var(--card-borda); }
+app-admin .admin-layout .btn-editar:hover, app-admin .admin-layout .btn-reagendar:hover { background: var(--admin-hover); border-color: var(--dourado); }
+app-admin .admin-layout .btn-cancelar-ag, app-admin .admin-layout .btn-remover, app-admin .admin-layout .btn-desativar { color: var(--admin-danger); background: transparent; border: 1px solid var(--card-borda); }
+app-admin .admin-layout .btn-cancelar-ag:hover, app-admin .admin-layout .btn-remover:hover, app-admin .admin-layout .btn-desativar:hover { background: #a52d35; color: #fff; border-color: #a52d35; }
+app-admin .admin-layout .btn-ativar { color: var(--admin-success); background: var(--campo-bg); border-color: var(--card-borda); }
+app-admin .admin-layout .btn-ativar:hover { color: #fff; background: #236c48; }
+app-admin .admin-layout .btn-admin { font: 650 .83rem/1.35 system-ui,sans-serif; letter-spacing: 0; border-radius: 8px; box-shadow: none; text-transform: none; }
+app-admin .admin-layout .btn-liberar, app-admin .admin-layout app-notificacoes button.principal { background: #c8a15c; color: #211b10; border: 1px solid #c8a15c; }
+app-admin .admin-layout .btn-liberar:hover, app-admin .admin-layout app-notificacoes button.principal:hover { background: #e3bf79; transform: none; box-shadow: none; }
+app-admin .admin-layout .btn-bloquear { background: #a52d35; color: #fff; }
+app-admin .admin-layout .btn-bloquear:hover { background: #86212a; transform: none; box-shadow: none; }
+app-admin .admin-layout .btn-cancelar-form { color: var(--texto-sec); border: 1px solid var(--card-borda); background: var(--campo-bg); letter-spacing: 0; }
+app-admin .admin-layout button:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+app-admin .admin-layout .cal-mes-ano { font: 650 .86rem/1.4 system-ui,sans-serif; letter-spacing: 0; color: var(--texto); text-transform: capitalize; }
+app-admin .admin-layout .cal-nav { width: 36px; height: 36px; border-radius: 8px; color: var(--texto-sec); font-size: 1.25rem; }
+app-admin .admin-layout .calendario-dias-semana span { font-size: .71rem; color: var(--texto-sec); }
+app-admin .admin-layout .cal-dia { font: 550 .8rem/1 system-ui,sans-serif; border-radius: 8px; color: var(--texto); }
+app-admin .admin-layout .cal-dia.hoje { color: var(--dourado); border-color: var(--dourado); }
+app-admin .admin-layout .cal-dia.selecionado { background: #c8a15c; color: #211b10; border-color: transparent; font-weight: 700; }
+app-admin .admin-layout .cal-dia.selecionado .cal-dot { background: #211b10; }
+app-admin .admin-layout .empty-msg { color: var(--texto-sec); opacity: 1; }
+app-admin .admin-layout .lista-vazia { background: var(--card-bg); border: 1px dashed var(--card-borda); border-radius: 12px; }
+app-admin .admin-layout .lista-vazia span { opacity: 1; }
+app-admin .admin-layout .notificacao-toast { box-shadow: none; background: #236c48; }
+app-admin .admin-layout .mdc-text-field--outlined:not(.mdc-text-field--disabled), app-admin .admin-layout .mat-mdc-form-field-flex { background: var(--campo-bg) !important; border-radius: 8px; }
+app-admin .admin-layout .mdc-notched-outline__leading, app-admin .admin-layout .mdc-notched-outline__notch, app-admin .admin-layout .mdc-notched-outline__trailing { border-color: var(--card-borda) !important; }
+app-admin .admin-layout .mdc-floating-label, app-admin .admin-layout .mat-mdc-floating-label { color: var(--texto-sec) !important; }
+app-admin .admin-layout .mat-mdc-input-element, app-admin .admin-layout .mat-mdc-select-value { color: var(--texto) !important; }
+app-admin .admin-layout .mat-mdc-select-arrow, app-admin .admin-layout .mat-datepicker-toggle { color: var(--texto-sec) !important; }
+app-admin .admin-layout .mat-focused .mdc-notched-outline__leading, app-admin .admin-layout .mat-focused .mdc-notched-outline__notch, app-admin .admin-layout .mat-focused .mdc-notched-outline__trailing { border-color: var(--dourado) !important; }
+app-admin .admin-layout app-notificacoes .push-grid { align-items: start; }
+app-admin .admin-layout app-notificacoes button:not(.principal) { background: var(--campo-bg); }
+app-admin .admin-layout app-notificacoes input { font: inherit; }
+app-admin .admin-layout button:focus-visible, app-admin .admin-layout a:focus-visible, app-admin .admin-layout [role=button]:focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
+app-admin .admin-layout .sidebar button:focus-visible, app-admin .admin-layout .sidebar [role=button]:focus-visible { outline-color: #e3bf79; }
+@media(max-width:768px) {
+  app-admin .admin-layout .sidebar-header { padding: 10px 12px; }
+  app-admin .admin-layout .logo.marca-admin { width: 46px; height: 46px; }
+  app-admin .admin-layout .sidebar-title { font-size: .9rem; }
+  app-admin .admin-layout .sidebar-sub { font-size: .65rem; }
+  app-admin .admin-layout .sidebar-boas-vindas { font-size: .65rem; }
+  app-admin .admin-layout .sidebar nav { background: #17191e; max-height: calc(100dvh - 88px); overflow-y: auto; }
+  app-admin .admin-layout .main-content { padding: 20px 16px; margin-top: 0; }
+  app-admin .admin-layout .secao-titulo { margin-bottom: 18px; padding-bottom: 16px; }
+  app-admin .admin-layout .section-heading p { font-size: .83rem; }
+  app-admin .admin-layout .ag-acoes .btn-acao { min-height: 44px; }
+}
+@media(max-width:380px) {
+  app-admin .admin-layout .main-content { padding: 16px 12px; }
+  app-admin .admin-layout .logo.marca-admin { width: 40px; height: 40px; }
+  app-admin .admin-layout .sidebar-title { font-size: .83rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  app-admin .admin-layout *, app-admin .admin-layout *::before, app-admin .admin-layout *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* ── Admin: TEMA CLARO ──────────────────────────────────────── */
-body:not(.dark-theme) app-admin .secao-titulo h2 {
-  color: var(--dourado-escuro) !important;
+/* Os seletores incluem a seção para prevalecer sobre estilos encapsulados antigos. */
+app-admin .admin-layout .main-content .secao-titulo .section-heading h2 {
+  font: 700 clamp(1.45rem,2.4vw,1.9rem)/1.2 system-ui,sans-serif;
+  letter-spacing: -.035em; color: var(--texto); margin: 0 0 6px;
 }
-
-body:not(.dark-theme) app-admin .linha-dec {
-  background: linear-gradient(to right, transparent, #a07830, transparent) !important;
-  opacity: 0.5 !important;
+app-admin .admin-layout .main-content .equipe-grupo .equipe-cabecalho h3 {
+  font: 650 1.12rem/1.4 system-ui,sans-serif; letter-spacing: -.02em; color: var(--texto);
 }
-
-body:not(.dark-theme) app-admin .mdc-notched-outline__leading,
-body:not(.dark-theme) app-admin .mdc-notched-outline__notch,
-body:not(.dark-theme) app-admin .mdc-notched-outline__trailing {
-  border-color: rgba(0, 0, 0, 0.2) !important;
+app-admin .admin-layout .sidebar .sidebar-footer p {
+  color: #a1aab7; opacity: 1; font-size: .72rem; letter-spacing: 0; text-align: left;
 }
-
-body:not(.dark-theme) app-admin .mdc-floating-label,
-body:not(.dark-theme) app-admin .mat-mdc-floating-label {
-  color: #a07830 !important;
+app-admin .admin-layout .main-content .mat-mdc-form-field {
+  --mat-form-field-container-text-font: system-ui,sans-serif;
+  --mat-form-field-outlined-label-text-font: system-ui,sans-serif;
+  --mat-form-field-container-text-size: .875rem;
+  --mat-form-field-outlined-label-text-size: .875rem;
 }
-
-body:not(.dark-theme) app-admin input,
-body:not(.dark-theme) app-admin .mat-mdc-select-value {
-  color: #1a1a1a !important;
+app-admin .admin-layout .main-content .mat-mdc-form-field .mdc-floating-label,
+app-admin .admin-layout .main-content .mat-mdc-form-field .mat-mdc-floating-label {
+  font-family: system-ui,sans-serif !important; color: var(--texto-sec) !important; letter-spacing: 0;
 }
-
-body:not(.dark-theme) app-admin .mat-mdc-select-arrow {
-  color: #a07830 !important;
+app-admin .admin-layout .main-content .mat-mdc-form-field input,
+app-admin .admin-layout .main-content .mat-mdc-form-field .mat-mdc-select-value {
+  font-family: system-ui,sans-serif; font-size: .875rem;
 }
-
-body:not(.dark-theme) app-admin .calendario-card {
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
-}
-
-body:not(.dark-theme) app-admin .cal-dia {
-  color: #1a1a1a;
-}
-
-body:not(.dark-theme) app-admin .cal-dia.hoje {
-  border-color: #a07830 !important;
-  color: #a07830 !important;
-  font-weight: 700 !important;
-}
-
-body:not(.dark-theme) app-admin .cal-dot {
-  background: #a07830 !important;
-  opacity: 1 !important;
-}
-
-body:not(.dark-theme) app-admin .agendamento-card,
-body:not(.dark-theme) app-admin .form-card,
-body:not(.dark-theme) app-admin .em-breve-card {
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
-}
-
-body:not(.dark-theme) app-admin .btn-bloquear {
-  background: linear-gradient(135deg, #b71c1c, #e53935) !important;
-  box-shadow: 0 4px 16px rgba(229, 57, 53, 0.3) !important;
-}
-
-body:not(.dark-theme) app-admin .empty-msg {
-  color: #999 !important;
-}
-
-body:not(.dark-theme) app-admin .data-selecionada-label {
-  color: #a07830 !important;
-}
-
-body:not(.dark-theme) app-admin .ag-status:not(.cancelado) {
-  background: rgba(46, 125, 50, 0.12) !important;
-  color: #2e7d32 !important;
-  border: 1px solid rgba(46, 125, 50, 0.3) !important;
-}
-
-body:not(.dark-theme) app-admin .ag-horario-badge.verde-badge {
-  color: #a07830 !important;
-  background: rgba(201, 168, 76, 0.12) !important;
-  border-color: rgba(201, 168, 76, 0.3) !important;
-}
-
-body:not(.dark-theme) app-admin .btn-editar {
-  background: rgba(201, 168, 76, 0.15) !important;
-  color: #a07830 !important;
-  border: 1px solid rgba(201, 168, 76, 0.4) !important;
-}
-
-body:not(.dark-theme) app-admin .btn-editar:hover {
-  background: rgba(201, 168, 76, 0.3) !important;
-}
-
-body:not(.dark-theme) app-admin .btn-desativar {
-  background: rgba(229, 57, 53, 0.1) !important;
-  color: #c62828 !important;
-  border: 1px solid rgba(229, 57, 53, 0.3) !important;
-}
-
-body:not(.dark-theme) app-admin .btn-desativar:hover {
-  background: #e53935 !important;
-  color: white !important;
-}
-
-body:not(.dark-theme) app-admin .btn-cancelar-ag {
-  background: rgba(229, 57, 53, 0.1) !important;
-  color: #c62828 !important;
-  border: 1px solid rgba(229, 57, 53, 0.3) !important;
-}
-
-body:not(.dark-theme) app-admin .btn-cancelar-ag:hover {
-  background: #e53935 !important;
-  color: white !important;
-}
-
-body:not(.dark-theme) app-admin .btn-reagendar {
-  background: rgba(201, 168, 76, 0.15) !important;
-  color: #a07830 !important;
-  border: 1px solid rgba(201, 168, 76, 0.4) !important;
-}
-
-body:not(.dark-theme) app-admin .btn-reagendar:hover {
-  background: #a07830 !important;
-  color: white !important;
-}
+app-admin .admin-layout .main-content .mat-mdc-form-field .mat-mdc-select-arrow { color: var(--texto-sec) !important; }
+app-admin .admin-layout .main-content .ag-horario-badge { font-family: system-ui,sans-serif; }
+app-admin .admin-layout .main-content .secao-operacional .btn-admin { letter-spacing: 0; }

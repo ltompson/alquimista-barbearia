@@ -1,205 +1,125 @@
 # Alquimista Barbearia
 
-<img src="barbearia-frontend/public/alquimista-logo.webp" width="180" alt="Alquimista Barbearia">
+<img src="barbearia-frontend/public/alquimista-logo.webp" width="140" alt="Alquimista Barbearia">
 
-**Sistema full-stack de agendamentos em produção | Projeto de portfólio**
+Sistema de agendamento desenvolvido para uma barbearia em Teresina (PI). Os clientes consultam a disponibilidade dos profissionais e reservam um atendimento pela web. A equipe administra a agenda, o catálogo de serviços e as exceções ao horário de funcionamento em um painel restrito.
 
-> **Projeto real:** desenvolvido para a Alquimista Barbearia, em Teresina (PI), e utilizado pelo barbeiro na rotina de atendimento e gerenciamento de reservas.
+**[Acessar a aplicação](https://alquimista-barbearia.onrender.com/)** · [Painel administrativo](https://alquimista-barbearia.onrender.com/admin/login) (login necessário)
 
-Aplicação web para organizar a operação de uma barbearia: o cliente escolhe o profissional, o serviço e um horário disponível; o estabelecimento gerencia reservas, equipe, catálogo e disponibilidade em um painel administrativo.
+![Tela pública de agendamento](docs/screenshots/agendamento-duracoes-desktop.png)
 
-Este repositório apresenta o código do sistema para fins de portfólio. A aplicação atende a um negócio real; as capturas de tela e os dados de teste são demonstrativos, não registros de clientes da produção. O objetivo é apresentar decisões de engenharia, modelagem de processos de negócio, segurança e qualidade de software.
+## Contexto
 
-## Impacto real e feedback do estabelecimento
+A proposta foi reduzir o trabalho manual de organizar horários sem introduzir uma mensalidade de software para o estabelecimento. O sistema evoluiu com o retorno do barbeiro: duração real de cada serviço, contato direto pelo WhatsApp, bloqueios de agenda e identidade visual própria.
 
-O sistema foi desenvolvido para uma barbearia real, com o objetivo de reduzir o trabalho manual de organizar horários, disponibilizar a agenda aos clientes e facilitar a rotina de atendimento. A evolução do catálogo e da identidade visual foi guiada pelo diálogo com o estabelecimento, incluindo o pedido de utilização da sua logo.
-
-Durante o acompanhamento do projeto em dezembro de 2026, o barbeiro compartilhou um agradecimento espontâneo pelo trabalho realizado, ao solicitar a aplicação da identidade visual da barbearia. Esse retorno documenta a relação entre a entrega técnica e a utilidade percebida pelo usuário final, sem representar uma medição quantitativa de resultados.
-
-<p align="center">
-  <img src="docs/screenshots/depoimento-barbeiro.webp" width="400" alt="Depoimento do barbeiro agradecendo pelo desenvolvimento do sistema, com o conteúdo anterior da conversa ocultado">
-</p>
-
-*Registro de feedback do estabelecimento: versão da captura enviada pelo usuário editada digitalmente com IA para ocultar o conteúdo das mensagens anteriores. Não é uma captura bruta de produção nem contém registros de agendamento de clientes.*
-
-## Demonstração
-
-- [Página pública de agendamento](https://alquimista-barbearia.onrender.com/)
-- [Área administrativa](https://alquimista-barbearia.onrender.com/admin/login) — acesso restrito a usuários autorizados.
-
-As capturas abaixo foram produzidas em ambiente local de homologação com API simulada e dados fictícios. As capturas de agendamento e login refletem a nova marca; os comprovantes e telas administrativas adicionais são registros da homologação anterior. O código desta branch pode estar à frente da versão publicada.
-
-### Agendamento — desktop
-
-![Página de agendamento em desktop, com catálogo, expediente e contato comercial](docs/screenshots/agendamento-duracoes-desktop.png)
-
-### Interface responsiva — celular
-
-<table>
-  <tr>
-    <th>Agendamento</th>
-    <th>Comprovante persistente</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/agendamento-duracoes-mobile.png" width="390" alt="Página de agendamento responsiva"></td>
-    <td><img src="docs/screenshots/comprovante-mobile.png" width="390" alt="Comprovante salvo no navegador"></td>
-  </tr>
-</table>
-
-### Login administrativo — celular
-
-<img src="docs/screenshots/login-logo-mobile.png" width="390" alt="Login administrativo com a nova marca">
-
-### Painel administrativo
-
-![Agenda administrativa em desktop, calendário e ações de reserva](docs/screenshots/painel-agenda-atual.png)
-
-### Reagendamento e comunicação com o cliente
-
-![Reagendamento com mensagem pré-preenchida para WhatsApp](docs/screenshots/painel-reagendamento-atual.png)
+O principal desafio técnico não é cadastrar uma reserva, mas garantir que dois clientes não ocupem o mesmo intervalo quando consultam a agenda simultaneamente.
 
 <details>
-<summary>Ver painel administrativo responsivo no celular</summary>
+<summary>Feedback do estabelecimento</summary>
 
-<img src="docs/screenshots/painel-mobile-atual.png" width="390" alt="Formulário administrativo responsivo de reagendamento">
+<p align="center">
+  <img src="docs/screenshots/depoimento-barbeiro.webp" width="320" alt="Mensagem de agradecimento do estabelecimento, com trechos anteriores ocultados">
+</p>
+
+Registro de uma conversa sobre a aplicação da marca e o trabalho entregue. Captura editada para preservar a privacidade das mensagens anteriores.
 
 </details>
 
-## Visão geral
+## Funcionalidades
 
-| Área pública | Área administrativa |
+| Cliente | Administração |
 | --- | --- |
-| Catálogo dinâmico de profissionais e serviços | Agenda e acompanhamento das reservas |
-| Seleção de data e disponibilidade real | Reagendamento transacional e cancelamento |
-| Validação de dados, resumo do serviço e confirmação pela API | Gestão de profissionais, funcionários e serviços |
-| Feedback durante indisponibilidade temporária | Bloqueios, liberações e acompanhamento de contatos |
-| Interface responsiva, temas claro/escuro e contato opcional pelo WhatsApp | Permissões por perfil e escopo de profissional |
-| Comprovantes locais de reservas confirmadas e exportação para calendário | Mensagens de reagendamento pré-preenchidas via WhatsApp |
-| Localização, mapa e resumo datado das avaliações do Google | Consulta de horários antes de confirmar reagendamento |
+| Consulta de serviços, preços e profissionais | Agenda por data e profissional |
+| Disponibilidade conforme a duração do serviço | Cancelamento e reagendamento |
+| Confirmação e comprovante local da reserva | Cadastro de serviços e equipe |
+| Exportação do comprovante para calendário | Bloqueios e liberações excepcionais |
+| Localização e contato comercial | Acompanhamento de contatos via WhatsApp |
 
-### Jornada de agendamento e comunicação
+O WhatsApp é aberto com mensagens pré-preenchidas quando aplicável; o envio é confirmado pelo operador no aplicativo. O comprovante local não substitui a agenda do servidor nem é atualizado automaticamente após mudanças administrativas.
 
-A reserva só é confirmada após a resposta de sucesso da API. O navegador guarda os comprovantes de serviço, barbeiro, data, horário e duração efetivamente confirmada até o fim do dia seguinte ao atendimento (UTC-3). Não armazena nome nem telefone do cliente no comprovante. A remoção local não cancela a reserva, e alterações administrativas posteriores não são sincronizadas com esse registro.
+<table>
+<tr><th>Agendamento no celular</th><th>Comprovante</th></tr>
+<tr><td><img src="docs/screenshots/agendamento-duracoes-mobile.png" width="320" alt="Agendamento responsivo"></td><td><img src="docs/screenshots/comprovante-mobile.png" width="320" alt="Comprovante de reserva"></td></tr>
+</table>
 
-O painel administrativo permite negociar uma nova data pelo WhatsApp antes de modificar a reserva e, após sucesso do reagendamento, preparar uma mensagem com os dados atualizados. O link `wa.me` abre o aplicativo com o texto pronto; o operador confirma o envio manualmente. Não há disparo automático nem dependência de API paga.
+![Agenda administrativa](docs/screenshots/painel-agenda-atual.png)
 
-### Notificações de agenda no celular
+<details>
+<summary>Mais telas</summary>
 
-A branch de desenvolvimento inclui uma PWA administrativa com Web Push e VAPID, cadastro/revogação de dispositivos, preferências e envio de teste. Os eventos de agenda confirmados originam avisos genéricos, sem dados pessoais na tela bloqueada. O envio não exige pings nem hospedagem adicional. A ativação em produção depende da migration, chaves privadas, homologação da imagem nativa e teste nos aparelhos. Consulte [o guia de configuração e validação](docs/WEB_PUSH.md).
+![Reagendamento](docs/screenshots/painel-reagendamento-atual.png)
 
-## Tecnologias
+<img src="docs/screenshots/painel-mobile-atual.png" width="320" alt="Painel administrativo no celular">
 
-| Camada | Stack |
-| --- | --- |
-| Frontend | Angular 21, TypeScript, Angular Material, RxJS |
-| Backend | Java 17 (build com JDK 21), Spring Boot 4, Spring MVC; execução nativa GraalVM |
-| Persistência | PostgreSQL, Spring Data JPA, Hibernate |
-| Segurança | Spring Security, JWT, BCrypt, DTOs e autorização por perfil |
-| Qualidade | JUnit, Mockito, Vitest; cenários de integração PostgreSQL |
-| Infraestrutura | Docker, GitHub Actions/GHCR públicos, Render Free e Neon Free |
+</details>
+
+As capturas da aplicação são de homologação com dados fictícios. Podem refletir versões anteriores da interface.
 
 ## Arquitetura
 
-A aplicação utiliza um monólito modular em camadas, com separação clara entre apresentação, regras de negócio e persistência. A SPA comunica-se com a API REST, e o backend permanece responsável pela integridade dos dados.
-
 ```mermaid
 flowchart LR
-    U[Cliente / Equipe] --> A[Angular]
-    A -->|HTTP / JWT| C[Controllers e DTOs]
-    C --> S[Services e regras de negócio]
-    S --> R[Repositories / JPA]
-    R --> P[(PostgreSQL)]
+    U[Cliente / Equipe] --> W[Angular SPA]
+    W -->|HTTPS / REST| A[Spring Boot API]
+    A -->|JPA / JDBC over TLS| D[(PostgreSQL)]
 ```
 
-### Decisões de engenharia
-
-- **Concorrência:** locks pessimistas por profissional coordenam operações concorrentes. O servidor verifica novamente a disponibilidade antes de gravar a reserva.
-- **Integridade:** reagendamentos são transacionais; o cancelamento original e a nova reserva devem ocorrer em conjunto. Reservas canceladas não ocupam a agenda.
-- **Segurança:** os perfis ADMIN e FUNCIONARIO têm escopos distintos. Endpoints públicos usam DTOs reduzidos; credenciais são externas ao código. A validação do JWT considera o estado da conta.
-- **Resiliência:** a API sinaliza indisponibilidade temporária; o frontend repete somente leituras em falhas transitórias, sem reenviar automaticamente reservas.
-- **Custo operacional:** a hospedagem estática da SPA permite abrir a interface enquanto a API e o banco retomam a operação. Pool pequeno, conexões sob demanda e ausência de keep-alive artificial respeitam os limites dos planos gratuitos.
-
-## Regras de negócio
-
-| Dia | Expediente |
+| Camada | Tecnologias |
 | --- | --- |
-| Segunda, quarta, quinta e sexta | 09h–12h e 14h–19h |
-| Terça | 14h–19h |
-| Sábado | 09h–18h |
-| Domingo | Fechado por padrão |
+| Frontend | Angular 21, TypeScript, Angular Material, RxJS |
+| Backend | Java 17, Spring Boot 4, Spring MVC |
+| Persistência | PostgreSQL, Spring Data JPA, Hibernate |
+| Autenticação | Spring Security, JWT, BCrypt |
+| Testes | JUnit, Mockito, Vitest, integração PostgreSQL |
+| Infraestrutura | Docker, GraalVM Native Image, GitHub Actions, Render e Neon |
 
-A grade de início é de 5 minutos, limitada ao expediente de cada dia. Cada nova reserva ocupa exatamente a duração cadastrada do serviço, registrada no próprio agendamento. Exemplo: um corte de 45 minutos às 09h00 ocupa [09h00, 09h45); o próximo atendimento pode começar às 09h45 se couber no expediente e não houver conflito. O servidor valida o intervalo completo, inclusive almoço, fechamento, bloqueios e liberações administrativas (cada horário liberado anteriormente continua representando 30 minutos). Não se altera retroativamente a duração de reservas existentes. O cadastro administrativo permite ajustar a duração; a tela pública exibe duração e horário de término. O backend rejeita horários passados, conflitos e profissionais ou serviços inativos.
+A API é um monólito em camadas: controllers recebem e validam os contratos HTTP, services concentram as regras de negócio e repositories cuidam da persistência. A SPA é publicada separadamente da API.
 
-### Catálogo de referência
+### Decisões técnicas
 
-| Serviço | Duração | Preço |
-| --- | ---: | ---: |
-| Corte social ou degradê | 45 min | R$ 35,00 |
-| Barba completa | 30 min | R$ 35,00 |
-| Sombrancelha | 15 min | R$ 10,00 |
-| Corte+barba (máquina) | 50 min | R$ 55,00 |
-| Corte+barba (completa) | 50 min | R$ 60,00 |
-| Corte+barba+sombrancelha | 55 min | R$ 65,00 |
-| Botox (a partir) | 80 min | R$ 80,00 |
-| Selagem (a partir de) | 90 min | R$ 90,00 |
-| Platinado | 120 min | R$ 90,00 |
-| Luzes | 120 min | R$ 70,00 |
-| Hidratação | 20 min | R$ 20,00 |
-| Limpeza facial com máscara Black | 25 min | R$ 20,00 |
-| Penteado | 30 min | R$ 30,00 |
-| Manutenção da barba | 25 min | R$ 25,00 |
+- **Disponibilidade e concorrência.** O backend trabalha com intervalos de tempo e locks pessimistas por profissional. A disponibilidade é revalidada na transação que grava o agendamento; uma consulta anterior do cliente não garante a reserva.
+- **Duração preservada.** A duração é copiada para o agendamento na criação. Alterar o catálogo não muda retroativamente o tempo reservado. O reagendamento cancela a reserva original e cria a nova na mesma transação.
+- **Autorização.** ADMIN gerencia a operação; FUNCIONARIO tem acesso limitado ao profissional associado. DTOs públicos omitem dados pessoais e a autenticação verifica o estado da conta.
+- **Falhas transitórias.** A interface trata a retomada da API sem confirmar reservas prematuramente. Somente leituras são repetidas automaticamente; uma gravação não é reenviada sem confirmação do usuário.
+- **Infraestrutura.** A API nativa reduz o custo de inicialização. O pool de conexões é pequeno e o banco pode suspender quando ocioso, sem pings artificiais.
 
-O script [V5 de atualização do catálogo](docs/migrations-proposta/V5__duracao_real_servicos.sql) valida nomes e preços e altera somente as durações. É destinado ao catálogo comercial existente, não à instalação vazia. Aplicar somente na janela de atualização, após revisão das reservas futuras e homologação da nova imagem.
+### Regras de disponibilidade
 
-## API REST
-
-| Método | Rota | Acesso |
-| --- | --- | --- |
-| GET | /api/barbeiros, /api/servicos | Público |
-| GET | /api/agendamentos/disponiveis | Público |
-| POST | /api/agendamentos | Público |
-| POST | /api/auth/login | Público |
-| GET | /api/agendamentos | Autenticado, conforme perfil |
-| PATCH | /api/agendamentos/{id}/cancelar | Autenticado, conforme perfil |
-| POST | /api/agendamentos/{id}/reagendar | Autenticado, conforme perfil |
-| GET, POST, DELETE | /api/bloqueios | Administração |
-| POST, DELETE | /api/dias-disponiveis | Administração |
-
-## Estrutura do repositório
-
-```text
-agendamentos/          # Backend e testes Java
-barbearia-frontend/   # SPA Angular e testes
-docs/                  # Migrations revisadas e guia de hospedagem
-Dockerfile             # Imagem nativa publicada fixada por digest
-Dockerfile.native      # Build reproduzível da API nativa
-Dockerfile.jvm         # Alternativa JVM para contingência
-render.yaml            # Blueprint gratuito
-```
-
-## Executar localmente
-
-Pré-requisitos: JDK 21, Node.js 24, npm e PostgreSQL. Use exclusivamente um banco de desenvolvimento vazio. Os scripts em `docs/migrations-proposta` devem ser revisados e aplicados na ordem V1, V2 e V4.5; a aplicação valida o schema e não executa migrations automaticamente. O catálogo e a primeira conta administrativa precisam ser configurados de forma segura; não há credenciais padrão distribuídas.
-
-Configure as variáveis de ambiente antes de iniciar o backend:
-
-| Variável | Exemplo / finalidade |
+| Dia | Horário |
 | --- | --- |
-| DB_URL | jdbc:postgresql://localhost:5432/alquimista_dev |
-| DB_USERNAME | Usuário do banco de desenvolvimento |
-| DB_PASSWORD | Senha definida localmente |
-| JWT_SECRET | Chave aleatória forte, mantida fora do Git |
-| CORS_ORIGINS | http://localhost:4200 |
-| PORT | 8080 (padrão) |
+| Seg., qua., qui. e sex. | 09:00–12:00 / 14:00–19:00 |
+| Ter. | 14:00–19:00 |
+| Sáb. | 09:00–18:00 |
+| Dom. | Fechado, salvo liberação |
 
-**Backend — Windows**
+A grade de início tem resolução de cinco minutos. Um corte de 45 minutos às 09:00 ocupa o intervalo [09:00, 09:45); o próximo atendimento pode começar às 09:45. O intervalo completo precisa caber no expediente e respeitar almoço, bloqueios e reservas existentes. Liberações específicas representam janelas de 30 minutos.
+
+## Desenvolvimento local
+
+Requisitos: JDK 21, Node.js 24, npm e PostgreSQL. Use um banco vazio e isolado. A aplicação valida o schema, mas não executa as migrations automaticamente.
+
+1. Revise e aplique os scripts [V1, V2 e V4.5](docs/migrations-proposta), nessa ordem, no banco local. Cadastre o catálogo e uma conta administrativa com senha BCrypt. O script V5 destina-se à atualização do catálogo comercial existente, não à instalação vazia.
+2. Configure as variáveis abaixo no ambiente que executará o backend.
+
+| Variável | Valor de desenvolvimento / finalidade |
+| --- | --- |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/alquimista_dev` |
+| `DB_USERNAME` | Usuário do banco |
+| `DB_PASSWORD` | Senha do banco |
+| `JWT_SECRET` | Chave aleatória forte de pelo menos 32 bytes |
+| `CORS_ORIGINS` | `http://localhost:4200` |
+| `PORT` | `8080` (padrão) |
+
+Não versione credenciais. Não há conta padrão distribuída pelo repositório.
+
+**Backend** (Windows):
 
 ```powershell
 cd agendamentos
 .\mvnw.cmd spring-boot:run
 ```
 
-**Frontend**
+**Frontend**, em outro terminal a partir da raiz:
 
 ```bash
 cd barbearia-frontend
@@ -207,28 +127,50 @@ npm ci
 npm start
 ```
 
-Abra `http://localhost:4200`. O proxy Angular encaminha as rotas /api para o backend local.
+Acesse `http://localhost:4200`. O proxy de desenvolvimento encaminha `/api` ao backend na porta 8080.
 
-## Testes e qualidade
+## Testes
+
+```powershell
+cd agendamentos
+.\mvnw.cmd test
+```
 
 ```bash
-# Frontend
+cd barbearia-frontend
+npm ci
 npm test -- --watch=false
 npm run build
 ```
 
-A exportação de portfólio passou anteriormente em 130 testes direcionados Java. A revisão de 02/12/2026 passou em 45 testes Angular (8 arquivos), no build e em cenários de navegador com API simulada, incluindo persistência e expiração do comprovante e reagendamento com mensagens pré-preenchidas. No backend, use o Maven Wrapper para testes unitários e de controllers. As suítes PostgreSQL são opt-in e exigem um cluster isolado de testes; nunca apontar para produção. O projeto foi exercitado em rodadas de integração real, concorrência, regras de agenda, permissões, navegador e recuperação do banco. A homologação anterior também validou o Docker sob limite de 512 MiB e a restauração de backup em ambiente descartável. Evidências e resultados devem ser interpretados conforme a versão e o ambiente testados.
+A suíte cobre validações de agenda, concorrência, autenticação, autorização e componentes do frontend. Os testes de integração PostgreSQL que exigem um cluster dedicado são opt-in. Não os execute contra o banco de produção.
 
-## Hospedagem e limitações
+O processo nativo utiliza um banco descartável, verifica as operações HTTP, a persistência dos intervalos e a conexão PostgreSQL com TLS. Veja [native/README.md](native/README.md) para os comandos de build e os resultados por release.
 
-O [guia de hospedagem gratuita](docs/NEON_FREE_DEPLOY.md) descreve Neon Free, Render Free, o modo estático, variáveis privadas e os cuidados com backup e cold start. O plano gratuito pode suspender serviços ociosos: a interface pode abrir antes da API estar pronta, mas nenhuma reserva recebe confirmação antes da resposta do servidor.
+## Deploy e operação
 
-A aplicação está publicada em produção, com frontend no Render Static Sites, API Spring Boot compilada nativamente com GraalVM no Render Free e PostgreSQL no Neon Free. Consulte [o processo de compilação nativa](native/README.md). Alterações do backend exigem reconstrução, homologação e atualização do digest antes de deploy. O cold start da API após suspensão natural foi medido em 12,64 s em 03/12/2026, na versão anterior a esta mudança de agenda; esse valor não é garantia de latência. A configuração do ambiente de produção é mantida separadamente do código; novas instalações dependem de schema, credenciais, catálogo, CORS/TLS e homologação no destino. A versão publicada pode diferir do código mais recente até a conclusão do deploy. Nenhuma credencial administrativa é distribuída por este repositório.
+A aplicação utiliza Render Static Sites para o Angular, Render Free para a API e Neon Free para o PostgreSQL. A imagem GraalVM publicada no GHCR é fixada por digest no Dockerfile; uma mudança de backend exige reconstrução e homologação da nova imagem antes de promovê-la.
 
-## O que este projeto demonstra
+A escolha dos planos gratuitos atende à restrição de custo do estabelecimento. O trade-off é a suspensão de serviços ociosos, o que pode aumentar a latência do primeiro acesso. As franquias devem ser acompanhadas; não há SLA de disponibilidade.
 
-Modelagem de um processo comercial, APIs REST, integração full-stack, regras de disponibilidade, consistência transacional, controle de acesso, tratamento de falhas, testes automatizados, documentação e decisões de infraestrutura orientadas a custo.
+- [Guia de hospedagem e configuração](docs/NEON_FREE_DEPLOY.md)
+- [Build e homologação nativa](native/README.md)
+- [Scripts de banco de dados](docs/migrations-proposta)
+- [Notificações Web Push — branch de desenvolvimento](https://github.com/ltompson/alquimista-barbearia/tree/feat/web-push-notificacoes) (ativação em produção sujeita à implantação e teste no aparelho)
+
+## Estrutura
+
+```text
+agendamentos/         API, regras de negócio e testes Java
+barbearia-frontend/   SPA Angular e testes
+docs/                 documentação, migrations e capturas
+native/               build GraalVM e homologação
+Dockerfile            imagem de release por digest
+Dockerfile.native     compilação nativa
+Dockerfile.jvm        alternativa JVM
+render.yaml           configuração da hospedagem
+```
 
 ## Licença
 
-Consulte [LICENSE](LICENSE). O ícone WhatsApp utiliza Bootstrap Icons sob licença MIT; consulte [avisos de terceiros](barbearia-frontend/public/THIRD-PARTY-NOTICES.txt).
+[LICENSE](LICENSE) · [Avisos de terceiros](barbearia-frontend/public/THIRD-PARTY-NOTICES.txt).
