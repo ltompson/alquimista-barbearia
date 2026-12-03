@@ -9,11 +9,12 @@ network="alq-native-qa-$suffix"
 db="alq-native-db-$suffix"
 app="alq-native-api-$suffix"
 bad="alq-native-tls-negative-$suffix"
+push="alq-native-push-$suffix"
 certs="alq-native-certs-$suffix"
 pw="$(openssl rand -hex 24)"
 jwt="$(openssl rand -hex 32)"
 cleanup() {
-  docker rm -f "$bad" "$app" "$db" >/dev/null 2>&1 || true
+  docker rm -f "$push" "$bad" "$app" "$db" >/dev/null 2>&1 || true
   docker volume rm "$certs" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
 }
@@ -24,7 +25,7 @@ docker run --rm --network none --user 0 -v "$certs:/certs" --entrypoint sh postg
   cd /certs
   openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=Alquimista-QA-CA -keyout ca.key -out ca.crt >/dev/null 2>&1
   openssl req -newkey rsa:2048 -nodes -subj /CN=db -keyout server.key -out server.csr >/dev/null 2>&1
-  printf "subjectAltName=DNS:db\nextendedKeyUsage=serverAuth\n" > ext
+  printf "subjectAltName=DNS:db,DNS:fcm.googleapis.com\nextendedKeyUsage=serverAuth\n" > ext
   openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 1 -extfile ext -out server.crt >/dev/null 2>&1
   chown postgres:postgres server.key
   chmod 600 server.key
@@ -42,7 +43,7 @@ for i in $(seq 1 60); do
   sleep 1
 done
 docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d bench >/dev/null
-for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql; do
+for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql; do
   docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < "docs/migrations-proposta/$f" >/dev/null
 done
 docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "CREATE EXTENSION pgcrypto; INSERT INTO barbeiros(nome,telefone) VALUES ('QA Barbeiro','11900000001'),('QA Outro','11900000002'); INSERT INTO admins(nome,usuario,senha,role,barbeiro_id) VALUES ('QA Admin','qa-admin',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',NULL),('QA Staff','qa-staff',crypt('qa-fixture-pass',gen_salt('bf',10)),'FUNCIONARIO',1);" >/dev/null
@@ -53,6 +54,15 @@ docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < docs/migrati
 durations=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT string_agg(duracao_minutos::text, ',' ORDER BY id) FROM servicos;")
 [[ "$durations" == '45,30,15,50,50,55,80,90,120,120,20,25,30,25' ]]
 echo PASS_CATALOGO_V5
+# Chaves efêmeras de teste, nunca utilizadas em produção.
+read -r push_public push_private <<< "$(node -e 'const c=require("node:crypto");const {publicKey,privateKey}=c.generateKeyPairSync("ec",{namedCurve:"prime256v1"});const j=publicKey.export({format:"jwk"});console.log(Buffer.concat([Buffer.from([4]),Buffer.from(j.x,"base64url"),Buffer.from(j.y,"base64url")]).toString("base64url")+" "+privateKey.export({format:"der",type:"pkcs8"}).toString("base64url"));')"
+[[ -n "$push_public" && -n "$push_private" ]]
+docker run -d --name "$push" --network "$network" --network-alias fcm.googleapis.com \
+  --user 0 -v "$certs:/certs:ro" -e "QA_PUSH_PUBLIC=$push_public" \
+  --entrypoint node node:24-bookworm-slim -e "$(cat native/qa/push-provider.cjs)" >/dev/null
+# V6 idempotente, sem alterações nas reservas.
+docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < docs/migrations-proposta/V6__notificacoes_push.sql >/dev/null
+echo PASS_MIGRATION_V6
 echo FIXTURE_TLS_READY
 run_app() {
   local name="$1" host="$2"
@@ -60,6 +70,7 @@ run_app() {
   docker run -d --name "$name" --network "$network" --cpus "${QA_CPU:-0.15}" --memory 512m --memory-swap 512m \
     -v "$certs:/qa-tls:ro" -e "DB_URL=jdbc:postgresql://$host:5432/bench?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory" \
     -e DB_USERNAME=postgres -e "DB_PASSWORD=$pw" -e "JWT_SECRET=$jwt" \
+    -e "PUSH_PUBLIC_KEY=$push_public" -e "PUSH_PRIVATE_KEY=$push_private" \
     -e SPRING_DATASOURCE_HIKARI_CONNECTIONTIMEOUT=5000 -e SPRING_DATASOURCE_HIKARI_INITIALIZATIONFAILTIMEOUT=5000 \
     --entrypoint /app/alquimista "$image" -Xmx230m -Duser.timezone=America/Fortaleza \
     -Djavax.net.ssl.trustStore=/qa-tls/qa.p12 -Djavax.net.ssl.trustStorePassword=changeit "$@" >/dev/null
@@ -83,6 +94,10 @@ docker run --rm -i --network "container:$app" --entrypoint node node:24-bookworm
 snapshots=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT count(*) FROM agendamentos WHERE duracao_minutos IS DISTINCT FROM 45;")
 [[ "$snapshots" == 0 ]]
 echo PASS_DURACAO_PERSISTIDA
+mocklogs="$(docker logs "$push" 2>&1)"
+if grep -q MOCK_VAPID_FAIL <<< "$mocklogs"; then echo FAIL_MOCK_VAPID; exit 1; fi
+grep -q "MOCK_VAPID_PASS" <<< "$mocklogs"
+echo PASS_MOCK_VAPID
 tls_count=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT count(*) FROM pg_stat_ssl s JOIN pg_stat_activity a ON s.pid=a.pid WHERE s.ssl AND a.datname='bench';")
 [[ "$tls_count" -gt 0 ]]
 echo "PASS conexao PostgreSQL com TLS verify-full ($tls_count conexoes)"
