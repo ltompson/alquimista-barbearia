@@ -40,3 +40,6 @@ https://docs.github.com/en/billing/concepts/product-billing/github-packages
 https://render.com/docs/deploying-an-image
 https://render.com/docs/free
 https://github.com/spring-projects/spring-framework/issues/35118
+
+## Release de proteção adicional — 03/12/2026
+GitHub Actions [47223604934](https://github.com/ltompson/alquimista-barbearia/actions/runs/47223604934), commit `99f38bf`: build, homologação PostgreSQL descartável/TLS e publicação concluídos com sucesso. QA local: 81 cenários HTTP, inclusive três limites de requisições públicas e continuidade de consultas/admin; TLS verify-full e rejeição de hostname incorreto. Inicialização local 3 s e memória inicial 75,75 MiB de 512 MiB. Imagem publicada acessível sem autenticação prévia, fixada pelo digest `sha256:dbdc7167677cd72e71bca6c14bbcc499090c088140c6b4f0c39a8b86a52e973a`. Trivy 0.76.2, com base de vulnerabilidades local já disponível: 98 pacotes do sistema operacional, zero achados na imagem publicada. O scan não é uma garantia de ausência de vulnerabilidades, nem análise completa das bibliotecas Java. Não requer migration; digest anterior preservado no histórico Git para rollback. Validar separadamente a implantação no Render, sem reservas fictícias em produção.
