@@ -11,6 +11,7 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
 import { AuthService } from "../../services/auth.service";
+import { ThemeService } from "../../services/theme.service";
 
 @Component({
   selector: "app-login",
@@ -35,6 +36,7 @@ export class Login {
     private fb: FormBuilder,
     private router: Router,
     private authService: AuthService,
+    public theme: ThemeService,
   ) {
     this.form = this.fb.group({
       usuario: ["", Validators.required],

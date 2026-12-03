@@ -128,6 +128,36 @@ describe('Agendamento público', () => {
     expect(component.mensagemHorarios).toBe('Horário selecionado.');
   });
 
+  it('rola suavemente ao formulário pelo CTA, sem salto de foco, e respeita movimento reduzido', () => {
+    catalogo();
+    fixture.detectChanges();
+    const titulo = fixture.nativeElement.querySelector('.booking-intro h3') as HTMLElement;
+    const scroll = vi.fn();
+    Object.defineProperty(titulo, 'scrollIntoView', { value: scroll });
+    const foco = vi.spyOn(titulo, 'focus');
+    const media = vi.fn(() => ({ matches: false }));
+    vi.stubGlobal('matchMedia', media);
+    try {
+      component.iniciarAgendamento();
+      expect(foco).toHaveBeenCalledWith({ preventScroll: true });
+      expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' });
+      media.mockReturnValue({ matches: true });
+      component.iniciarAgendamento();
+      expect(scroll).toHaveBeenLastCalledWith({ block: 'start', behavior: 'instant' });
+      scroll.mockClear();
+      component.activeTab = 2;
+      component.iniciarAgendamento();
+      expect(component.activeTab).toBe(0);
+      expect(scroll).not.toHaveBeenCalled();
+      component.concluirAnimacaoAbas();
+      expect(scroll).toHaveBeenCalledTimes(1);
+      component.concluirAnimacaoAbas();
+      expect(scroll).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('rola para os dados no celular somente após seleção válida e respeita movimento reduzido', () => {
     selecionar().flush(['09:00:00', '09:05:00']);
     fixture.detectChanges();

@@ -219,18 +219,33 @@ export class Agendamento {
     { nome: "Noite", inicio: 18, fim: 24 },
   ];
 
+  private rolagemInicioPendente = false;
+
   iniciarAgendamento() {
+    if (this.activeTab === 0) {
+      this.rolarParaInicio();
+      return;
+    }
+    this.rolagemInicioPendente = true;
     this.activeTab = 0;
-    afterNextRender(
-      () => {
-        this.bookingTitle?.nativeElement.focus();
-        this.bookingTitle?.nativeElement.scrollIntoView({
-          block: "start",
-          behavior: "auto",
-        });
-      },
-      { injector: this.injector },
-    );
+  }
+
+  concluirAnimacaoAbas() {
+    if (!this.rolagemInicioPendente) return;
+    this.rolagemInicioPendente = false;
+    if (this.activeTab === 0) this.rolarParaInicio();
+  }
+
+  private rolarParaInicio() {
+    const titulo = this.bookingTitle?.nativeElement;
+    if (!titulo) return;
+    titulo.focus({ preventScroll: true });
+    titulo.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+        ? "instant"
+        : "smooth",
+    });
   }
 
   @ViewChild("bookingTitle") private bookingTitle?: ElementRef<HTMLElement>;

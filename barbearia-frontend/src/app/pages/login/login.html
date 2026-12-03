@@ -4,9 +4,10 @@
 -->
 <main class="login-container" role="main">
 
-  <div class="login-bg"></div>
+  <div class="login-bg" aria-hidden="true"></div>
 
   <div class="login-card">
+    <button type="button" class="login-theme" (click)="theme.toggle()" [attr.aria-label]="theme.darkMode ? 'Ativar tema claro' : 'Ativar tema escuro'">{{ theme.darkMode ? '☀' : '☾' }}</button>
 
     <!-- Logo -->
     <div class="login-logo"><img src="alquimista-logo.webp" alt="Alquimista Barbearia" width="300" height="261" fetchpriority="high"></div>
@@ -14,7 +15,7 @@
     <!-- Título -->
     <div class="login-titulo">
       <div class="linha-dec"></div>
-      <h1>ACESSO DA EQUIPE</h1>
+      <h1>Acesso da equipe</h1>
       <div class="linha-dec"></div>
     </div>
     <p class="login-subtitle">Painel Administrativo</p>
@@ -39,7 +40,7 @@
       <p *ngIf="erro" class="erro-msg" role="alert">{{ erro }}</p>
 
       <button class="btn-entrar" type="submit" [disabled]="carregando">
-        {{ carregando ? 'ENTRANDO...' : 'ENTRAR' }}
+        {{ carregando ? 'Entrando...' : 'Entrar' }}
       </button>
 
     </form>

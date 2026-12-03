@@ -31,7 +31,7 @@
     </div>
 
     <!-- ABAS -->
-    <mat-tab-group class="barbearia-tabs" animationDuration="300ms" [(selectedIndex)]="activeTab">
+    <mat-tab-group class="barbearia-tabs" animationDuration="300ms" [(selectedIndex)]="activeTab" (animationDone)="concluirAnimacaoAbas()">
 
       <!-- ══════════════════════════════════ -->
       <!-- ABA 1: AGENDAMENTO                 -->
@@ -207,7 +207,6 @@
                 <mat-icon *ngFor="let i of [1,2,3,4,5]">{{ resumo.nota >= i ? 'star' : resumo.nota >= i - 0.5 ? 'star_half' : 'star_border' }}</mat-icon>
               </div>
               <p class="nota-label">{{ resumo.quantidade }} avaliações no Google</p>
-              <small class="avaliacao-data">Consulta em {{ resumo.data }} · Confira a nota atual no Google Maps.</small>
             </ng-container>
             <ng-template #semResumo>
               <p class="nota-label">{{ mapsUrl ? 'Consulte as avaliações reais no Google Maps.' : 'As avaliações reais foram omitidas nesta versão demonstrativa.' }}</p>
