@@ -17,6 +17,7 @@ CREATE TABLE admins (
     nome      VARCHAR(100) NOT NULL,
     usuario   VARCHAR(50)  NOT NULL UNIQUE,
     senha     VARCHAR(255) NOT NULL,
+    codigo_recuperacao_hash VARCHAR(64),
     criado_em TIMESTAMP    NOT NULL DEFAULT NOW()
 );
 

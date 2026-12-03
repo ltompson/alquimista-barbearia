@@ -42,6 +42,7 @@ class ServicoControllerAcessoTest {
 
     @BeforeEach
     void configurarContasETokens() {
+        when(jwtService.validarVinculoSenha("token-funcionario", null)).thenReturn(true);
         when(jwtService.validarToken("token-funcionario")).thenReturn(true);
         when(jwtService.extrairUsuario("token-funcionario"))
                 .thenReturn("funcionario");
@@ -50,6 +51,7 @@ class ServicoControllerAcessoTest {
         when(jwtService.extrairBarbeiroId("token-funcionario"))
                 .thenReturn(5L);
 
+        when(jwtService.validarVinculoSenha("token-admin", null)).thenReturn(true);
         when(jwtService.validarToken("token-admin")).thenReturn(true);
         when(jwtService.extrairUsuario("token-admin"))
                 .thenReturn("admin");

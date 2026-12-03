@@ -66,8 +66,11 @@ public class SecurityConfig {
                         // Autenticacao publica
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/auth/login"
+                                "/api/auth/login", "/api/auth/recuperar-senha"
                         ).permitAll()
+
+                        .requestMatchers(HttpMethod.POST, "/api/auth/conta/administradores").hasRole("ADMIN")
+                        .requestMatchers("/api/auth/conta/**").hasAnyRole("ADMIN", "FUNCIONARIO")
 
                         // Consultas publicas para agendamento
                         .requestMatchers(

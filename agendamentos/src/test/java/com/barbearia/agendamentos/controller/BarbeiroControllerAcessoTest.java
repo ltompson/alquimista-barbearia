@@ -287,6 +287,7 @@ class BarbeiroControllerAcessoTest {
     }
 
     private void configurarFuncionario() {
+        when(jwtService.validarVinculoSenha("token-funcionario", null)).thenReturn(true);
         when(jwtService.validarToken("token-funcionario"))
                 .thenReturn(true);
         when(jwtService.extrairUsuario("token-funcionario"))
@@ -307,6 +308,7 @@ class BarbeiroControllerAcessoTest {
     }
 
     private void configurarAdministrador() {
+        when(jwtService.validarVinculoSenha("token-admin", null)).thenReturn(true);
         when(jwtService.validarToken("token-admin"))
                 .thenReturn(true);
         when(jwtService.extrairUsuario("token-admin"))

@@ -72,6 +72,7 @@ class JwtInvalidacaoTest {
         when(jwtService.extrairRole("token-valido")).thenReturn(roleToken);
         when(jwtService.extrairBarbeiroId("token-valido")).thenReturn(barbeiroToken);
         when(adminRepository.findByUsuario("funcionario")).thenReturn(Optional.of(contaAtual));
+        when(jwtService.validarVinculoSenha("token-valido", contaAtual.getSenha())).thenReturn(true);
     }
 
     private void executarFiltro() throws ServletException, IOException {

@@ -1,7 +1,7 @@
 name: GraalVM native (experimental)
 on:
   push:
-    branches: ['experimental/graalvm-native', 'feat/duracao-servicos-logo', 'feat/web-push-notificacoes', 'feat/push-detalhes', 'fix/dependency-security']
+    branches: ['experimental/graalvm-native', 'feat/duracao-servicos-logo', 'feat/web-push-notificacoes', 'feat/push-detalhes', 'fix/dependency-security', 'feat/contas-recuperacao']
   workflow_dispatch:
     inputs:
       publish:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   native:
     # Validação nas branches de homologação; sem deploy automático.
-    if: github.ref_name == 'experimental/graalvm-native' || github.ref_name == 'feat/duracao-servicos-logo' || github.ref_name == 'feat/web-push-notificacoes' || github.ref_name == 'feat/push-detalhes' || github.ref_name == 'fix/dependency-security'
+    if: github.ref_name == 'experimental/graalvm-native' || github.ref_name == 'feat/duracao-servicos-logo' || github.ref_name == 'feat/web-push-notificacoes' || github.ref_name == 'feat/push-detalhes' || github.ref_name == 'fix/dependency-security' || github.ref_name == 'feat/contas-recuperacao'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

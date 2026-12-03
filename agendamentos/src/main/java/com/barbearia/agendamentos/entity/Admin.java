@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
-@ToString(exclude = "senha")
+@ToString(exclude = {"senha", "codigoRecuperacaoHash"})
 @Entity
 @Table(name = "admins")
 public class Admin {
@@ -29,6 +29,9 @@ public class Admin {
 
     @Column(nullable = false, length = 255)
     private String senha;
+
+    @Column(name = "codigo_recuperacao_hash", length = 64)
+    private String codigoRecuperacaoHash;
 
     @Column(nullable = false)
     private Boolean ativo = true;

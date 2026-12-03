@@ -77,11 +77,27 @@ class JwtServiceTest {
     }
 
     @Test
+    void rejeitaVinculoAposTrocaDeSenha() {
+        String token = jwtService.gerarToken("admin.teste", "ADMIN", null, "hash-anterior");
+        assertTrue(jwtService.validarVinculoSenha(token, "hash-anterior"));
+        assertFalse(jwtService.validarVinculoSenha(token, "hash-novo"));
+        assertFalse(jwtService.validarVinculoSenha(gerarTokenComOutraAssinaturaComChaveAtualSemVinculo(), "hash-anterior"));
+    }
+
+    private String gerarTokenComOutraAssinaturaComChaveAtualSemVinculo() {
+        Date agora = new Date();
+        return Jwts.builder().setSubject("admin.teste").claim("role", "ADMIN")
+                .setExpiration(new Date(agora.getTime() + EXPIRATION))
+                .signWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    @Test
     void deveGerarTokenValidoParaAdminSemBarbeiro() {
         String token = jwtService.gerarToken(
                 "admin.teste",
                 "ADMIN",
-                null
+                null, "hash-teste"
         );
 
         assertNotNull(token);
@@ -98,7 +114,7 @@ class JwtServiceTest {
         String token = jwtService.gerarToken(
                 "funcionario.teste",
                 "FUNCIONARIO",
-                10L
+                10L, "hash-teste"
         );
 
         assertTrue(jwtService.validarToken(token));
@@ -115,7 +131,7 @@ class JwtServiceTest {
         String token = jwtService.gerarToken(
                 "  usuario.teste  ",
                 "  funcionario  ",
-                5L
+                5L, "hash-teste"
         );
 
         assertEquals("usuario.teste", jwtService.extrairUsuario(token));
@@ -126,7 +142,7 @@ class JwtServiceTest {
     void deveRejeitarUsuarioNulo() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> jwtService.gerarToken(null, "ADMIN", null)
+                () -> jwtService.gerarToken(null, "ADMIN", null, "hash-teste")
         );
     }
 
@@ -134,7 +150,7 @@ class JwtServiceTest {
     void deveRejeitarUsuarioEmBranco() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> jwtService.gerarToken("   ", "ADMIN", null)
+                () -> jwtService.gerarToken("   ", "ADMIN", null, "hash-teste")
         );
     }
 
@@ -142,7 +158,7 @@ class JwtServiceTest {
     void deveRejeitarPerfilNulo() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> jwtService.gerarToken("usuario", null, null)
+                () -> jwtService.gerarToken("usuario", null, null, "hash-teste")
         );
     }
 
@@ -150,7 +166,7 @@ class JwtServiceTest {
     void deveRejeitarPerfilInvalido() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> jwtService.gerarToken("usuario", "GERENTE", null)
+                () -> jwtService.gerarToken("usuario", "GERENTE", null, "hash-teste")
         );
     }
 
@@ -161,8 +177,7 @@ class JwtServiceTest {
                 () -> jwtService.gerarToken(
                         "funcionario",
                         "FUNCIONARIO",
-                        null
-                )
+                        null, "hash-teste")
         );
     }
 
@@ -170,7 +185,7 @@ class JwtServiceTest {
     void deveRejeitarIdentificadorDeBarbeiroZero() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> jwtService.gerarToken("usuario", "ADMIN", 0L)
+                () -> jwtService.gerarToken("usuario", "ADMIN", 0L, "hash-teste")
         );
     }
 
@@ -178,7 +193,7 @@ class JwtServiceTest {
     void deveRejeitarIdentificadorDeBarbeiroNegativo() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> jwtService.gerarToken("usuario", "ADMIN", -1L)
+                () -> jwtService.gerarToken("usuario", "ADMIN", -1L, "hash-teste")
         );
     }
 
@@ -187,7 +202,7 @@ class JwtServiceTest {
         String token = jwtService.gerarToken(
                 "usuario.teste",
                 "ADMIN",
-                null
+                null, "hash-teste"
         );
 
         assertTrue(jwtService.validarToken(token));
@@ -246,7 +261,7 @@ class JwtServiceTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> jwtService.gerarToken("usuario", "ADMIN", null)
+                () -> jwtService.gerarToken("usuario", "ADMIN", null, "hash-teste")
         );
     }
 
@@ -256,7 +271,7 @@ class JwtServiceTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> jwtService.gerarToken("usuario", "ADMIN", null)
+                () -> jwtService.gerarToken("usuario", "ADMIN", null, "hash-teste")
         );
     }
 
@@ -266,7 +281,7 @@ class JwtServiceTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> jwtService.gerarToken("usuario", "ADMIN", null)
+                () -> jwtService.gerarToken("usuario", "ADMIN", null, "hash-teste")
         );
     }
 
@@ -276,7 +291,7 @@ class JwtServiceTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> jwtService.gerarToken("usuario", "ADMIN", null)
+                () -> jwtService.gerarToken("usuario", "ADMIN", null, "hash-teste")
         );
     }
 
@@ -286,7 +301,7 @@ class JwtServiceTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> jwtService.gerarToken("usuario", "ADMIN", null)
+                () -> jwtService.gerarToken("usuario", "ADMIN", null, "hash-teste")
         );
     }
 }
