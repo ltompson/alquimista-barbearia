@@ -205,31 +205,6 @@ No Android, a instalação é opcional em navegadores compatíveis; no iOS 16.4 
   <img src="docs/screenshots/depoimento-barbeiro.webp" width="320" alt="Mensagem de agradecimento do estabelecimento, com trechos anteriores ocultados">
 </p>
 
-## Desenvolvimento local
-
-Requisitos: JDK 21, Node.js 24, npm e PostgreSQL.
-
-Prepare um banco de desenvolvimento com as [migrations V1, V2, V4.5, V6 e V7](docs/migrations-proposta), nessa ordem. Cadastre serviços e uma conta administrativa com senha BCrypt. A V5 é uma atualização de catálogo existente, não parte da instalação vazia.
-
-Configure `DB_URL` (por exemplo, `jdbc:postgresql://localhost:5432/alquimista_dev`), `DB_USERNAME`, `DB_PASSWORD` e `JWT_SECRET` (chave aleatória de pelo menos 32 bytes). A aplicação valida o schema sem executar migrations automaticamente. Use as portas padrão 8080 (API) e 4200 (frontend).
-
-**Backend (Windows)**
-
-```powershell
-cd agendamentos
-.\mvnw.cmd spring-boot:run
-```
-
-**Frontend (outro terminal, a partir da raiz)**
-
-```bash
-cd barbearia-frontend
-npm ci
-npm start
-```
-
-Acesse [localhost:4200](http://localhost:4200).
-
 ## Testes e qualidade
 
 A suíte cobre regras de disponibilidade, concorrência, autenticação, autorização, persistência e componentes da interface.

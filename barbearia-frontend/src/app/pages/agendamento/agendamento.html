@@ -5,12 +5,12 @@
 <main class="container" role="main">
 
   <!-- Cabeçalho -->
-  <header class="header" role="banner">
+  <header class="header hero-editorial" role="banner">
     <h1 class="marca-publica"><img src="alquimista-logo.webp" alt="Alquimista Barbearia" width="300" height="261" fetchpriority="high"></h1>
-    <div class="header-separador"></div>
     <p class="subtitle">Estilo em cada detalhe</p>
+    <div class="header-separador" aria-hidden="true"></div>
     <p class="hero-copy">Escolha o profissional e reserve seu horário sem precisar sair de casa.</p>
-    <button type="button" class="hero-cta" (click)="iniciarAgendamento()">AGENDAR MEU HORÁRIO <mat-icon aria-hidden="true">arrow_forward</mat-icon></button>
+    <button type="button" class="hero-cta" (click)="iniciarAgendamento()">Agendar meu horário <mat-icon aria-hidden="true">arrow_forward</mat-icon></button>
     <button *ngIf="resumoAvaliacoes as resumo" class="hero-rating" type="button" (click)="activeTab = 2">
       <mat-icon aria-hidden="true">star</mat-icon> {{ resumo.nota.toFixed(1).replace('.', ',') }} · {{ resumo.quantidade }} avaliações no Google
     </button>

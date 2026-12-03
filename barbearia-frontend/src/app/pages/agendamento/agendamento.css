@@ -35,8 +35,7 @@
   align-items: center;
   gap: 6px;
   padding: 40px 20px 32px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.8) 100%),
-    url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=960&q=75') center/cover no-repeat;
+  background: #222223;
 }
 
 .header-icon {
@@ -632,7 +631,7 @@ app-agendamento .header-icon {
 :host-context(.dark-theme) .booking-intro .eyebrow { color: #e8c97a; }
 :host-context(.dark-theme) .booking-intro p { color: #b9b7b2; }
 @media (max-width: 540px) {
-  :host .container .header { padding: 24px 16px !important; gap: 8px; }
+  :host .container .header:not(.hero-editorial) { padding: 24px 16px !important; gap: 8px; }
   .barbearia-tabs ::ng-deep .mdc-tab__text-label { display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .tab-label { font-family: Arial, sans-serif; font-size: .57rem; letter-spacing: 0; white-space: nowrap; }
   .btn-confirmar { line-height: 1.2 !important; }

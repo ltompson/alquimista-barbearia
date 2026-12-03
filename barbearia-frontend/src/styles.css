@@ -110,13 +110,9 @@ body:not(.dark-theme) .mat-datepicker-toggle {
    6. APP-AGENDAMENTO
    ═══════════════════════════════════════════════════════════════ */
 
-/* Header sempre com imagem de fundo */
+/* Cabeçalho público sem imagem externa. */
 body app-agendamento .header {
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.7) 100%),
-    url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=1200&q=80') center/cover no-repeat;
   width: 100%;
-  padding: 40px 20px 32px !important;
   margin-bottom: 0 !important;
 }
 
@@ -460,12 +456,59 @@ body.dark-theme app-agendamento {
   --booking-selected:#3b3225; --booking-selected-text:#f3d99f; --booking-shadow:none;
 }
 body app-agendamento .container {background:var(--main-bg); gap:24px;}
-body app-agendamento .container .header {border-radius:16px;box-shadow:none;border:1px solid #574327;}
-body app-agendamento .container .marca-publica img {border-radius:10px;box-shadow:none;}
-body app-agendamento .container .hero-copy {font-size:.92rem;line-height:1.55;}
-body app-agendamento .container .hero-cta {font:650 .9rem/1.3 system-ui,sans-serif;letter-spacing:0;background:#c8a15c;border-radius:8px;}
-body app-agendamento .container .hero-rating {font:550 .84rem/1.3 system-ui,sans-serif;}
-body app-agendamento .container .btn-tema {color:#f3d99f!important;background:transparent!important;}
+/* Hero editorial: contraste, marca original e ação principal. */
+body app-agendamento .container .header.hero-editorial {
+  --hero-bg:#222223; --hero-ink:#faf8f4; --hero-muted:#dedbd5;
+  --hero-line:#c8a15c; --hero-border:#3b3b3b; --hero-action:#c8a15c;
+  --hero-action-ink:#171714;
+  box-sizing:border-box; background:var(--hero-bg); border:1px solid var(--hero-border);
+  border-radius:20px; box-shadow:none; padding:42px 28px 30px!important; gap:16px;
+}
+body:not(.dark-theme) app-agendamento .container .header.hero-editorial {
+  --hero-bg:#f7f2e9; --hero-ink:#171714; --hero-muted:#3d3b37;
+  --hero-line:#171714; --hero-border:#e3dace; --hero-action:#171714;
+  --hero-action-ink:#fff;
+}
+body app-agendamento .container .header.hero-editorial .marca-publica img {
+  box-sizing:border-box; width:clamp(164px,19vw,218px); max-width:100%;
+  height:auto; background:#fff; padding:8px; border-radius:16px; box-shadow:none;
+}
+body:not(.dark-theme) app-agendamento .container .header.hero-editorial .marca-publica img {
+  mix-blend-mode:multiply; border-radius:0; padding:0;
+}
+body app-agendamento .container .header.hero-editorial .subtitle {
+  font:700 clamp(1.75rem,3.3vw,2.45rem)/1.12 Georgia,serif;
+  letter-spacing:-.035em; text-transform:none; color:var(--hero-ink)!important;
+  max-width:340px; text-wrap:balance; margin:0;
+}
+body app-agendamento .container .header.hero-editorial .header-separador {
+  width:64px; height:3px; border-radius:2px; background:var(--hero-line); margin:2px 0;
+}
+body app-agendamento .container .header.hero-editorial .hero-copy {
+  max-width:340px; font:400 .98rem/1.6 system-ui,sans-serif;
+  color:var(--hero-muted); margin:0; text-wrap:balance;
+}
+body app-agendamento .container .header.hero-editorial .hero-cta {
+  font:650 1rem/1.3 system-ui,sans-serif; letter-spacing:0; background:var(--hero-action);
+  color:var(--hero-action-ink); border:1px solid transparent; border-radius:10px; min-height:52px;
+}
+body app-agendamento .container .header.hero-editorial .hero-rating {
+  height:auto; min-height:44px; background:transparent; border:1px solid var(--hero-border);
+  color:var(--hero-ink); font:550 .84rem/1.3 system-ui,sans-serif;
+}
+body app-agendamento .container .header.hero-editorial .hero-rating mat-icon {color:var(--dourado);}
+body app-agendamento .container .header.hero-editorial .hero-galeria {color:var(--hero-muted); padding:4px 0;}
+body app-agendamento .container .header.hero-editorial .btn-tema {color:var(--hero-line)!important;background:transparent!important;}
+body app-agendamento .container .header.hero-editorial .btn-tema::before {background:transparent;border-color:var(--hero-line);}
+body:not(.dark-theme) app-agendamento .container .header.hero-editorial .btn-tema {color:#fff!important;}
+body:not(.dark-theme) app-agendamento .container .header.hero-editorial .btn-tema::before {background:#171714;border-color:#171714;}
+body app-agendamento .container .header.hero-editorial .hero-cta:hover {filter:brightness(.93);}
+@media(max-width:540px){
+  body app-agendamento .container .header.hero-editorial {padding:34px 20px 24px!important;gap:14px;}
+  body app-agendamento .container .header.hero-editorial .marca-publica img {width:clamp(152px,46vw,184px);}
+  body app-agendamento .container .header.hero-editorial .subtitle {font-size:clamp(1.65rem,7vw,2rem);}
+  body app-agendamento .container .header.hero-editorial .hero-copy {font-size:.9rem;line-height:1.5;}
+}
 body app-agendamento .container .card {background:var(--card-bg)!important;border:1px solid var(--card-borda)!important;box-shadow:var(--booking-shadow)!important;border-radius:16px;}
 body app-agendamento .container .card-titulo h2 {color:var(--texto)!important;font:700 1.12rem/1.35 system-ui,sans-serif;letter-spacing:0;white-space:normal;}
 body app-agendamento .container .linha-decorativa {background:var(--card-borda)!important;opacity:1;}
