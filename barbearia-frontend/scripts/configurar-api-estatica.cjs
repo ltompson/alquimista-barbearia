@@ -79,4 +79,27 @@ if (whatsapp) {
   resultado = resultado.replace(marcador, '<meta name="alquimista-whatsapp-url" content="' + destino.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">');
 }
 fs.writeFileSync(file, resultado);
-console.log('Configuração estática da API aplicada.');
+// Compartilhadores de links leem o HTML inicial, sem executar Angular.
+const tituloAdmin = 'Alquimista Barbearia | Painel Administrativo';
+const descricaoAdmin = 'Acesso ao painel administrativo da Alquimista Barbearia.';
+let adminHtml = resultado
+  .replace(/<title>[^<]*<\/title>/, '<title>' + tituloAdmin + '</title>')
+  .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?\s*>/, '<meta property="og:title" content="' + tituloAdmin + '">')
+  .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?\s*>/, '<meta property="og:description" content="' + descricaoAdmin + '">')
+  .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/, '<meta name="description" content="' + descricaoAdmin + '">')
+  .replace(/<link\s+rel="canonical"[^>]*>/g, '')
+  .replace(/<meta\s+property="og:url"[^>]*>/g, '')
+  .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
+  .replace('id="alquimista-startup-area">Agendamento online', 'id="alquimista-startup-area">Painel administrativo')
+  .replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>');
+for (const rota of ['login', 'painel']) {
+  const destino = path.join(path.dirname(file), 'admin', rota);
+  fs.mkdirSync(destino, { recursive: true });
+  const pagina = site
+    ? adminHtml.replace('</head>', '<meta property="og:url" content="' + htmlEscape(new URL('/admin/' + rota, site).href) + '"></head>')
+    : adminHtml;
+  fs.writeFileSync(path.join(destino, 'index.html'), pagina);
+  // Fallback explícito para regras de rewrite em hospedagem estática.
+  fs.writeFileSync(path.join(path.dirname(file), 'admin-' + rota + '.html'), pagina);
+}
+console.log('Configuração estática da API e metadados administrativos aplicados.');

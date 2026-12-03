@@ -113,63 +113,63 @@ A agenda e as operações da equipe em temas claro e escuro.
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/login-admin-claro-mobile.png" width="320" alt="Login administrativo — tema claro"></td><td><img src="docs/screenshots/login-admin-escuro-mobile.png" width="320" alt="Login administrativo — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/login-admin-claro-mobile-vetor.png" width="320" alt="Login administrativo — tema claro"></td><td><img src="docs/screenshots/login-admin-escuro-mobile-vetor.png" width="320" alt="Login administrativo — tema escuro"></td></tr>
 </table>
 
 ### Agenda
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/admin-agendamentos-claro-1440.jpg" width="460" alt="Agenda — tema claro"></td><td><img src="docs/screenshots/admin-agendamentos-escuro-1440.jpg" width="460" alt="Agenda — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/admin-agendamentos-claro-1440-vetor.png" width="460" alt="Agenda — tema claro"></td><td><img src="docs/screenshots/admin-agendamentos-escuro-1440-vetor.png" width="460" alt="Agenda — tema escuro"></td></tr>
 </table>
 
 ### Agenda no celular
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/admin-agendamentos-claro-390.jpg" width="320" alt="Agenda no celular — tema claro"></td><td><img src="docs/screenshots/admin-agendamentos-escuro-390.jpg" width="320" alt="Agenda no celular — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/admin-agendamentos-claro-390-vetor.png" width="320" alt="Agenda no celular — tema claro"></td><td><img src="docs/screenshots/admin-agendamentos-escuro-390-vetor.png" width="320" alt="Agenda no celular — tema escuro"></td></tr>
 </table>
 
 ### Serviços
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/admin-servicos-claro-1440.jpg" width="460" alt="Serviços — tema claro"></td><td><img src="docs/screenshots/admin-servicos-escuro-1440.jpg" width="460" alt="Serviços — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/admin-servicos-claro-1440-vetor.png" width="460" alt="Serviços — tema claro"></td><td><img src="docs/screenshots/admin-servicos-escuro-1440-vetor.png" width="460" alt="Serviços — tema escuro"></td></tr>
 </table>
 
 ### Profissionais
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/admin-profissionais-claro-1440.jpg" width="460" alt="Profissionais — tema claro"></td><td><img src="docs/screenshots/admin-profissionais-escuro-1440.jpg" width="460" alt="Profissionais — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/admin-profissionais-claro-1440-vetor.png" width="460" alt="Profissionais — tema claro"></td><td><img src="docs/screenshots/admin-profissionais-escuro-1440-vetor.png" width="460" alt="Profissionais — tema escuro"></td></tr>
 </table>
 
 ### Bloqueios
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/admin-bloqueios-claro-1440.jpg" width="460" alt="Bloqueios — tema claro"></td><td><img src="docs/screenshots/admin-bloqueios-escuro-1440.jpg" width="460" alt="Bloqueios — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/admin-bloqueios-claro-1440-vetor.png" width="460" alt="Bloqueios — tema claro"></td><td><img src="docs/screenshots/admin-bloqueios-escuro-1440-vetor.png" width="460" alt="Bloqueios — tema escuro"></td></tr>
 </table>
 
 ### Liberações
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/admin-liberacao-claro-1440.jpg" width="460" alt="Liberações — tema claro"></td><td><img src="docs/screenshots/admin-liberacao-escuro-1440.jpg" width="460" alt="Liberações — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/admin-liberacao-claro-1440-vetor.png" width="460" alt="Liberações — tema claro"></td><td><img src="docs/screenshots/admin-liberacao-escuro-1440-vetor.png" width="460" alt="Liberações — tema escuro"></td></tr>
 </table>
 
 ### Notificações
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/admin-notificacoes-claro-1440.jpg" width="460" alt="Notificações — tema claro"></td><td><img src="docs/screenshots/admin-notificacoes-escuro-1440.jpg" width="460" alt="Notificações — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/admin-notificacoes-claro-1440-vetor.png" width="460" alt="Notificações — tema claro"></td><td><img src="docs/screenshots/admin-notificacoes-escuro-1440-vetor.png" width="460" alt="Notificações — tema escuro"></td></tr>
 </table>
 
 #### Preferências de notificação no celular
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/admin-notificacoes-claro-390.jpg" width="320" alt="Preferências de notificações no celular — tema claro"></td><td><img src="docs/screenshots/admin-notificacoes-escuro-390.jpg" width="320" alt="Preferências de notificações no celular — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/admin-notificacoes-claro-390-vetor.png" width="320" alt="Preferências de notificações no celular — tema claro"></td><td><img src="docs/screenshots/admin-notificacoes-escuro-390-vetor.png" width="320" alt="Preferências de notificações no celular — tema escuro"></td></tr>
 </table>
 
 ### Minha conta
@@ -180,7 +180,7 @@ A criação de um novo administrador é exclusiva de ADMIN e exige confirmação
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/admin-conta-claro-1440.png" width="460" alt="Minha conta — tema claro"></td><td><img src="docs/screenshots/admin-conta-escuro-1440.png" width="460" alt="Minha conta — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/admin-conta-claro-1440-vetor.png" width="460" alt="Minha conta — tema claro"></td><td><img src="docs/screenshots/admin-conta-escuro-1440-vetor.png" width="460" alt="Minha conta — tema escuro"></td></tr>
 </table>
 
 As capturas da agenda e do painel utilizam dados de demonstração.
