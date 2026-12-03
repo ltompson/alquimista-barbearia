@@ -19,7 +19,7 @@ COPY native/build-native.sh /build/build-native.sh
 RUN --network=none /bin/sh /build/build-native.sh
 
 FROM oraclelinux:10-slim AS runtime
-RUN microdnf install -y zlib ca-certificates tzdata && microdnf clean all
+RUN microdnf update -y && microdnf install -y zlib ca-certificates tzdata && microdnf clean all
 WORKDIR /app
 COPY --from=native-build /build/out/alquimista /app/alquimista
 COPY --from=native-build /build/out/*.so /app/
