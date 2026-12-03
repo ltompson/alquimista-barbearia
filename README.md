@@ -117,9 +117,9 @@ A interface administrativa reúne as operações diárias da equipe. Os temas co
 <tr><td><img src="docs/screenshots/admin-notificacoes-claro-390.jpg" width="320" alt="Preferências de notificações no celular — tema claro"></td><td><img src="docs/screenshots/admin-notificacoes-escuro-390.jpg" width="320" alt="Preferências de notificações no celular — tema escuro"></td></tr>
 </table>
 
-Os avisos de novos agendamentos, cancelamentos e reagendamentos incluem serviço, profissional, data e intervalo de atendimento. O nome do cliente é opcional; o telefone fica restrito ao painel. A configuração é individual por dispositivo, com payload criptografado via Web Push (RFC 8291). O teste de recebimento do aviso genérico no Android foi confirmado; a entrega detalhada no aparelho ainda requer validação.
+Os avisos de novos agendamentos, cancelamentos e reagendamentos incluem serviço, profissional, data e intervalo de atendimento. O nome do cliente é opcional; o telefone fica restrito ao painel. A configuração é individual por dispositivo, com payload criptografado via Web Push (RFC 8291). O recebimento de avisos genéricos foi validado no Android; o conteúdo detalhado foi homologado em ambiente de teste.
 
-As capturas da agenda e do painel foram feitas em homologação com dados fictícios. A interface pública refinada e as notificações detalhadas estão publicadas na versão 251c3bd.
+As capturas da agenda e do painel utilizam dados de demonstração.
 
 ## Aplicativo web e tela de abertura
 
