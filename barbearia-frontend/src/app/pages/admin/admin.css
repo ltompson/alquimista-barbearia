@@ -45,77 +45,60 @@ body.dark-theme {
 }
 
 /* ── 4. SIDEBAR HEADER ──────────────────────────────────────── */
-/* DESKTOP: header normal dentro da sidebar */
+/* Cabeçalho: marca em destaque, controles separados da identificação. */
 .sidebar-header {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  padding: 20px 16px 16px;
   border-bottom: 1px solid var(--sidebar-borda);
-  background: linear-gradient(180deg, rgba(201, 168, 76, 0.05) 0%, transparent 100%);
+  background: linear-gradient(145deg, rgba(201,168,76,.09), transparent 80%);
 }
-
 .sidebar-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
 }
-
 .sidebar-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  min-width: 0;
+  gap: 12px;
 }
-
-.sidebar-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-left: 2px;
-}
-
+.sidebar-info { flex: 1; min-width: 0; }
 .logo {
-  width: 38px;
-  height: 38px;
-  background: linear-gradient(135deg, var(--dourado-escuro), var(--dourado));
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  color: #1a1100;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 66px;
   flex-shrink: 0;
 }
-
-.sidebar-info {
-  flex: 1;
-}
-
 .sidebar-title {
-  font-size: 0.9rem;
-  font-weight: 700;
+  font: 700 1.12rem/1.25 Georgia, serif;
   margin: 0;
-  color: #ffffff;
-  font-family: 'Georgia', serif;
-  letter-spacing: 1px;
+  color: #f8f4e8;
+  letter-spacing: .01em;
 }
-
 .sidebar-sub {
-  font-size: 0.65rem;
-  color: var(--dourado);
-  margin: 0;
-  letter-spacing: 1px;
+  margin: 4px 0 0;
+  color: #d9ba68;
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .09em;
   text-transform: uppercase;
-  opacity: 0.8;
 }
-
 .sidebar-boas-vindas {
-  font-size: 0.75rem;
-  color: var(--dourado);
-  margin: 2px 0 0;
-  letter-spacing: 0.5px;
-  opacity: 0.9;
+  margin: 6px 0 0;
+  font-size: .78rem;
+  line-height: 1.4;
+  color: #d0cbc0;
+  overflow-wrap: anywhere;
+}
+.sidebar-actions {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 0;
+  border-top: 1px solid rgba(201,168,76,.16);
 }
 
 .btn-hamburger {
@@ -138,39 +121,36 @@ body.dark-theme {
   opacity: 1;
 }
 
-.btn-tema {
-  background: transparent;
-  border: 1px solid var(--sidebar-borda);
-  color: var(--dourado);
-  border-radius: 20px;
-  padding: 5px 10px;
+.btn-tema, .btn-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  line-height: 1.25;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: .78rem;
   cursor: pointer;
-  transition: all 0.2s;
-  font-size: 13px;
-}
-
-.btn-tema:hover {
-  background: rgba(201, 168, 76, 0.1);
-  border-color: var(--dourado);
-}
-
-.btn-logout {
-  font-size: 0.7rem;
-  padding: 5px 12px;
-  border-radius: 20px;
-  border: 1px solid rgba(229, 57, 53, 0.4);
-  background: transparent;
-  color: #e57373;
-  cursor: pointer;
-  transition: all 0.2s;
+  transition: background .2s, border-color .2s;
   white-space: nowrap;
 }
-
-.btn-logout:hover {
-  background: var(--vermelho);
-  border-color: var(--vermelho);
-  color: white;
+.btn-tema {
+  border: 1px solid rgba(201,168,76,.3);
+  background: rgba(201,168,76,.07);
+  color: #e8d198;
 }
+.btn-tema:hover { background: rgba(201,168,76,.16); border-color: var(--dourado); }
+.btn-logout {
+  border: 1px solid rgba(229,57,53,.4);
+  background: rgba(229,57,53,.09);
+  color: #f3a5a5;
+}
+.btn-logout:hover { background: #a12626; border-color: #e57373; color: white; }
+.btn-tema:focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
 
 /* ── 5. MENU ────────────────────────────────────────────────── */
 .menu-list {
@@ -229,6 +209,7 @@ body.dark-theme {
 .main-content {
   margin-left: 260px;
   flex: 1;
+  min-width: 0;
   padding: 36px 40px;
   background: var(--main-bg);
   min-height: 100vh;
@@ -550,91 +531,6 @@ body.dark-theme {
   opacity: 0.7;
 }
 
-/* ── 15. EM BREVE CARD ──────────────────────────────────────── */
-.em-breve-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-borda);
-  border-radius: 12px;
-  padding: 40px 28px;
-  text-align: center;
-  max-width: 480px;
-}
-
-.em-breve-icon {
-  font-size: 3rem;
-  margin-bottom: 12px;
-}
-
-.em-breve-card h3 {
-  color: var(--dourado);
-  font-family: 'Georgia', serif;
-  font-size: 1.1rem;
-  letter-spacing: 2px;
-  margin: 0 0 8px;
-}
-
-.em-breve-card p {
-  color: var(--texto-sec);
-  font-size: 0.85rem;
-  margin: 0 0 24px;
-}
-
-.profissionais-preview {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-}
-
-.profissional-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(201, 168, 76, 0.08);
-  border: 1px solid var(--card-borda);
-  border-radius: 24px;
-  padding: 8px 16px;
-  color: var(--texto);
-  font-size: 0.85rem;
-}
-
-.prof-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--dourado-escuro), var(--dourado));
-  color: #1a1100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.78rem;
-}
-
-.horario-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-}
-
-.horario-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 16px;
-  background: rgba(201, 168, 76, 0.06);
-  border: 1px solid var(--card-borda);
-  border-radius: 8px;
-  font-size: 0.85rem;
-  color: var(--texto-sec);
-}
-
-.horario-valor {
-  color: var(--dourado);
-  font-weight: 600;
-  font-family: 'Georgia', serif;
-}
-
 /* ── 16. ANIMAÇÕES ──────────────────────────────────────────── */
 @keyframes slideDown {
   from {
@@ -869,18 +765,38 @@ section {
     z-index: 1000;
     background: #111111;
     border-bottom: 1px solid var(--sidebar-borda);
-    padding: 12px 16px;
+    height: 88px;
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
   }
 
-  /* Espaço para o header fixo */
+  .sidebar-top { flex-direction: row; align-items: center; width: 100%; gap: 8px; }
+  .sidebar-left { flex: 1; gap: 8px; }
+  .logo { width: 50px; height: 48px; }
+  .sidebar-info { overflow: hidden; }
+  .sidebar-title { font-size: .95rem; }
+  .sidebar-sub { font-size: .59rem; letter-spacing: .04em; }
+  .sidebar-boas-vindas { margin-top: 3px; font-size: .68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-actions { display: flex; gap: 6px; padding: 0; border: 0; flex-shrink: 0; }
+  .btn-tema, .btn-logout { min-height: 44px; min-width: 44px; padding: 8px; gap: 5px; }
+  .tema-legenda { display: none; }
+
+  /* Espaço equivalente à altura do header fixo. */
   .sidebar::after {
     content: '';
     display: block;
-    height: 35px;
+    height: 88px;
   }
 
   .btn-hamburger {
     display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
+    flex-shrink: 0;
   }
 
   /* Overlay escurece tudo atrás do menu */
@@ -895,7 +811,7 @@ section {
   /* Nav dropdown fixo abaixo do header */
   nav {
     position: fixed;
-    top: 80px;
+    top: 88px;
     left: 0;
     right: 0;
     background: #111111;
@@ -915,8 +831,8 @@ section {
   /* Conteúdo principal */
   .main-content {
     margin-left: 0;
-    margin-top: 70px;
-    padding: 0px 16px;
+    margin-top: 0;
+    padding: 16px;
     position: relative;
     z-index: 1;
   }
@@ -966,15 +882,6 @@ section {
     max-width: 100%;
   }
 
-  .em-breve-card {
-    max-width: 100%;
-    padding: 28px 16px;
-  }
-
-  .profissionais-preview {
-    flex-direction: column;
-    align-items: center;
-  }
 }
 
 .secao-titulo {
@@ -987,9 +894,11 @@ section {
 }
 
 @media (max-width: 380px) {
-  .sidebar-title {
-    font-size: 0.8rem;
-  }
+  .sidebar-title { font-size: .86rem; }
+  .sidebar-left { gap: 6px; }
+  .logo { width: 44px; height: 44px; }
+  .sidebar-actions { gap: 4px; }
+  .btn-logout span { display: none; }
 
   .main-content {
     padding: 16px 12px;
@@ -1124,5 +1033,5 @@ section {
   color: inherit;
 }
 
-.logo.marca-admin { background: #fff; padding: 3px; border-radius: 8px; overflow: hidden; }
+.logo.marca-admin { background: #faf5e7; padding: 4px; border: 1px solid #c9a84c; border-radius: 11px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,.2); }
 .logo.marca-admin img { display: block; width: 100%; height: 100%; object-fit: contain; }

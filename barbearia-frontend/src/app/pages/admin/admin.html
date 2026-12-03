@@ -18,14 +18,18 @@
           <div class="sidebar-info">
             <h1 class="sidebar-title">Alquimista</h1>
             <p class="sidebar-sub">Painel Admin</p>
-            <p class="sidebar-boas-vindas">Olá, {{ usuarioLogado }}!</p>
+            <p class="sidebar-boas-vindas" [attr.title]="'Olá, ' + usuarioLogado + '!'">Olá, {{ usuarioLogado }}!</p>
           </div>
         </div>
         <div class="sidebar-actions">
           <button class="btn-tema" [attr.aria-label]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'" (click)="toggleTema()">
-            {{ temaEscuro ? '☀️' : '🌙' }}
+            <span aria-hidden="true">{{ temaEscuro ? '☀️' : '🌙' }}</span>
+            <span class="tema-legenda" aria-hidden="true">{{ temaEscuro ? 'Tema claro' : 'Tema escuro' }}</span>
           </button>
-          <button class="btn-logout" (click)="logout()">Sair</button>
+          <button class="btn-logout" aria-label="Sair" (click)="logout()">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>
+            <span>Sair</span>
+          </button>
         </div>
       </div>
     </div>
@@ -208,7 +212,7 @@
       </div>
     </section>
     <!-- PROFISSIONAIS -->
-    <section *ngIf="secaoAtiva === 'profissionais'" class="secao-profissionais">
+    <section *ngIf="secaoAtiva === 'profissionais'" class="secao-profissionais secao-operacional">
       <div class="secao-titulo">
         <h2>PROFISSIONAIS</h2>
         <div class="linha-dec"></div>
@@ -220,11 +224,11 @@
         <div class="notificacao-toast" *ngIf="notificacaoBarbeiro">
           {{ notificacaoBarbeiro }}
         </div>
-        <div class="form-card">
+        <div class="form-card admin-form-grid">
           <h3 class="form-titulo">
             {{ barbeiroEditando ? 'Editar Barbeiro' : 'Novo Barbeiro' }}
           </h3>
-          <mat-form-field appearance="outline" class="full-width">
+          <mat-form-field appearance="outline" class="full-width admin-span-all">
             <mat-label>Nome completo</mat-label>
             <input matInput [(ngModel)]="barbeiroForm.nome" placeholder="Ex: Francisco Silva">
           </mat-form-field>
@@ -251,9 +255,7 @@
         </div>
         <!-- LISTA DE BARBEIROS -->
         <div class="lista-resultado" *ngIf="barbeirosAdmin.length > 0">
-          <h3 class="lista-titulo" style="color: var(--dourado)">
-            ✂ Barbeiros cadastrados
-          </h3>
+          <div class="admin-registros-cabecalho"><h3>Barbeiros cadastrados</h3><span>{{ barbeirosAdmin.length }} registros</span></div>
           <div *ngFor="let barbeiro of barbeirosAdmin" class="agendamento-card"
             [class.servico-inativo]="!barbeiro.ativo">
             <div class="ag-horario-badge"
@@ -295,11 +297,11 @@
       <div class="notificacao-toast" *ngIf="notificacaoFuncionario">
         {{ notificacaoFuncionario }}
       </div>
-      <div class="form-card">
+      <div class="form-card admin-form-grid">
         <h3 class="form-titulo">
           {{ funcionarioEditando ? 'Editar Funcionário' : 'Novo Funcionário' }}
         </h3>
-        <mat-form-field appearance="outline" class="full-width">
+        <mat-form-field appearance="outline" class="full-width admin-span-all">
           <mat-label>Nome completo</mat-label>
           <input matInput [(ngModel)]="funcionarioForm.nome" placeholder="Ex: Francisco Silva">
         </mat-form-field>
@@ -316,7 +318,7 @@
           <input matInput [(ngModel)]="funcionarioForm.usuario" placeholder="Ex: francisco"
             [disabled]="!!funcionarioEditando">
         </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
+        <mat-form-field appearance="outline" class="full-width admin-span-all">
           <mat-label>{{ funcionarioEditando ? 'Nova senha (deixe em branco para manter)' : 'Senha' }}</mat-label>
           <input matInput type="password" [(ngModel)]="funcionarioForm.senha" placeholder="Mínimo 6 caracteres">
         </mat-form-field>
@@ -332,9 +334,7 @@
       </div>
       <!-- LISTA DE FUNCIONÁRIOS -->
       <div class="lista-resultado" *ngIf="funcionarios.length > 0">
-        <h3 class="lista-titulo" style="color: var(--dourado)">
-          👤 Funcionários cadastrados
-        </h3>
+        <div class="admin-registros-cabecalho"><h3>Funcionários cadastrados</h3><span>{{ funcionarios.length }} registros</span></div>
         <div *ngFor="let f of funcionarios" class="agendamento-card" [class.servico-inativo]="!f.ativo">
           <div class="ag-horario-badge" [class.vermelho-badge]="!f.ativo" [class.verde-badge]="f.ativo">
             <span class="prof-avatar-badge">{{ f.nome.charAt(0).toUpperCase() }}</span>
@@ -365,12 +365,16 @@
       </div>
     </section>
     <!-- BLOQUEIOS -->
-    <section *ngIf="secaoAtiva === 'bloqueios'">
+    <section *ngIf="secaoAtiva === 'bloqueios'" class="secao-operacional secao-bloqueios">
       <div class="secao-titulo">
         <h2>BLOQUEAR HORÁRIOS E DIAS</h2>
         <div class="linha-dec"></div>
       </div>
-      <div class="form-card">
+      <div class="admin-workspace" >
+        <div class="admin-editor">
+      <div class="form-card admin-form-grid">
+        <h3 class="form-titulo">Novo bloqueio</h3>
+        <p class="admin-form-intro">Selecione o profissional e o período. Confira os agendamentos afetados antes de confirmar.</p>
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Barbeiro</mat-label>
           <mat-select [(ngModel)]="bloqueioForm.barbeiroId" (selectionChange)="invalidarPreviaBloqueio()" [disabled]="ocupacaoBloqueio">
@@ -386,7 +390,7 @@
           <mat-datepicker-toggle matIconSuffix [for]="pickerBloqueio"></mat-datepicker-toggle>
           <mat-datepicker #pickerBloqueio></mat-datepicker>
         </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
+        <mat-form-field appearance="outline" class="full-width admin-span-all">
           <mat-label>Modalidade</mat-label>
           <mat-select [(ngModel)]="bloqueioForm.modalidade" (selectionChange)="invalidarPreviaBloqueio()" [disabled]="ocupacaoBloqueio">
             <mat-option value="HORARIO">Horário específico</mat-option>
@@ -417,7 +421,7 @@
             <mat-option value="TARDE">Tarde (12:00–19:00)</mat-option>
           </mat-select>
         </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
+        <mat-form-field appearance="outline" class="full-width admin-span-all">
           <mat-label>Motivo (opcional)</mat-label>
           <input matInput [(ngModel)]="bloqueioForm.motivo" (ngModelChange)="invalidarPreviaBloqueio()" [disabled]="ocupacaoBloqueio" placeholder="Ex.: manutenção">
         </mat-form-field>
@@ -425,6 +429,9 @@
           {{ ocupacaoBloqueio ? 'Processando…' : 'Verificar agendamentos afetados' }}
         </button>
       </div>
+        </div>
+        <div class="admin-registros">
+          <div class="admin-registros-cabecalho"><h3>Controle de bloqueios</h3><span>Histórico e acompanhamento</span></div>
       <p *ngIf="mensagemBloqueio" class="mensagem-bloqueio">{{ mensagemBloqueio }}</p>
       <div *ngIf="previaConfirmada && previaBloqueios.length > 0" class="lista-resultado">
         <h3 class="lista-titulo vermelho">Agendamentos que serão afetados</h3>
@@ -503,15 +510,21 @@
       <p *ngIf="!bloqueioForm.data && historicoBloqueios.length === 0" class="empty-msg">
         Nenhum bloqueio registrado.
       </p>
+        </div>
+      </div>
     </section>
     <!-- LIBERAÇÃO -->
-    <section *ngIf="secaoAtiva === 'liberacao'">
+    <section *ngIf="secaoAtiva === 'liberacao'" class="secao-operacional secao-liberacao">
       <div class="secao-titulo">
         <h2>LIBERAR DIAS E HORÁRIOS</h2>
         <div class="linha-dec"></div>
       </div>
       <p *ngIf="!isAdmin()" class="agenda-mensagem">Você pode consultar as liberações do seu profissional, mas somente administradores podem criar ou remover exceções.</p>
-      <div class="form-card" *ngIf="isAdmin()">
+      <div class="admin-workspace" [class.admin-workspace-consulta]="!isAdmin()" >
+        <div class="admin-editor" *ngIf="isAdmin()">
+      <div class="form-card admin-form-grid" *ngIf="isAdmin()">
+        <h3 class="form-titulo">Nova liberação</h3>
+        <p class="admin-form-intro">Cadastre uma exceção ao expediente regular.</p>
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Barbeiro</mat-label>
           <mat-select [(ngModel)]="diaDisponivelForm.barbeiroId"
@@ -545,7 +558,7 @@
             </mat-option>
           </mat-select>
         </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
+        <mat-form-field appearance="outline" class="full-width admin-span-all">
           <mat-label>Motivo (opcional)</mat-label>
           <input matInput [(ngModel)]="diaDisponivelForm.motivo"
             placeholder="Ex: Plantão, Evento...">
@@ -555,16 +568,18 @@
           {{ salvandoLiberacao ? 'SALVANDO…' : 'LIBERAR DIA' }}
         </button>
       </div>
+        </div>
+        <div class="admin-registros">
+          <div class="admin-registros-cabecalho"><h3>Liberações especiais</h3><span>{{ diasDisponiveis.length }} registros</span></div>
       <p *ngIf="mensagemLiberacao" class="agenda-mensagem" role="status">{{ mensagemLiberacao }}</p>
       <div *ngIf="diasDisponiveis.length > 0" class="lista-resultado">
-        <h3 class="lista-titulo verde">✅ Dias liberados</h3>
         <div *ngFor="let d of diasDisponiveis" class="agendamento-card">
           <div class="ag-horario-badge verde-badge">
             {{ d.data | date:'dd/MM' }}{{ d.horario ? ' · ' + d.horario.substring(0,5) : '' }}
           </div>
           <div class="ag-info">
             <p class="ag-cliente">{{ nomeBarbeiro(d.barbeiroId) }}</p>
-            <p class="ag-detalhe">{{ d.motivo || 'Sem motivo' }}</p>
+            <p class="ag-detalhe">{{ d.horario ? 'Horário específico' : 'Dia inteiro' }} · {{ d.motivo || 'Sem motivo' }}</p>
           </div>
           <div class="ag-acoes">
             <button *ngIf="isAdmin()" class="btn-acao btn-remover" (click)="deletarDiaDisponivel(d.id)">
@@ -576,9 +591,11 @@
       <p *ngIf="diasDisponiveis.length === 0 && (!isAdmin() || diaDisponivelForm.barbeiroId)" class="empty-msg">
         Nenhuma liberação especial cadastrada.
       </p>
+        </div>
+      </div>
     </section>
     <!-- SERVIÇOS -->
-    <section *ngIf="secaoAtiva === 'servicos'">
+    <section *ngIf="secaoAtiva === 'servicos'" class="secao-operacional secao-servicos">
       <div class="secao-titulo">
         <h2>SERVIÇOS</h2>
         <div class="linha-dec"></div>
@@ -586,9 +603,11 @@
       <div class="notificacao-toast" *ngIf="notificacao">
         {{ notificacao }}
       </div>
-      <div class="form-card">
+      <div class="admin-workspace" >
+        <div class="admin-editor">
+      <div class="form-card admin-form-grid">
         <h3 class="form-titulo">{{ servicoEditando ? 'Editar Serviço' : 'Novo Serviço' }}</h3>
-        <mat-form-field appearance="outline" class="full-width">
+        <mat-form-field appearance="outline" class="full-width admin-span-all">
           <mat-label>Nome do serviço</mat-label>
           <input matInput [(ngModel)]="servicoForm.nome" placeholder="Ex: Corte degradê">
         </mat-form-field>
@@ -611,8 +630,10 @@
           </button>
         </div>
       </div>
+        </div>
+        <div class="admin-registros">
+          <div class="admin-registros-cabecalho"><h3>Catálogo de serviços</h3><span>{{ servicos.length }} registros</span></div>
       <div class="lista-resultado" *ngIf="servicos.length > 0">
-        <h3 class="lista-titulo" style="color: var(--dourado)">✂ Serviços cadastrados</h3>
         <div *ngFor="let s of servicos" class="agendamento-card"
           [class.servico-inativo]="!s.ativo">
           <div class="ag-horario-badge"
@@ -621,7 +642,7 @@
             R$ {{ s.preco | number:'1.2-2' }}
           </div>
           <div class="ag-info">
-            <p class="ag-cliente">{{ s.nome }}</p><small>{{ s.duracaoMinutos }} min</small>
+            <p class="ag-cliente">{{ s.nome }}</p><p class="ag-detalhe">{{ s.duracaoMinutos }} min</p>
           </div>
           <div class="ag-acoes">
             <span class="ag-status" [class.cancelado]="!s.ativo">
@@ -642,6 +663,8 @@
       <p *ngIf="servicos.length === 0" class="empty-msg">
         Nenhum serviço cadastrado.
       </p>
+        </div>
+      </div>
     </section>
   </main>
 </div>
