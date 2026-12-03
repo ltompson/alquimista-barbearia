@@ -56,7 +56,7 @@
 }
 /* Contato comercial opcional: sem scripts de terceiros. */
 .whatsapp-flutuante {
-  position:fixed; left:calc(18px + env(safe-area-inset-left, 0px));
+  position:fixed; right:calc(18px + env(safe-area-inset-right, 0px));
   bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:30;
   display:grid; place-items:center; width:56px; height:56px;
   border-radius:50%; background:linear-gradient(180deg,#25d366,#1ebe5d);
@@ -70,7 +70,7 @@
 .whatsapp-flutuante:focus-visible {outline:3px solid #d4b66c;outline-offset:4px;}
 .container:has(.whatsapp-flutuante) {padding-bottom:88px;}
 @media(max-width:540px){
-  .whatsapp-flutuante{width:54px;height:54px;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+  .whatsapp-flutuante{width:54px;height:54px;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));}
   .whatsapp-flutuante svg{width:28px;height:28px;}
   .container:has(.whatsapp-flutuante){padding-bottom:92px;}
 }
