@@ -123,7 +123,7 @@ A página pública e o painel administrativo compartilham a mesma animação de 
   <img src="docs/screenshots/abertura-publica-mobile.png" width="320" alt="Tela de abertura compartilhada pelo agendamento público e painel administrativo">
 </p>
 
-Captura da abertura web em homologação, na branch [feat/abertura-pwa](https://github.com/ltompson/alquimista-barbearia/tree/feat/abertura-pwa). O [ícone do PWA](docs/screenshots/icone-pwa-v2.png) segue a mesma identidade visual. A abertura nativa é gerenciada pelo sistema operacional e sua atualização depende do navegador.
+O [ícone do PWA](docs/screenshots/icone-pwa-v2.png) segue a mesma identidade visual. A abertura nativa é gerenciada pelo sistema operacional e sua atualização depende do navegador.
 
 ## Feedback do estabelecimento
 
@@ -214,7 +214,7 @@ A fila de envio é limitada e mantida em memória; reinícios ou saturação pod
 
 ![Fluxo de ativação de notificações: menu administrativo, preferências do dispositivo e envio de teste](docs/screenshots/ativacao-android-simulacao.png)
 
-Capturas da aplicação em viewport móvel de 390 × 844 px, com dados fictícios e inscrição Web Push simulada. Após instalar o painel pelo Chrome, conceda a permissão solicitada e confirme o recebimento do teste no aparelho.
+Após instalar o painel pelo Chrome, conceda a permissão solicitada e confirme o recebimento do teste no aparelho.
 
 No Android, a instalação é opcional em navegadores compatíveis. No iOS 16.4+, o painel deve ser adicionado à Tela de Início. Dispositivos já inscritos devem salvar novamente as preferências para receber o conteúdo detalhado. A configuração e os procedimentos de manutenção estão em [docs/WEB_PUSH.md](docs/WEB_PUSH.md).
 
