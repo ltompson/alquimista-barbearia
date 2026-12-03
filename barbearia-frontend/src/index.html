@@ -17,7 +17,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/webp" href="alquimista-logo.webp" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="painel-192.png" />
+    <link rel="apple-touch-icon" href="painel-v2-192.png" />
     <meta name="theme-color" content="#151515" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,8 +26,54 @@
       rel="stylesheet"
     />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <style>
+      #alquimista-startup {
+        position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+        padding: 24px; background: #151515; color: #efe0be;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: center; box-sizing: border-box;
+      }
+      #alquimista-startup .startup-content { display: flex; flex-direction: column; align-items: center; width: min(100%, 340px); }
+      #alquimista-startup img { width: 122px; height: auto; display: block; margin-bottom: 24px; }
+      #alquimista-startup .startup-brand { font-size: clamp(1.38rem, 5.5vw, 1.75rem); line-height: 1.2; font-weight: 750; letter-spacing: .09em; }
+      #alquimista-startup .startup-brand-sub { margin-top: 5px; font-size: .72rem; letter-spacing: .3em; color: #c8a15c; font-weight: 650; }
+      #alquimista-startup .startup-area { margin: 24px 0 0; color: #d0d0d0; font-size: .87rem; font-weight: 500; }
+      #alquimista-startup .startup-progress { width: 72px; height: 2px; border-radius: 2px; background: #3b352b; overflow: hidden; margin: 17px 0 12px; }
+      #alquimista-startup .startup-progress::after { content: ""; display: block; width: 32px; height: 100%; border-radius: 2px; background: #c8a15c; animation: alquimista-loading 1.15s ease-in-out infinite alternate; }
+      #alquimista-startup .startup-status { margin: 0; color: #aaa; font-size: .75rem; }
+      #alquimista-startup .startup-retry { display: none; margin-top: 16px; border: 1px solid #c8a15c; color: #efe0be; background: transparent; border-radius: 8px; min-height: 44px; padding: 8px 18px; font: inherit; cursor: pointer; }
+      #alquimista-startup[data-failed] .startup-retry { display: block; }
+      #alquimista-startup[data-failed] .startup-progress { display: none; }
+      @keyframes alquimista-loading { from { transform: translateX(0); } to { transform: translateX(40px); } }
+      @media (prefers-reduced-motion: reduce) { #alquimista-startup .startup-progress::after { animation: none; width: 100%; } }
+    </style>
   </head>
   <body>
+    <div id="alquimista-startup" role="status" aria-live="polite">
+      <div class="startup-content">
+        <img src="abertura-simbolo.png" width="244" height="191" alt="" />
+        <span class="startup-brand">ALQUIMISTA</span>
+        <span class="startup-brand-sub">BARBEARIA</span>
+        <p class="startup-area" id="alquimista-startup-area">Agendamento online</p>
+        <div class="startup-progress" aria-hidden="true"></div>
+        <p class="startup-status" id="alquimista-startup-status">Carregando…</p>
+        <button class="startup-retry" type="button" onclick="location.reload()">Tentar novamente</button>
+        <noscript>Ative o JavaScript para acessar a aplicação.</noscript>
+      </div>
+    </div>
+    <script>
+      if (/^\/admin(?:\/|$)/.test(location.pathname)) {
+        document.getElementById('alquimista-startup-area').textContent = 'Painel administrativo';
+      }
+      // Se o bundle não carregar, o usuário pode tentar novamente.
+      setTimeout(function () {
+        var splash = document.getElementById('alquimista-startup');
+        if (splash) {
+          splash.setAttribute('data-failed', '');
+          document.getElementById('alquimista-startup-status').textContent = 'O carregamento está demorando mais que o esperado.';
+        }
+      }, 20000);
+    </script>
     <app-root></app-root>
   </body>
 </html>
