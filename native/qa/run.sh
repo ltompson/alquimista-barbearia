@@ -91,7 +91,10 @@ done
 echo "STARTUP_WALL_SECONDS=$(( $(date +%s)-start ))"
 docker logs "$app" 2>&1 | grep 'Started AgendamentosApplication in'
 docker stats --no-stream --format '{{.MemUsage}}' "$app"
-docker run --rm -i --network "container:$app" --entrypoint node node:24-bookworm-slim - < native/qa/qa-native.cjs
+if ! docker run --rm -i --network "container:$app" --entrypoint node node:24-bookworm-slim - < native/qa/qa-native.cjs; then
+  docker logs --tail 35 "$app" 2>&1 | grep -E "Erro não tratado|Erro n.o tratado|Banco temporariamente|Falha|WARN|ERROR" || true
+  exit 1
+fi
 # A resposta administrativa permanece reduzida; confirme a duração persistida diretamente no banco de QA.
 snapshots=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT count(*) FROM agendamentos WHERE duracao_minutos IS DISTINCT FROM 45;")
 [[ "$snapshots" == 0 ]]

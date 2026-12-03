@@ -11,7 +11,7 @@ import java.util.List;
 public class WebPushController {
     private final WebPushService service;
     public WebPushController(WebPushService service) { this.service = service; }
-    public record Inscricao(String endpoint,String nome,boolean novos,boolean cancelamentos,boolean reagendamentos, String p256dh, String auth, boolean exibirCliente) {}
+    public record Inscricao(String endpoint,String nome,boolean novos,boolean cancelamentos,boolean reagendamentos, String p256dh, String auth, Boolean exibirCliente) {}
     public record Endpoint(String endpoint) {}
     @GetMapping("/config")
     public WebPushService.Config config() { return service.config(); }
@@ -19,7 +19,7 @@ public class WebPushController {
     public List<WebPushService.Dispositivo> listar(Authentication a) { return service.listar(a.getName()); }
     @PostMapping("/dispositivos") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cadastrar(Authentication a, @RequestBody Inscricao r) {
-        service.cadastrar(a.getName(),r.endpoint(),r.nome(),r.novos(),r.cancelamentos(),r.reagendamentos(),r.p256dh(),r.auth(),r.exibirCliente());
+        service.cadastrar(a.getName(),r.endpoint(),r.nome(),r.novos(),r.cancelamentos(),r.reagendamentos(),r.p256dh(),r.auth(),Boolean.TRUE.equals(r.exibirCliente()));
     }
     @DeleteMapping("/dispositivos/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(Authentication a,@PathVariable long id) { service.remover(a.getName(),id); }
