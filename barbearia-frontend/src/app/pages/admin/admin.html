@@ -1,4 +1,3 @@
-
 <!--
   Painel administrativo da Alquimista Barbearia
   Estilo dark luxury dourado
@@ -11,160 +10,536 @@
     <div class="sidebar-header">
       <div class="sidebar-top">
         <div class="sidebar-left">
-          <button class="btn-hamburger" aria-label="Menu administrativo" [attr.aria-expanded]="menuAberto" (click)="toggleMenu()">
+          <button
+            class="btn-hamburger"
+            aria-label="Menu administrativo"
+            [attr.aria-expanded]="menuAberto"
+            (click)="toggleMenu()"
+          >
             <span></span><span></span><span></span>
           </button>
-          <div class="logo marca-admin"><img src="alquimista-logo.webp" alt="Alquimista Barbearia" width="300" height="261"></div>
+          <div class="logo marca-admin">
+            <img
+              src="alquimista-logo.webp"
+              alt="Alquimista Barbearia"
+              width="300"
+              height="261"
+            />
+          </div>
           <div class="sidebar-info">
             <h1 class="sidebar-title">Alquimista</h1>
             <p class="sidebar-sub">Painel Admin</p>
-            <p class="sidebar-boas-vindas" [attr.title]="'Olá, ' + usuarioLogado + '!'">Olá, {{ usuarioLogado }}!</p>
+            <p
+              class="sidebar-boas-vindas"
+              [attr.title]="'Olá, ' + usuarioLogado + '!'"
+            >
+              Olá, {{ usuarioLogado }}!
+            </p>
           </div>
         </div>
         <div class="sidebar-actions">
-          <button class="btn-tema" [attr.aria-label]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'" (click)="toggleTema()">
-            <svg *ngIf="temaEscuro" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg *ngIf="!temaEscuro" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 15.5A9 9 0 0 1 8.5 4a9 9 0 1 0 11.5 11.5Z"/></svg>
-            <span class="tema-legenda" aria-hidden="true">{{ temaEscuro ? 'Tema claro' : 'Tema escuro' }}</span>
+          <button
+            class="btn-tema"
+            [attr.aria-label]="temaEscuro ? 'Ativar tema claro' : 'Ativar tema escuro'"
+            (click)="toggleTema()"
+          >
+            <svg
+              *ngIf="temaEscuro"
+              class="theme-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              /></svg
+            ><svg
+              *ngIf="!temaEscuro"
+              class="theme-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M20 15.5A9 9 0 0 1 8.5 4a9 9 0 1 0 11.5 11.5Z" />
+            </svg>
+            <span class="tema-legenda" aria-hidden="true"
+              >{{ temaEscuro ? 'Tema claro' : 'Tema escuro' }}</span
+            >
           </button>
           <button class="btn-logout" aria-label="Sair" (click)="logout()">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"
+              />
+            </svg>
             <span>Sair</span>
           </button>
         </div>
       </div>
     </div>
-    <nav [class.menu-aberto]="menuAberto" [class.menu-fechando]="menuFechando"
-      *ngIf="menuAberto || menuFechando || !isMobile()">
+    <nav
+      [class.menu-aberto]="menuAberto"
+      [class.menu-fechando]="menuFechando"
+      *ngIf="menuAberto || menuFechando || !isMobile()"
+    >
       <ul class="menu-list">
-        <li class="menu-item" [class.active]="secaoAtiva === 'agendamentos'" (click)="navegarPara('agendamentos')" role="button" tabindex="0" [attr.aria-current]="secaoAtiva === 'agendamentos' ? 'page' : null" (keydown.enter)="navegarPara('agendamentos')" (keydown.space)="$event.preventDefault(); navegarPara('agendamentos')">
-          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></svg>
+        <li
+          class="menu-item"
+          [class.active]="secaoAtiva === 'agendamentos'"
+          (click)="navegarPara('agendamentos')"
+          role="button"
+          tabindex="0"
+          [attr.aria-current]="secaoAtiva === 'agendamentos' ? 'page' : null"
+          (keydown.enter)="navegarPara('agendamentos')"
+          (keydown.space)="$event.preventDefault(); navegarPara('agendamentos')"
+        >
+          <svg
+            class="menu-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 4h2" />
+          </svg>
           <span>Agendamentos</span>
         </li>
-        <li class="menu-item" [class.active]="secaoAtiva === 'servicos'" (click)="navegarPara('servicos')" role="button" tabindex="0" [attr.aria-current]="secaoAtiva === 'servicos' ? 'page' : null" (keydown.enter)="navegarPara('servicos')" (keydown.space)="$event.preventDefault(); navegarPara('servicos')"
-          *ngIf="isAdmin()">
-          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8.2 8.2 12.3 12.3M8.2 15.8 20.5 3.5M14 14l1 1"/></svg>
+        <li
+          class="menu-item"
+          [class.active]="secaoAtiva === 'servicos'"
+          (click)="navegarPara('servicos')"
+          role="button"
+          tabindex="0"
+          [attr.aria-current]="secaoAtiva === 'servicos' ? 'page' : null"
+          (keydown.enter)="navegarPara('servicos')"
+          (keydown.space)="$event.preventDefault(); navegarPara('servicos')"
+          *ngIf="isAdmin()"
+        >
+          <svg
+            class="menu-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="6" cy="6" r="3" />
+            <circle cx="6" cy="18" r="3" />
+            <path d="m8.2 8.2 12.3 12.3M8.2 15.8 20.5 3.5M14 14l1 1" />
+          </svg>
           <span>Serviços</span>
         </li>
-        <li class="menu-item" [class.active]="secaoAtiva === 'profissionais'" (click)="navegarPara('profissionais')" role="button" tabindex="0" [attr.aria-current]="secaoAtiva === 'profissionais' ? 'page' : null" (keydown.enter)="navegarPara('profissionais')" (keydown.space)="$event.preventDefault(); navegarPara('profissionais')"
-          *ngIf="isAdmin()">
-          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/></svg>
+        <li
+          class="menu-item"
+          [class.active]="secaoAtiva === 'profissionais'"
+          (click)="navegarPara('profissionais')"
+          role="button"
+          tabindex="0"
+          [attr.aria-current]="secaoAtiva === 'profissionais' ? 'page' : null"
+          (keydown.enter)="navegarPara('profissionais')"
+          (keydown.space)="$event.preventDefault(); navegarPara('profissionais')"
+          *ngIf="isAdmin()"
+        >
+          <svg
+            class="menu-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="9" cy="8" r="3" />
+            <path
+              d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"
+            />
+          </svg>
           <span>Profissionais</span>
         </li>
-        <li class="menu-item" [class.active]="secaoAtiva === 'bloqueios'" (click)="navegarPara('bloqueios')" role="button" tabindex="0" [attr.aria-current]="secaoAtiva === 'bloqueios' ? 'page' : null" (keydown.enter)="navegarPara('bloqueios')" (keydown.space)="$event.preventDefault(); navegarPara('bloqueios')"
-          *ngIf="isAdmin()">
-          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>
+        <li
+          class="menu-item"
+          [class.active]="secaoAtiva === 'bloqueios'"
+          (click)="navegarPara('bloqueios')"
+          role="button"
+          tabindex="0"
+          [attr.aria-current]="secaoAtiva === 'bloqueios' ? 'page' : null"
+          (keydown.enter)="navegarPara('bloqueios')"
+          (keydown.space)="$event.preventDefault(); navegarPara('bloqueios')"
+          *ngIf="isAdmin()"
+        >
+          <svg
+            class="menu-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="m6 6 12 12" />
+          </svg>
           <span>Bloquear</span>
         </li>
-        <li class="menu-item" [class.active]="secaoAtiva === 'liberacao'" (click)="navegarPara('liberacao')" role="button" tabindex="0" [attr.aria-current]="secaoAtiva === 'liberacao' ? 'page' : null" (keydown.enter)="navegarPara('liberacao')" (keydown.space)="$event.preventDefault(); navegarPara('liberacao')">
-          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-13 6 3 3 5-6"/></svg>
+        <li
+          class="menu-item"
+          [class.active]="secaoAtiva === 'liberacao'"
+          (click)="navegarPara('liberacao')"
+          role="button"
+          tabindex="0"
+          [attr.aria-current]="secaoAtiva === 'liberacao' ? 'page' : null"
+          (keydown.enter)="navegarPara('liberacao')"
+          (keydown.space)="$event.preventDefault(); navegarPara('liberacao')"
+        >
+          <svg
+            class="menu-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M8 3v4m8-4v4M3 10h18m-13 6 3 3 5-6" />
+          </svg>
           <span>Liberar</span>
         </li>
-        <li class="menu-item" [class.active]="secaoAtiva === 'notificacoes'" (click)="navegarPara('notificacoes')" role="button" tabindex="0" [attr.aria-current]="secaoAtiva === 'notificacoes' ? 'page' : null" (keydown.enter)="navegarPara('notificacoes')" (keydown.space)="$event.preventDefault(); navegarPara('notificacoes')"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notificações</span></li>
+        <li
+          class="menu-item"
+          [class.active]="secaoAtiva === 'notificacoes'"
+          (click)="navegarPara('notificacoes')"
+          role="button"
+          tabindex="0"
+          [attr.aria-current]="secaoAtiva === 'notificacoes' ? 'page' : null"
+          (keydown.enter)="navegarPara('notificacoes')"
+          (keydown.space)="$event.preventDefault(); navegarPara('notificacoes')"
+        >
+          <svg
+            class="menu-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"
+            /></svg
+          ><span>Notificações</span>
+        </li>
       </ul>
       <div class="sidebar-footer">
-        <p>Alquimista Barbearia<br>Gestão de atendimentos</p>
+        <p>Alquimista Barbearia<br />Gestão de atendimentos</p>
       </div>
     </nav>
   </aside>
   <!-- CONTEÚDO PRINCIPAL -->
   <main class="main-content">
     <section *ngIf="secaoAtiva === 'notificacoes'" class="secao-operacional">
-      <div class="secao-titulo"><div class="section-heading"><h2>Notificações</h2><p>Configure os avisos da agenda e gerencie seus dispositivos.</p></div><div class="linha-dec"></div></div>
+      <div class="secao-titulo">
+        <div class="section-heading">
+          <h2>Notificações</h2>
+          <p>Configure os avisos da agenda e gerencie seus dispositivos.</p>
+        </div>
+        <div class="linha-dec"></div>
+      </div>
       <app-notificacoes></app-notificacoes>
     </section>
     <!-- AGENDAMENTOS -->
     <section *ngIf="secaoAtiva === 'agendamentos'" class="secao-agendamentos">
       <div class="secao-titulo">
-        <div class="section-heading"><h2>Agendamentos</h2><p>Consulte os atendimentos e organize a agenda por data.</p></div>
+        <div class="section-heading">
+          <h2>Agendamentos</h2>
+          <p>Consulte os atendimentos e organize a agenda por data.</p>
+        </div>
         <div class="linha-dec"></div>
       </div>
-      <div class="agenda-mensagem" role="status" *ngIf="mensagemAgenda">{{ mensagemAgenda }}</div>
-      <section *ngIf="contatoReagendamento as contato" class="reagendamento-contato" aria-label="Mensagem de reagendamento">
+      <div class="agenda-mensagem" role="status" *ngIf="mensagemAgenda">
+        {{ mensagemAgenda }}
+      </div>
+      <section
+        *ngIf="contatoReagendamento as contato"
+        class="reagendamento-contato"
+        aria-label="Mensagem de reagendamento"
+      >
         <strong>Avise o cliente do novo horário</strong>
         <p class="reagendamento-texto">{{ contato.mensagem }}</p>
         <div class="reagendamento-contato-acoes">
-          <a class="btn-acao btn-whatsapp-reagendamento" [href]="contato.url" target="_blank" rel="noopener noreferrer">Enviar novo horário pelo WhatsApp</a>
-          <button type="button" class="btn-acao btn-editar" (click)="contatoReagendamento = null">Fechar aviso</button>
+          <a
+            class="btn-acao btn-whatsapp-reagendamento"
+            [href]="contato.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Enviar novo horário pelo WhatsApp</a
+          >
+          <button
+            type="button"
+            class="btn-acao btn-editar"
+            (click)="contatoReagendamento = null"
+          >
+            Fechar aviso
+          </button>
         </div>
-        <small>O WhatsApp abre com o texto pronto. Confirme o envio no aplicativo.</small>
+        <small
+          >O WhatsApp abre com o texto pronto. Confirme o envio no
+          aplicativo.</small
+        >
       </section>
       <div class="agenda-mensagem agenda-erro" role="alert" *ngIf="erroAgenda">
-        {{ erroAgenda }} <button type="button" class="btn-acao btn-editar" (click)="carregarAgendamentos()">Tentar novamente</button>
+        {{ erroAgenda }}
+        <button
+          type="button"
+          class="btn-acao btn-editar"
+          (click)="carregarAgendamentos()"
+        >
+          Tentar novamente
+        </button>
       </div>
-      <div class="form-card reagendamento-card" *ngIf="reservaReagendada" role="region" aria-label="Reagendar atendimento">
+      <div
+        class="form-card reagendamento-card"
+        *ngIf="reservaReagendada"
+        role="region"
+        aria-label="Reagendar atendimento"
+      >
         <div class="reagendamento-cabecalho">
           <div>
             <span class="reagendamento-eyebrow">ALTERAR RESERVA</span>
             <h3 class="form-titulo">Reagendar atendimento</h3>
-            <p class="reagendamento-resumo"><strong>{{ reservaReagendada.cliente?.nome }}</strong> · {{ reservaReagendada.dataHora | date:'dd/MM/yyyy HH:mm' }}</p>
-            <p class="reagendamento-resumo">{{ reservaReagendada.servico?.nome }} · {{ reservaReagendada.barbeiro?.nome }}</p>
+            <p class="reagendamento-resumo">
+              <strong>{{ reservaReagendada.cliente?.nome }}</strong> · {{
+              reservaReagendada.dataHora | date:'dd/MM/yyyy HH:mm' }}
+            </p>
+            <p class="reagendamento-resumo">
+              {{ reservaReagendada.servico?.nome }} · {{
+              reservaReagendada.barbeiro?.nome }}
+            </p>
           </div>
-          <button type="button" class="btn-acao btn-editar" (click)="fecharReagendamento()" [disabled]="enviandoReagendamento">Fechar</button>
+          <button
+            type="button"
+            class="btn-acao btn-editar"
+            (click)="fecharReagendamento()"
+            [disabled]="enviandoReagendamento"
+          >
+            Fechar
+          </button>
         </div>
-        <p class="reagendamento-aviso">Escolha o novo atendimento. A reserva anterior será cancelada somente se a nova for confirmada pelo sistema.</p>
-        <section class="reagendamento-contato" *ngIf="propostaReagendamento as proposta; else semContatoReagendamento">
+        <p class="reagendamento-aviso">
+          Escolha o novo atendimento. A reserva anterior será cancelada somente
+          se a nova for confirmada pelo sistema.
+        </p>
+        <section
+          class="reagendamento-contato"
+          *ngIf="propostaReagendamento as proposta; else semContatoReagendamento"
+        >
           <strong>Combine uma nova data com o cliente</strong>
           <p class="reagendamento-texto">{{ proposta.mensagem }}</p>
-          <div class="reagendamento-contato-acoes"><a class="btn-acao btn-whatsapp-reagendamento" [href]="proposta.url" target="_blank" rel="noopener noreferrer">Combinar data pelo WhatsApp</a></div>
+          <div class="reagendamento-contato-acoes">
+            <a
+              class="btn-acao btn-whatsapp-reagendamento"
+              [href]="proposta.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Combinar data pelo WhatsApp</a
+            >
+          </div>
           <small>O envio é manual e não altera a reserva original.</small>
         </section>
-        <ng-template #semContatoReagendamento><p class="reagendamento-aviso">Telefone do cliente indisponível ou inválido para contato pelo WhatsApp.</p></ng-template>
-        <p role="status" *ngIf="carregandoReagendamento">Carregando catálogo…</p>
+        <ng-template #semContatoReagendamento
+          ><p class="reagendamento-aviso">
+            Telefone do cliente indisponível ou inválido para contato pelo
+            WhatsApp.
+          </p></ng-template
+        >
+        <p role="status" *ngIf="carregandoReagendamento">
+          Carregando catálogo…
+        </p>
         <div class="reagendamento-campos">
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Profissional de destino</mat-label>
-            <mat-select [(ngModel)]="reagendamentoForm.barbeiroId" (selectionChange)="consultarReagendamento()" [disabled]="carregandoReagendamento || enviandoReagendamento || !isAdmin()">
-              <mat-option *ngFor="let b of profissionaisReagendamento" [value]="b.id">{{ b.nome }}</mat-option>
+            <mat-select
+              [(ngModel)]="reagendamentoForm.barbeiroId"
+              (selectionChange)="consultarReagendamento()"
+              [disabled]="carregandoReagendamento || enviandoReagendamento || !isAdmin()"
+            >
+              <mat-option
+                *ngFor="let b of profissionaisReagendamento"
+                [value]="b.id"
+                >{{ b.nome }}</mat-option
+              >
             </mat-select>
           </mat-form-field>
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Serviço de destino</mat-label>
-            <mat-select [(ngModel)]="reagendamentoForm.servicoId" (selectionChange)="consultarReagendamento()" [disabled]="carregandoReagendamento || enviandoReagendamento">
-              <mat-option *ngFor="let s of servicosReagendamento" [value]="s.id">{{ s.nome }} · {{ s.duracaoMinutos }} min · R$ {{ s.preco | number:'1.2-2' }}</mat-option>
+            <mat-select
+              [(ngModel)]="reagendamentoForm.servicoId"
+              (selectionChange)="consultarReagendamento()"
+              [disabled]="carregandoReagendamento || enviandoReagendamento"
+            >
+              <mat-option *ngFor="let s of servicosReagendamento" [value]="s.id"
+                >{{ s.nome }} · {{ s.duracaoMinutos }} min · R$ {{ s.preco |
+                number:'1.2-2' }}</mat-option
+              >
             </mat-select>
           </mat-form-field>
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Nova data</mat-label>
-            <input matInput [matDatepicker]="pickerReagendar" [min]="hojeReagendamento" [(ngModel)]="reagendamentoForm.data" (dateChange)="consultarReagendamento()" [disabled]="enviandoReagendamento" readonly (click)="pickerReagendar.open()">
-            <mat-datepicker-toggle matIconSuffix [for]="pickerReagendar"></mat-datepicker-toggle>
+            <input
+              matInput
+              [matDatepicker]="pickerReagendar"
+              [min]="hojeReagendamento"
+              [(ngModel)]="reagendamentoForm.data"
+              (dateChange)="consultarReagendamento()"
+              [disabled]="enviandoReagendamento"
+              readonly
+              (click)="pickerReagendar.open()"
+            />
+            <mat-datepicker-toggle
+              matIconSuffix
+              [for]="pickerReagendar"
+            ></mat-datepicker-toggle>
             <mat-datepicker #pickerReagendar></mat-datepicker>
           </mat-form-field>
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Novo horário</mat-label>
-            <mat-select [(ngModel)]="reagendamentoForm.horario" [disabled]="consultandoReagendamento || enviandoReagendamento || !horariosReagendamento.length">
-              <mat-option *ngFor="let h of horariosReagendamento" [value]="h">{{ h.substring(0,5) }}</mat-option>
+            <mat-select
+              [(ngModel)]="reagendamentoForm.horario"
+              [disabled]="consultandoReagendamento || enviandoReagendamento || !horariosReagendamento.length"
+            >
+              <mat-option *ngFor="let h of horariosReagendamento" [value]="h"
+                >{{ h.substring(0,5) }}</mat-option
+              >
             </mat-select>
-            <mat-hint *ngIf="consultandoReagendamento">Consultando agenda…</mat-hint>
+            <mat-hint *ngIf="consultandoReagendamento"
+              >Consultando agenda…</mat-hint
+            >
           </mat-form-field>
         </div>
-        <p *ngIf="!consultandoReagendamento && !horariosReagendamento.length && reagendamentoForm.data && reagendamentoForm.servicoId && reagendamentoForm.barbeiroId && !erroReagendamento">Nenhum horário disponível nesta data.</p>
-        <div class="agenda-mensagem agenda-erro" role="alert" *ngIf="erroReagendamento">
+        <p
+          *ngIf="!consultandoReagendamento && !horariosReagendamento.length && reagendamentoForm.data && reagendamentoForm.servicoId && reagendamentoForm.barbeiroId && !erroReagendamento"
+        >
+          Nenhum horário disponível nesta data.
+        </p>
+        <div
+          class="agenda-mensagem agenda-erro"
+          role="alert"
+          *ngIf="erroReagendamento"
+        >
           {{ erroReagendamento }}
-          <button type="button" class="btn-acao btn-editar" *ngIf="!profissionaisReagendamento.length || !servicosReagendamento.length" (click)="carregarCatalogoReagendamento()">Recarregar catálogo</button>
-          <button type="button" class="btn-acao btn-editar" *ngIf="profissionaisReagendamento.length && servicosReagendamento.length && reagendamentoForm.data" (click)="consultarReagendamento()">Atualizar horários</button>
+          <button
+            type="button"
+            class="btn-acao btn-editar"
+            *ngIf="!profissionaisReagendamento.length || !servicosReagendamento.length"
+            (click)="carregarCatalogoReagendamento()"
+          >
+            Recarregar catálogo
+          </button>
+          <button
+            type="button"
+            class="btn-acao btn-editar"
+            *ngIf="profissionaisReagendamento.length && servicosReagendamento.length && reagendamentoForm.data"
+            (click)="consultarReagendamento()"
+          >
+            Atualizar horários
+          </button>
         </div>
         <div class="form-acoes">
-          <button type="button" class="btn-admin btn-liberar" (click)="confirmarReagendamento()" [disabled]="enviandoReagendamento || consultandoReagendamento || !reagendamentoForm.horario">
-            {{ enviandoReagendamento ? 'CONFIRMANDO…' : 'CONFIRMAR REAGENDAMENTO' }}
+          <button
+            type="button"
+            class="btn-admin btn-liberar"
+            (click)="confirmarReagendamento()"
+            [disabled]="enviandoReagendamento || consultandoReagendamento || !reagendamentoForm.horario"
+          >
+            {{ enviandoReagendamento ? 'CONFIRMANDO…' : 'CONFIRMAR
+            REAGENDAMENTO' }}
           </button>
-          <button type="button" class="btn-admin btn-cancelar-form" (click)="fecharReagendamento()" [disabled]="enviandoReagendamento">VOLTAR</button>
+          <button
+            type="button"
+            class="btn-admin btn-cancelar-form"
+            (click)="fecharReagendamento()"
+            [disabled]="enviandoReagendamento"
+          >
+            VOLTAR
+          </button>
         </div>
       </div>
       <div class="agendamentos-layout">
         <div class="col-calendario">
           <div class="calendario-card">
             <div class="calendario-header">
-              <button type="button" class="cal-nav" aria-label="Mês anterior" (click)="mesAnterior()">‹</button>
+              <button
+                type="button"
+                class="cal-nav"
+                aria-label="Mês anterior"
+                (click)="mesAnterior()"
+              >
+                ‹
+              </button>
               <span class="cal-mes-ano">{{ nomeMes }} {{ anoAtual }}</span>
-              <button type="button" class="cal-nav" aria-label="Próximo mês" (click)="proximoMes()">›</button>
+              <button
+                type="button"
+                class="cal-nav"
+                aria-label="Próximo mês"
+                (click)="proximoMes()"
+              >
+                ›
+              </button>
             </div>
             <div class="calendario-dias-semana">
-              <span *ngFor="let d of ['D','S','T','Q','Q','S','S']">{{ d }}</span>
+              <span *ngFor="let d of ['D','S','T','Q','Q','S','S']"
+                >{{ d }}</span
+              >
             </div>
             <div class="calendario-grid">
-              <div *ngFor="let dia of diasCalendario" class="cal-dia" [class.vazio]="!dia"
-                [class.hoje]="dia && isHoje(dia)" [class.selecionado]="dia && isSelecionado(dia)"
-                [class.tem-agendamento]="dia && temAgendamento(dia)" [attr.role]="dia ? 'button' : null" [attr.tabindex]="dia ? 0 : null" [attr.aria-label]="dia ? dia + ' de ' + nomeMes + ' de ' + anoAtual : null" [attr.aria-pressed]="dia ? isSelecionado(dia) : null" (keydown.enter)="dia && selecionarDia(dia)" (keydown.space)="$event.preventDefault(); dia && selecionarDia(dia)" (click)="dia && selecionarDia(dia)">
+              <div
+                *ngFor="let dia of diasCalendario"
+                class="cal-dia"
+                [class.vazio]="!dia"
+                [class.hoje]="dia && isHoje(dia)"
+                [class.selecionado]="dia && isSelecionado(dia)"
+                [class.tem-agendamento]="dia && temAgendamento(dia)"
+                [attr.role]="dia ? 'button' : null"
+                [attr.tabindex]="dia ? 0 : null"
+                [attr.aria-label]="dia ? dia + ' de ' + nomeMes + ' de ' + anoAtual : null"
+                [attr.aria-pressed]="dia ? isSelecionado(dia) : null"
+                (keydown.enter)="dia && selecionarDia(dia)"
+                (keydown.space)="$event.preventDefault(); dia && selecionarDia(dia)"
+                (click)="dia && selecionarDia(dia)"
+              >
                 <span *ngIf="dia">{{ dia }}</span>
                 <div *ngIf="dia && temAgendamento(dia)" class="cal-dot"></div>
               </div>
@@ -175,39 +550,86 @@
           </p>
         </div>
         <div class="col-lista">
-          <div class="agenda-resumo" *ngIf="!carregando && !erroAgenda"><div><span>Data selecionada</span><strong>{{ dataSelecionada | date:'dd/MM/yyyy' }}</strong></div><div><span>Registros</span><strong>{{ agendamentosFiltrados.length }}</strong></div></div>
+          <div class="agenda-resumo" *ngIf="!carregando && !erroAgenda">
+            <div>
+              <span>Data selecionada</span
+              ><strong>{{ dataSelecionada | date:'dd/MM/yyyy' }}</strong>
+            </div>
+            <div>
+              <span>Registros</span
+              ><strong>{{ agendamentosFiltrados.length }}</strong>
+            </div>
+          </div>
           <p *ngIf="carregando" class="empty-msg">Carregando agenda…</p>
-          <p *ngIf="!carregando && !erroAgenda && agendamentosFiltrados.length === 0" class="empty-msg lista-vazia">
-            Nenhum agendamento nesta data<br><span>Selecione outro dia no calendário para consultar a agenda.</span>
+          <p
+            *ngIf="!carregando && !erroAgenda && agendamentosFiltrados.length === 0"
+            class="empty-msg lista-vazia"
+          >
+            Nenhum agendamento nesta data<br /><span
+              >Selecione outro dia no calendário para consultar a agenda.</span
+            >
           </p>
-          <div *ngIf="!carregando && agendamentosFiltrados.length > 0" class="agendamentos-list">
-            <div *ngFor="let ag of agendamentosFiltrados" class="agendamento-card">
-              <div class="ag-horario-badge">{{ ag.dataHora | date:'HH:mm' }}</div>
+          <div
+            *ngIf="!carregando && agendamentosFiltrados.length > 0"
+            class="agendamentos-list"
+          >
+            <div
+              *ngFor="let ag of agendamentosFiltrados"
+              class="agendamento-card"
+            >
+              <div class="ag-horario-badge">
+                {{ ag.dataHora | date:'HH:mm' }}
+              </div>
               <div class="ag-info">
                 <p class="ag-cliente">{{ ag.cliente?.nome }}</p>
-                <p class="ag-detalhe">{{ ag.servico?.nome }} · {{ ag.barbeiro?.nome }}</p>
+                <p class="ag-detalhe">
+                  {{ ag.servico?.nome }} · {{ ag.barbeiro?.nome }}
+                </p>
               </div>
               <div class="ag-contato-cliente">
-                <p class="ag-telefone">{{ ag.cliente?.telefone || 'Telefone não informado' }}</p>
-                <a *ngIf="linkWhatsAppCliente(ag.cliente?.telefone) as url" class="ag-whatsapp-cliente"
-                   [href]="url" target="_blank" rel="noopener noreferrer"
-                   [attr.aria-label]="'Abrir WhatsApp de ' + (ag.cliente?.nome || 'cliente') + ' (nova aba)'"
-                   title="Conversar pelo WhatsApp">
+                <p class="ag-telefone">
+                  {{ ag.cliente?.telefone || 'Telefone não informado' }}
+                </p>
+                <a
+                  *ngIf="linkWhatsAppCliente($safeNavigationMigration(ag.cliente?.telefone)) as url"
+                  class="ag-whatsapp-cliente"
+                  [href]="url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-label]="'Abrir WhatsApp de ' + (ag.cliente?.nome || 'cliente') + ' (nova aba)'"
+                  title="Conversar pelo WhatsApp"
+                >
                   <!-- WhatsApp: Bootstrap Icons (MIT); licença já incluída no projeto. -->
                   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-    <path fill="currentColor" d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
-  </svg>
+                    <path
+                      fill="currentColor"
+                      d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"
+                    />
+                  </svg>
                   <span>WhatsApp</span>
                 </a>
               </div>
               <div class="ag-acoes">
-                <span class="ag-status" [class.cancelado]="ag.status === 'CANCELADO'">
+                <span
+                  class="ag-status"
+                  [class.cancelado]="ag.status === 'CANCELADO'"
+                >
                   {{ ag.status }}
                 </span>
-                <button *ngIf="ag.status !== 'CANCELADO'" class="btn-acao btn-cancelar-ag" (click)="cancelar(ag.id)" [disabled]="cancelandoId !== null || enviandoReagendamento">
+                <button
+                  *ngIf="ag.status !== 'CANCELADO'"
+                  class="btn-acao btn-cancelar-ag"
+                  (click)="cancelar(ag.id)"
+                  [disabled]="cancelandoId !== null || enviandoReagendamento"
+                >
                   Cancelar
                 </button>
-                <button *ngIf="ag.status !== 'CANCELADO'" class="btn-acao btn-reagendar" (click)="reagendar(ag)" [disabled]="cancelandoId !== null || enviandoReagendamento">
+                <button
+                  *ngIf="ag.status !== 'CANCELADO'"
+                  class="btn-acao btn-reagendar"
+                  (click)="reagendar(ag)"
+                  [disabled]="cancelandoId !== null || enviandoReagendamento"
+                >
                   Reagendar
                 </button>
               </div>
@@ -217,457 +639,819 @@
       </div>
     </section>
     <!-- PROFISSIONAIS -->
-    <section *ngIf="secaoAtiva === 'profissionais'" class="secao-profissionais secao-operacional">
+    <section
+      *ngIf="secaoAtiva === 'profissionais'"
+      class="secao-profissionais secao-operacional"
+    >
       <div class="secao-titulo">
-        <div class="section-heading"><h2>Profissionais</h2><p>Gerencie a equipe, a disponibilidade e as contas de acesso.</p></div>
+        <div class="section-heading">
+          <h2>Profissionais</h2>
+          <p>Gerencie a equipe, a disponibilidade e as contas de acesso.</p>
+        </div>
         <div class="linha-dec"></div>
       </div>
       <div class="equipe-grid" *ngIf="isAdmin()">
-      <!-- GERENCIAMENTO DE BARBEIROS -->
-      <div class="equipe-grupo">
-        <div class="equipe-cabecalho"><h3>Barbeiros</h3><p>Profissionais disponíveis para atendimento.</p></div>
-        <div class="notificacao-toast" *ngIf="notificacaoBarbeiro">
-          {{ notificacaoBarbeiro }}
-        </div>
-        <div class="form-card admin-form-grid">
-          <h3 class="form-titulo">
-            {{ barbeiroEditando ? 'Editar Barbeiro' : 'Novo Barbeiro' }}
-          </h3>
-          <mat-form-field appearance="outline" class="full-width admin-span-all">
-            <mat-label>Nome completo</mat-label>
-            <input matInput [(ngModel)]="barbeiroForm.nome" placeholder="Ex: Francisco Silva">
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Telefone</mat-label>
-            <input matInput [(ngModel)]="barbeiroForm.telefone" placeholder="Ex: (86) 99999-9999">
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Estado do profissional</mat-label>
-            <mat-select [(ngModel)]="barbeiroForm.ativo">
-              <mat-option [value]="true">Ativo</mat-option>
-              <mat-option [value]="false">Inativo</mat-option>
-            </mat-select>
-          </mat-form-field>
-          <div class="form-acoes">
-            <button class="btn-admin btn-liberar" (click)="salvarBarbeiro()">
-              {{ barbeiroEditando ? 'Salvar alterações' : 'Cadastrar barbeiro' }}
-            </button>
-            <button *ngIf="barbeiroEditando" class="btn-admin btn-cancelar-form"
-              (click)="cancelarEdicaoBarbeiro()">
-              CANCELAR
-            </button>
+        <!-- GERENCIAMENTO DE BARBEIROS -->
+        <div class="equipe-grupo">
+          <div class="equipe-cabecalho">
+            <h3>Barbeiros</h3>
+            <p>Profissionais disponíveis para atendimento.</p>
           </div>
-        </div>
-        <!-- LISTA DE BARBEIROS -->
-        <div class="lista-resultado" *ngIf="barbeirosAdmin.length > 0">
-          <div class="admin-registros-cabecalho"><h3>Barbeiros cadastrados</h3><span>{{ barbeirosAdmin.length }} registros</span></div>
-          <div *ngFor="let barbeiro of barbeirosAdmin" class="agendamento-card"
-            [class.servico-inativo]="!barbeiro.ativo">
-            <div class="ag-horario-badge"
-              [class.vermelho-badge]="!barbeiro.ativo"
-              [class.verde-badge]="barbeiro.ativo">
-              <span class="prof-avatar-badge">
-                {{ barbeiro.nome.charAt(0).toUpperCase() }}
-              </span>
+          <div class="notificacao-toast" *ngIf="notificacaoBarbeiro">
+            {{ notificacaoBarbeiro }}
+          </div>
+          <div class="form-card admin-form-grid">
+            <h3 class="form-titulo">
+              {{ barbeiroEditando ? 'Editar Barbeiro' : 'Novo Barbeiro' }}
+            </h3>
+            <mat-form-field
+              appearance="outline"
+              class="full-width admin-span-all"
+            >
+              <mat-label>Nome completo</mat-label>
+              <input
+                matInput
+                [(ngModel)]="barbeiroForm.nome"
+                placeholder="Ex: Francisco Silva"
+              />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Telefone</mat-label>
+              <input
+                matInput
+                [(ngModel)]="barbeiroForm.telefone"
+                placeholder="Ex: (86) 99999-9999"
+              />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Estado do profissional</mat-label>
+              <mat-select [(ngModel)]="barbeiroForm.ativo">
+                <mat-option [value]="true">Ativo</mat-option>
+                <mat-option [value]="false">Inativo</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <div class="form-acoes">
+              <button class="btn-admin btn-liberar" (click)="salvarBarbeiro()">
+                {{ barbeiroEditando ? 'Salvar alterações' : 'Cadastrar barbeiro'
+                }}
+              </button>
+              <button
+                *ngIf="barbeiroEditando"
+                class="btn-admin btn-cancelar-form"
+                (click)="cancelarEdicaoBarbeiro()"
+              >
+                CANCELAR
+              </button>
             </div>
-            <div class="ag-info">
-              <p class="ag-cliente">{{ barbeiro.nome }}</p>
-              <p class="ag-detalhe">{{ barbeiro.telefone || 'Telefone não informado' }}</p>
+          </div>
+          <!-- LISTA DE BARBEIROS -->
+          <div class="lista-resultado" *ngIf="barbeirosAdmin.length > 0">
+            <div class="admin-registros-cabecalho">
+              <h3>Barbeiros cadastrados</h3>
+              <span>{{ barbeirosAdmin.length }} registros</span>
             </div>
-            <div class="ag-acoes">
-              <span class="ag-status" [class.cancelado]="!barbeiro.ativo">
-                {{ barbeiro.ativo ? 'ATIVO' : 'INATIVO' }}
-              </span>
-              <div class="servico-botoes">
-                <button class="btn-acao btn-editar" (click)="editarBarbeiro(barbeiro)">
-                  Editar
-                </button>
-                <button class="btn-acao btn-toggle"
-                  [class.btn-ativar]="!barbeiro.ativo"
-                  [class.btn-desativar]="barbeiro.ativo"
-                  (click)="toggleBarbeiro(barbeiro)">
-                  {{ barbeiro.ativo ? 'Desativar' : 'Ativar' }}
-                </button>
+            <div
+              *ngFor="let barbeiro of barbeirosAdmin"
+              class="agendamento-card"
+              [class.servico-inativo]="!barbeiro.ativo"
+            >
+              <div
+                class="ag-horario-badge"
+                [class.vermelho-badge]="!barbeiro.ativo"
+                [class.verde-badge]="barbeiro.ativo"
+              >
+                <span class="prof-avatar-badge">
+                  {{ barbeiro.nome.charAt(0).toUpperCase() }}
+                </span>
+              </div>
+              <div class="ag-info">
+                <p class="ag-cliente">{{ barbeiro.nome }}</p>
+                <p class="ag-detalhe">
+                  {{ barbeiro.telefone || 'Telefone não informado' }}
+                </p>
+              </div>
+              <div class="ag-acoes">
+                <span class="ag-status" [class.cancelado]="!barbeiro.ativo">
+                  {{ barbeiro.ativo ? 'ATIVO' : 'INATIVO' }}
+                </span>
+                <div class="servico-botoes">
+                  <button
+                    class="btn-acao btn-editar"
+                    (click)="editarBarbeiro(barbeiro)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    class="btn-acao btn-toggle"
+                    [class.btn-ativar]="!barbeiro.ativo"
+                    [class.btn-desativar]="barbeiro.ativo"
+                    (click)="toggleBarbeiro(barbeiro)"
+                  >
+                    {{ barbeiro.ativo ? 'Desativar' : 'Ativar' }}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
+          <p *ngIf="barbeirosAdmin.length === 0" class="empty-msg">
+            Nenhum barbeiro cadastrado.
+          </p>
         </div>
-        <p *ngIf="barbeirosAdmin.length === 0" class="empty-msg">
-          Nenhum barbeiro cadastrado.
-        </p>
-      </div>
-      <!-- GERENCIAMENTO DE FUNCIONÁRIOS -->
-      <div class="equipe-grupo">
-      <div class="equipe-cabecalho"><h3>Funcionários</h3><p>Contas de acesso associadas a um barbeiro.</p></div>
-      <div class="notificacao-toast" *ngIf="notificacaoFuncionario">
-        {{ notificacaoFuncionario }}
-      </div>
-      <div class="form-card admin-form-grid">
-        <h3 class="form-titulo">
-          {{ funcionarioEditando ? 'Editar Funcionário' : 'Novo Funcionário' }}
-        </h3>
-        <mat-form-field appearance="outline" class="full-width admin-span-all">
-          <mat-label>Nome completo</mat-label>
-          <input matInput [(ngModel)]="funcionarioForm.nome" placeholder="Ex: Francisco Silva">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Barbeiro associado</mat-label>
-          <mat-select [(ngModel)]="funcionarioForm.barbeiroId">
-            <mat-option *ngFor="let barbeiro of barbeiros" [value]="barbeiro.id" [disabled]="barbeiro.ativo === false">
-              {{ barbeiro.nome }}{{ barbeiro.ativo === false ? ' (inativo)' : '' }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Usuário (login)</mat-label>
-          <input matInput [(ngModel)]="funcionarioForm.usuario" placeholder="Ex: francisco"
-            [disabled]="!!funcionarioEditando">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width admin-span-all">
-          <mat-label>{{ funcionarioEditando ? 'Nova senha (deixe em branco para manter)' : 'Senha' }}</mat-label>
-          <input matInput type="password" [(ngModel)]="funcionarioForm.senha" placeholder="Mínimo 6 caracteres">
-        </mat-form-field>
-        <div class="form-acoes">
-          <button class="btn-admin btn-liberar" (click)="salvarFuncionario()">
-            {{ funcionarioEditando ? 'Salvar alterações' : 'Cadastrar funcionário' }}
-          </button>
-          <button *ngIf="funcionarioEditando" class="btn-admin btn-cancelar-form"
-            (click)="cancelarEdicaoFuncionario()">
-            CANCELAR
-          </button>
-        </div>
-      </div>
-      <!-- LISTA DE FUNCIONÁRIOS -->
-      <div class="lista-resultado" *ngIf="funcionarios.length > 0">
-        <div class="admin-registros-cabecalho"><h3>Funcionários cadastrados</h3><span>{{ funcionarios.length }} registros</span></div>
-        <div *ngFor="let f of funcionarios" class="agendamento-card" [class.servico-inativo]="!f.ativo">
-          <div class="ag-horario-badge" [class.vermelho-badge]="!f.ativo" [class.verde-badge]="f.ativo">
-            <span class="prof-avatar-badge">{{ f.nome.charAt(0).toUpperCase() }}</span>
+        <!-- GERENCIAMENTO DE FUNCIONÁRIOS -->
+        <div class="equipe-grupo">
+          <div class="equipe-cabecalho">
+            <h3>Funcionários</h3>
+            <p>Contas de acesso associadas a um barbeiro.</p>
           </div>
-          <div class="ag-info">
-            <p class="ag-cliente">{{ f.nome }}</p>
-            <p class="ag-detalhe">Login: {{ f.usuario }}</p>
+          <div class="notificacao-toast" *ngIf="notificacaoFuncionario">
+            {{ notificacaoFuncionario }}
           </div>
-          <div class="ag-acoes">
-            <span class="ag-status" [class.cancelado]="!f.ativo">
-              {{ f.ativo ? 'ATIVO' : 'PAUSADO' }}
-            </span>
-            <div class="servico-botoes">
-              <button class="btn-acao btn-editar" (click)="editarFuncionario(f)">Editar</button>
-              <button class="btn-acao btn-toggle" [class.btn-ativar]="!f.ativo" [class.btn-desativar]="f.ativo"
-                (click)="toggleFuncionario(f)">
-                {{ f.ativo ? 'Pausar' : 'Reativar' }}
+          <div class="form-card admin-form-grid">
+            <h3 class="form-titulo">
+              {{ funcionarioEditando ? 'Editar Funcionário' : 'Novo Funcionário'
+              }}
+            </h3>
+            <mat-form-field
+              appearance="outline"
+              class="full-width admin-span-all"
+            >
+              <mat-label>Nome completo</mat-label>
+              <input
+                matInput
+                [(ngModel)]="funcionarioForm.nome"
+                placeholder="Ex: Francisco Silva"
+              />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Barbeiro associado</mat-label>
+              <mat-select [(ngModel)]="funcionarioForm.barbeiroId">
+                <mat-option
+                  *ngFor="let barbeiro of barbeiros"
+                  [value]="barbeiro.id"
+                  [disabled]="barbeiro.ativo === false"
+                >
+                  {{ barbeiro.nome }}{{ barbeiro.ativo === false ? ' (inativo)'
+                  : '' }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Usuário (login)</mat-label>
+              <input
+                matInput
+                [(ngModel)]="funcionarioForm.usuario"
+                placeholder="Ex: francisco"
+                [disabled]="!!funcionarioEditando"
+              />
+            </mat-form-field>
+            <mat-form-field
+              appearance="outline"
+              class="full-width admin-span-all"
+            >
+              <mat-label
+                >{{ funcionarioEditando ? 'Nova senha (deixe em branco para
+                manter)' : 'Senha' }}</mat-label
+              >
+              <input
+                matInput
+                type="password"
+                [(ngModel)]="funcionarioForm.senha"
+                placeholder="Mínimo 6 caracteres"
+              />
+            </mat-form-field>
+            <div class="form-acoes">
+              <button
+                class="btn-admin btn-liberar"
+                (click)="salvarFuncionario()"
+              >
+                {{ funcionarioEditando ? 'Salvar alterações' : 'Cadastrar
+                funcionário' }}
               </button>
-              <button class="btn-acao btn-remover" (click)="deletarFuncionario(f)">Remover</button>
+              <button
+                *ngIf="funcionarioEditando"
+                class="btn-admin btn-cancelar-form"
+                (click)="cancelarEdicaoFuncionario()"
+              >
+                CANCELAR
+              </button>
             </div>
           </div>
+          <!-- LISTA DE FUNCIONÁRIOS -->
+          <div class="lista-resultado" *ngIf="funcionarios.length > 0">
+            <div class="admin-registros-cabecalho">
+              <h3>Funcionários cadastrados</h3>
+              <span>{{ funcionarios.length }} registros</span>
+            </div>
+            <div
+              *ngFor="let f of funcionarios"
+              class="agendamento-card"
+              [class.servico-inativo]="!f.ativo"
+            >
+              <div
+                class="ag-horario-badge"
+                [class.vermelho-badge]="!f.ativo"
+                [class.verde-badge]="f.ativo"
+              >
+                <span class="prof-avatar-badge"
+                  >{{ f.nome.charAt(0).toUpperCase() }}</span
+                >
+              </div>
+              <div class="ag-info">
+                <p class="ag-cliente">{{ f.nome }}</p>
+                <p class="ag-detalhe">Login: {{ f.usuario }}</p>
+              </div>
+              <div class="ag-acoes">
+                <span class="ag-status" [class.cancelado]="!f.ativo">
+                  {{ f.ativo ? 'ATIVO' : 'PAUSADO' }}
+                </span>
+                <div class="servico-botoes">
+                  <button
+                    class="btn-acao btn-editar"
+                    (click)="editarFuncionario(f)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    class="btn-acao btn-toggle"
+                    [class.btn-ativar]="!f.ativo"
+                    [class.btn-desativar]="f.ativo"
+                    (click)="toggleFuncionario(f)"
+                  >
+                    {{ f.ativo ? 'Pausar' : 'Reativar' }}
+                  </button>
+                  <button
+                    class="btn-acao btn-remover"
+                    (click)="deletarFuncionario(f)"
+                  >
+                    Remover
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p *ngIf="funcionarios.length === 0" class="empty-msg">
+            Nenhum funcionário cadastrado.
+          </p>
         </div>
-      </div>
-      <p *ngIf="funcionarios.length === 0" class="empty-msg">
-        Nenhum funcionário cadastrado.
-      </p>
-      </div>
       </div>
     </section>
     <!-- BLOQUEIOS -->
-    <section *ngIf="secaoAtiva === 'bloqueios'" class="secao-operacional secao-bloqueios">
+    <section
+      *ngIf="secaoAtiva === 'bloqueios'"
+      class="secao-operacional secao-bloqueios"
+    >
       <div class="secao-titulo">
-        <div class="section-heading"><h2>Bloqueios</h2><p>Organize indisponibilidades e acompanhe os clientes afetados.</p></div>
+        <div class="section-heading">
+          <h2>Bloqueios</h2>
+          <p>Organize indisponibilidades e acompanhe os clientes afetados.</p>
+        </div>
         <div class="linha-dec"></div>
       </div>
-      <div class="admin-workspace" >
+      <div class="admin-workspace">
         <div class="admin-editor">
-      <div class="form-card admin-form-grid">
-        <h3 class="form-titulo">Novo bloqueio</h3>
-        <p class="admin-form-intro">Selecione o profissional e o período. Confira os agendamentos afetados antes de confirmar.</p>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Barbeiro</mat-label>
-          <mat-select [(ngModel)]="bloqueioForm.barbeiroId" (selectionChange)="invalidarPreviaBloqueio()" [disabled]="ocupacaoBloqueio">
-            <mat-option *ngFor="let barbeiro of barbeiros" [value]="barbeiro.id">
-              {{ barbeiro.nome }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Data</mat-label>
-          <input matInput [matDatepicker]="pickerBloqueio" [min]="hojeOperacional" [(ngModel)]="bloqueioForm.data"
-            (dateChange)="invalidarPreviaBloqueio(); carregarBloqueios()" [disabled]="ocupacaoBloqueio">
-          <mat-datepicker-toggle matIconSuffix [for]="pickerBloqueio"></mat-datepicker-toggle>
-          <mat-datepicker #pickerBloqueio></mat-datepicker>
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width admin-span-all">
-          <mat-label>Modalidade</mat-label>
-          <mat-select [(ngModel)]="bloqueioForm.modalidade" (selectionChange)="invalidarPreviaBloqueio()" [disabled]="ocupacaoBloqueio">
-            <mat-option value="HORARIO">Horário específico</mat-option>
-            <mat-option value="TURNO">Turno</mat-option>
-            <mat-option value="DIA_INTEIRO">Dia inteiro (08:00–19:00)</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <ng-container *ngIf="bloqueioForm.modalidade === 'HORARIO'">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Início</mat-label>
-            <mat-select [(ngModel)]="bloqueioForm.inicio" (selectionChange)="invalidarPreviaBloqueio()" [disabled]="ocupacaoBloqueio">
-              <mat-option *ngFor="let h of horariosBloqueio" [value]="h">{{ h }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Fim (exclusivo)</mat-label>
-            <mat-select [(ngModel)]="bloqueioForm.fim" (selectionChange)="invalidarPreviaBloqueio()" [disabled]="ocupacaoBloqueio">
-              <mat-option *ngFor="let h of horariosBloqueioFim" [value]="h"
-                [disabled]="h <= bloqueioForm.inicio">{{ h }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </ng-container>
-        <mat-form-field appearance="outline" class="full-width"
-          *ngIf="bloqueioForm.modalidade === 'TURNO'">
-          <mat-label>Turno</mat-label>
-          <mat-select [(ngModel)]="bloqueioForm.turno" (selectionChange)="invalidarPreviaBloqueio()" [disabled]="ocupacaoBloqueio">
-            <mat-option value="MANHA">Manhã (08:00–12:00)</mat-option>
-            <mat-option value="TARDE">Tarde (12:00–19:00)</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width admin-span-all">
-          <mat-label>Motivo (opcional)</mat-label>
-          <input matInput [(ngModel)]="bloqueioForm.motivo" (ngModelChange)="invalidarPreviaBloqueio()" [disabled]="ocupacaoBloqueio" placeholder="Ex.: manutenção">
-        </mat-form-field>
-        <button class="btn-admin btn-bloquear" (click)="visualizarAfetados()" [disabled]="ocupacaoBloqueio">
-          {{ ocupacaoBloqueio ? 'Processando…' : 'Verificar agendamentos afetados' }}
-        </button>
-      </div>
+          <div class="form-card admin-form-grid">
+            <h3 class="form-titulo">Novo bloqueio</h3>
+            <p class="admin-form-intro">
+              Selecione o profissional e o período. Confira os agendamentos
+              afetados antes de confirmar.
+            </p>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Barbeiro</mat-label>
+              <mat-select
+                [(ngModel)]="bloqueioForm.barbeiroId"
+                (selectionChange)="invalidarPreviaBloqueio()"
+                [disabled]="ocupacaoBloqueio"
+              >
+                <mat-option
+                  *ngFor="let barbeiro of barbeiros"
+                  [value]="barbeiro.id"
+                >
+                  {{ barbeiro.nome }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Data</mat-label>
+              <input
+                matInput
+                [matDatepicker]="pickerBloqueio"
+                [min]="hojeOperacional"
+                [(ngModel)]="bloqueioForm.data"
+                (dateChange)="invalidarPreviaBloqueio(); carregarBloqueios()"
+                [disabled]="ocupacaoBloqueio"
+              />
+              <mat-datepicker-toggle
+                matIconSuffix
+                [for]="pickerBloqueio"
+              ></mat-datepicker-toggle>
+              <mat-datepicker #pickerBloqueio></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field
+              appearance="outline"
+              class="full-width admin-span-all"
+            >
+              <mat-label>Modalidade</mat-label>
+              <mat-select
+                [(ngModel)]="bloqueioForm.modalidade"
+                (selectionChange)="invalidarPreviaBloqueio()"
+                [disabled]="ocupacaoBloqueio"
+              >
+                <mat-option value="HORARIO">Horário específico</mat-option>
+                <mat-option value="TURNO">Turno</mat-option>
+                <mat-option value="DIA_INTEIRO"
+                  >Dia inteiro (08:00–19:00)</mat-option
+                >
+              </mat-select>
+            </mat-form-field>
+            <ng-container *ngIf="bloqueioForm.modalidade === 'HORARIO'">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Início</mat-label>
+                <mat-select
+                  [(ngModel)]="bloqueioForm.inicio"
+                  (selectionChange)="invalidarPreviaBloqueio()"
+                  [disabled]="ocupacaoBloqueio"
+                >
+                  <mat-option *ngFor="let h of horariosBloqueio" [value]="h"
+                    >{{ h }}</mat-option
+                  >
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Fim (exclusivo)</mat-label>
+                <mat-select
+                  [(ngModel)]="bloqueioForm.fim"
+                  (selectionChange)="invalidarPreviaBloqueio()"
+                  [disabled]="ocupacaoBloqueio"
+                >
+                  <mat-option
+                    *ngFor="let h of horariosBloqueioFim"
+                    [value]="h"
+                    [disabled]="h <= bloqueioForm.inicio"
+                    >{{ h }}</mat-option
+                  >
+                </mat-select>
+              </mat-form-field>
+            </ng-container>
+            <mat-form-field
+              appearance="outline"
+              class="full-width"
+              *ngIf="bloqueioForm.modalidade === 'TURNO'"
+            >
+              <mat-label>Turno</mat-label>
+              <mat-select
+                [(ngModel)]="bloqueioForm.turno"
+                (selectionChange)="invalidarPreviaBloqueio()"
+                [disabled]="ocupacaoBloqueio"
+              >
+                <mat-option value="MANHA">Manhã (08:00–12:00)</mat-option>
+                <mat-option value="TARDE">Tarde (12:00–19:00)</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field
+              appearance="outline"
+              class="full-width admin-span-all"
+            >
+              <mat-label>Motivo (opcional)</mat-label>
+              <input
+                matInput
+                [(ngModel)]="bloqueioForm.motivo"
+                (ngModelChange)="invalidarPreviaBloqueio()"
+                [disabled]="ocupacaoBloqueio"
+                placeholder="Ex.: manutenção"
+              />
+            </mat-form-field>
+            <button
+              class="btn-admin btn-bloquear"
+              (click)="visualizarAfetados()"
+              [disabled]="ocupacaoBloqueio"
+            >
+              {{ ocupacaoBloqueio ? 'Processando…' : 'Verificar agendamentos
+              afetados' }}
+            </button>
+          </div>
         </div>
         <div class="admin-registros">
-          <div class="admin-registros-cabecalho"><h3>Controle de bloqueios</h3><span>Histórico e acompanhamento</span></div>
-      <p *ngIf="mensagemBloqueio" class="mensagem-bloqueio">{{ mensagemBloqueio }}</p>
-      <div *ngIf="previaConfirmada && previaBloqueios.length > 0" class="lista-resultado">
-        <h3 class="lista-titulo vermelho">Agendamentos que serão afetados</h3>
-        <article *ngFor="let ag of previaBloqueios" class="agendamento-card">
-          <div class="ag-info">
-            <p class="ag-cliente">{{ ag.nomeCliente }}</p>
-            <p class="ag-detalhe">
-              {{ ag.dataHoraOriginal | date:'dd/MM/yyyy HH:mm' }} · {{ ag.servico }}
-            </p>
+          <div class="admin-registros-cabecalho">
+            <h3>Controle de bloqueios</h3>
+            <span>Histórico e acompanhamento</span>
           </div>
-        </article>
-        <button class="btn-admin btn-bloquear" (click)="criarBloqueio()" [disabled]="ocupacaoBloqueio">
-          Confirmar bloqueio
-        </button>
-      </div>
-      <div *ngIf="previaConfirmada && previaBloqueios.length === 0"
-        class="lista-resultado">
-        <p>Nenhum agendamento será afetado; ainda é possível confirmar o bloqueio.</p>
-        <button class="btn-admin btn-bloquear" (click)="criarBloqueio()" [disabled]="ocupacaoBloqueio">Confirmar bloqueio</button>
-      </div>
-      <div *ngIf="contatosBloqueio.length > 0" class="lista-resultado">
-        <h3 class="lista-titulo vermelho">Clientes para contato manual</h3>
-        <article *ngFor="let ag of contatosBloqueio" class="agendamento-card">
-          <div class="ag-info">
-            <p class="ag-cliente">{{ ag.nomeCliente }}</p>
-            <p class="ag-detalhe">
-              {{ ag.dataHoraOriginal | date:'dd/MM/yyyy HH:mm' }} · {{ ag.servico }}
-            </p>
-            <p class="ag-detalhe">{{ nomeStatusContato(ag.statusContato) }}</p>
+          <p *ngIf="mensagemBloqueio" class="mensagem-bloqueio">
+            {{ mensagemBloqueio }}
+          </p>
+          <div
+            *ngIf="previaConfirmada && previaBloqueios.length > 0"
+            class="lista-resultado"
+          >
+            <h3 class="lista-titulo vermelho">
+              Agendamentos que serão afetados
+            </h3>
+            <article
+              *ngFor="let ag of previaBloqueios"
+              class="agendamento-card"
+            >
+              <div class="ag-info">
+                <p class="ag-cliente">{{ ag.nomeCliente }}</p>
+                <p class="ag-detalhe">
+                  {{ ag.dataHoraOriginal | date:'dd/MM/yyyy HH:mm' }} · {{
+                  ag.servico }}
+                </p>
+              </div>
+            </article>
+            <button
+              class="btn-admin btn-bloquear"
+              (click)="criarBloqueio()"
+              [disabled]="ocupacaoBloqueio"
+            >
+              Confirmar bloqueio
+            </button>
           </div>
-          <div class="ag-acoes">
-            <button class="btn-acao btn-editar" (click)="abrirWhatsApp(ag)">Abrir WhatsApp</button>
-            <button class="btn-acao btn-editar"
-              (click)="atualizarContato(ag, 'REAGENDADO')">Registrar contato: reagendado</button>
-            <button class="btn-acao btn-remover"
-              (click)="atualizarContato(ag, 'CANCELADO')">Registrar contato: cancelado</button>
-          </div>
-        </article>
-      </div>
-      <button *ngIf="bloqueioForm.data" class="btn-acao btn-editar" (click)="verHistorico()" [disabled]="ocupacaoBloqueio">
-        Ver histórico completo
-      </button>
-      <div *ngIf="bloqueios.length > 0" class="lista-resultado">
-        <h3 class="lista-titulo vermelho">Bloqueios nesta data</h3>
-        <article *ngFor="let b of bloqueios" class="agendamento-card">
-          <div class="ag-info">
-            <p class="ag-cliente">{{ nomeBarbeiro(b.barbeiroId) }}</p>
-            <p class="ag-detalhe">
-              {{ b.horario ? (b.horario | slice:0:5) : 'Dia inteiro' }}
-              <span *ngIf="b.fimHorario">–{{ b.fimHorario | slice:0:5 }}</span>
-              · {{ b.motivo || 'Sem motivo' }}
+          <div
+            *ngIf="previaConfirmada && previaBloqueios.length === 0"
+            class="lista-resultado"
+          >
+            <p>
+              Nenhum agendamento será afetado; ainda é possível confirmar o
+              bloqueio.
             </p>
+            <button
+              class="btn-admin btn-bloquear"
+              (click)="criarBloqueio()"
+              [disabled]="ocupacaoBloqueio"
+            >
+              Confirmar bloqueio
+            </button>
           </div>
-          <div class="ag-acoes"><button class="btn-acao btn-editar" (click)="consultarContatosBloqueio(b.id!)">Acompanhamento</button><button class="btn-acao btn-remover" (click)="deletarBloqueio(b.id!)">Remover</button></div>
-        </article>
-      </div>
-      <p *ngIf="bloqueios.length === 0 && bloqueioForm.data" class="empty-msg">
-        Nenhum bloqueio para esta data.
-      </p>
-      <div *ngIf="!bloqueioForm.data && historicoBloqueios.length > 0" class="lista-resultado">
-        <h3 class="lista-titulo vermelho">Histórico de bloqueios</h3>
-        <article *ngFor="let b of historicoBloqueios" class="agendamento-card">
-          <div class="ag-info">
-            <p class="ag-cliente">
-              {{ b.data | date:'dd/MM/yyyy' }} · {{ nomeBarbeiro(b.barbeiroId) }}
-            </p>
-            <p class="ag-detalhe">
-              {{ b.horario ? (b.horario | slice:0:5) : 'Dia inteiro' }}
-              <span *ngIf="b.fimHorario">–{{ b.fimHorario | slice:0:5 }}</span>
-              · {{ b.motivo || 'Sem motivo' }}
-            </p>
+          <div *ngIf="contatosBloqueio.length > 0" class="lista-resultado">
+            <h3 class="lista-titulo vermelho">Clientes para contato manual</h3>
+            <article
+              *ngFor="let ag of contatosBloqueio"
+              class="agendamento-card"
+            >
+              <div class="ag-info">
+                <p class="ag-cliente">{{ ag.nomeCliente }}</p>
+                <p class="ag-detalhe">
+                  {{ ag.dataHoraOriginal | date:'dd/MM/yyyy HH:mm' }} · {{
+                  ag.servico }}
+                </p>
+                <p class="ag-detalhe">
+                  {{ nomeStatusContato(ag.statusContato) }}
+                </p>
+              </div>
+              <div class="ag-acoes">
+                <button class="btn-acao btn-editar" (click)="abrirWhatsApp(ag)">
+                  Abrir WhatsApp
+                </button>
+                <button
+                  class="btn-acao btn-editar"
+                  (click)="atualizarContato(ag, 'REAGENDADO')"
+                >
+                  Registrar contato: reagendado
+                </button>
+                <button
+                  class="btn-acao btn-remover"
+                  (click)="atualizarContato(ag, 'CANCELADO')"
+                >
+                  Registrar contato: cancelado
+                </button>
+              </div>
+            </article>
           </div>
-          <div class="ag-acoes"><button class="btn-acao btn-editar" (click)="consultarContatosBloqueio(b.id!)">Acompanhamento</button><button class="btn-acao btn-remover" (click)="deletarBloqueio(b.id!)">Remover</button></div>
-        </article>
-      </div>
-      <p *ngIf="!bloqueioForm.data && historicoBloqueios.length === 0" class="empty-msg">
-        Nenhum bloqueio registrado.
-      </p>
+          <button
+            *ngIf="bloqueioForm.data"
+            class="btn-acao btn-editar"
+            (click)="verHistorico()"
+            [disabled]="ocupacaoBloqueio"
+          >
+            Ver histórico completo
+          </button>
+          <div *ngIf="bloqueios.length > 0" class="lista-resultado">
+            <h3 class="lista-titulo vermelho">Bloqueios nesta data</h3>
+            <article *ngFor="let b of bloqueios" class="agendamento-card">
+              <div class="ag-info">
+                <p class="ag-cliente">{{ nomeBarbeiro(b.barbeiroId) }}</p>
+                <p class="ag-detalhe">
+                  {{ b.horario ? (b.horario | slice:0:5) : 'Dia inteiro' }}
+                  <span *ngIf="b.fimHorario"
+                    >–{{ b.fimHorario | slice:0:5 }}</span
+                  >
+                  · {{ b.motivo || 'Sem motivo' }}
+                </p>
+              </div>
+              <div class="ag-acoes">
+                <button
+                  class="btn-acao btn-editar"
+                  (click)="consultarContatosBloqueio(b.id!)"
+                >
+                  Acompanhamento</button
+                ><button
+                  class="btn-acao btn-remover"
+                  (click)="deletarBloqueio(b.id!)"
+                >
+                  Remover
+                </button>
+              </div>
+            </article>
+          </div>
+          <p
+            *ngIf="bloqueios.length === 0 && bloqueioForm.data"
+            class="empty-msg"
+          >
+            Nenhum bloqueio para esta data.
+          </p>
+          <div
+            *ngIf="!bloqueioForm.data && historicoBloqueios.length > 0"
+            class="lista-resultado"
+          >
+            <h3 class="lista-titulo vermelho">Histórico de bloqueios</h3>
+            <article
+              *ngFor="let b of historicoBloqueios"
+              class="agendamento-card"
+            >
+              <div class="ag-info">
+                <p class="ag-cliente">
+                  {{ b.data | date:'dd/MM/yyyy' }} · {{
+                  nomeBarbeiro(b.barbeiroId) }}
+                </p>
+                <p class="ag-detalhe">
+                  {{ b.horario ? (b.horario | slice:0:5) : 'Dia inteiro' }}
+                  <span *ngIf="b.fimHorario"
+                    >–{{ b.fimHorario | slice:0:5 }}</span
+                  >
+                  · {{ b.motivo || 'Sem motivo' }}
+                </p>
+              </div>
+              <div class="ag-acoes">
+                <button
+                  class="btn-acao btn-editar"
+                  (click)="consultarContatosBloqueio(b.id!)"
+                >
+                  Acompanhamento</button
+                ><button
+                  class="btn-acao btn-remover"
+                  (click)="deletarBloqueio(b.id!)"
+                >
+                  Remover
+                </button>
+              </div>
+            </article>
+          </div>
+          <p
+            *ngIf="!bloqueioForm.data && historicoBloqueios.length === 0"
+            class="empty-msg"
+          >
+            Nenhum bloqueio registrado.
+          </p>
         </div>
       </div>
     </section>
     <!-- LIBERAÇÃO -->
-    <section *ngIf="secaoAtiva === 'liberacao'" class="secao-operacional secao-liberacao">
+    <section
+      *ngIf="secaoAtiva === 'liberacao'"
+      class="secao-operacional secao-liberacao"
+    >
       <div class="secao-titulo">
-        <div class="section-heading"><h2>Liberações</h2><p>Consulte e gerencie exceções ao expediente regular.</p></div>
+        <div class="section-heading">
+          <h2>Liberações</h2>
+          <p>Consulte e gerencie exceções ao expediente regular.</p>
+        </div>
         <div class="linha-dec"></div>
       </div>
-      <p *ngIf="!isAdmin()" class="agenda-mensagem">Você pode consultar as liberações do seu profissional, mas somente administradores podem criar ou remover exceções.</p>
-      <div class="admin-workspace" [class.admin-workspace-consulta]="!isAdmin()" >
+      <p *ngIf="!isAdmin()" class="agenda-mensagem">
+        Você pode consultar as liberações do seu profissional, mas somente
+        administradores podem criar ou remover exceções.
+      </p>
+      <div
+        class="admin-workspace"
+        [class.admin-workspace-consulta]="!isAdmin()"
+      >
         <div class="admin-editor" *ngIf="isAdmin()">
-      <div class="form-card admin-form-grid" *ngIf="isAdmin()">
-        <h3 class="form-titulo">Nova liberação</h3>
-        <p class="admin-form-intro">Cadastre uma exceção ao expediente regular.</p>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Barbeiro</mat-label>
-          <mat-select [(ngModel)]="diaDisponivelForm.barbeiroId"
-            (selectionChange)="carregarDiasDisponiveis()">
-            <mat-option *ngFor="let barbeiro of barbeiros" [value]="barbeiro.id">
-              {{ barbeiro.nome }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
-        <div *ngIf="!isAdmin()" class="full-width">
-          <p>
-            <strong>Barbeiro:</strong>
-            {{ barbeiroDoFuncionario?.nome || 'Carregando...' }}
-          </p>
-        </div>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Data</mat-label>
-          <input matInput [matDatepicker]="pickerDiaDisponivel" [min]="hojeOperacional"
-            [(ngModel)]="diaDisponivelForm.data"
-            (dateChange)="carregarDiasDisponiveis()">
-          <mat-datepicker-toggle matIconSuffix [for]="pickerDiaDisponivel">
-          </mat-datepicker-toggle>
-          <mat-datepicker #pickerDiaDisponivel></mat-datepicker>
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Horário</mat-label>
-          <mat-select [(ngModel)]="diaDisponivelForm.horario">
-            <mat-option [value]="null">Dia inteiro</mat-option>
-            <mat-option *ngFor="let h of horariosBloqueio" [value]="h">
-              {{ h }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width admin-span-all">
-          <mat-label>Motivo (opcional)</mat-label>
-          <input matInput [(ngModel)]="diaDisponivelForm.motivo"
-            placeholder="Ex: Plantão, Evento...">
-        </mat-form-field>
-        <p class="reagendamento-aviso">O expediente semanal já é liberado automaticamente. Use esta opção somente para horários ou dias excepcionais.</p>
-        <button class="btn-admin btn-liberar" (click)="criarDiaDisponivel()" [disabled]="salvandoLiberacao">
-          {{ salvandoLiberacao ? 'SALVANDO…' : 'LIBERAR DIA' }}
-        </button>
-      </div>
-        </div>
-        <div class="admin-registros">
-          <div class="admin-registros-cabecalho"><h3>Liberações especiais</h3><span>{{ diasDisponiveis.length }} registros</span></div>
-      <p *ngIf="mensagemLiberacao" class="agenda-mensagem" role="status">{{ mensagemLiberacao }}</p>
-      <div *ngIf="diasDisponiveis.length > 0" class="lista-resultado">
-        <div *ngFor="let d of diasDisponiveis" class="agendamento-card">
-          <div class="ag-horario-badge verde-badge">
-            {{ d.data | date:'dd/MM' }}{{ d.horario ? ' · ' + d.horario.substring(0,5) : '' }}
-          </div>
-          <div class="ag-info">
-            <p class="ag-cliente">{{ nomeBarbeiro(d.barbeiroId) }}</p>
-            <p class="ag-detalhe">{{ d.horario ? 'Horário específico' : 'Dia inteiro' }} · {{ d.motivo || 'Sem motivo' }}</p>
-          </div>
-          <div class="ag-acoes">
-            <button *ngIf="isAdmin()" class="btn-acao btn-remover" (click)="deletarDiaDisponivel(d.id)">
-              Remover
+          <div class="form-card admin-form-grid" *ngIf="isAdmin()">
+            <h3 class="form-titulo">Nova liberação</h3>
+            <p class="admin-form-intro">
+              Cadastre uma exceção ao expediente regular.
+            </p>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Barbeiro</mat-label>
+              <mat-select
+                [(ngModel)]="diaDisponivelForm.barbeiroId"
+                (selectionChange)="carregarDiasDisponiveis()"
+              >
+                <mat-option
+                  *ngFor="let barbeiro of barbeiros"
+                  [value]="barbeiro.id"
+                >
+                  {{ barbeiro.nome }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <div *ngIf="!isAdmin()" class="full-width">
+              <p>
+                <strong>Barbeiro:</strong>
+                {{ barbeiroDoFuncionario?.nome || 'Carregando...' }}
+              </p>
+            </div>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Data</mat-label>
+              <input
+                matInput
+                [matDatepicker]="pickerDiaDisponivel"
+                [min]="hojeOperacional"
+                [(ngModel)]="diaDisponivelForm.data"
+                (dateChange)="carregarDiasDisponiveis()"
+              />
+              <mat-datepicker-toggle matIconSuffix [for]="pickerDiaDisponivel">
+              </mat-datepicker-toggle>
+              <mat-datepicker #pickerDiaDisponivel></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Horário</mat-label>
+              <mat-select [(ngModel)]="diaDisponivelForm.horario">
+                <mat-option [value]="null">Dia inteiro</mat-option>
+                <mat-option *ngFor="let h of horariosBloqueio" [value]="h">
+                  {{ h }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field
+              appearance="outline"
+              class="full-width admin-span-all"
+            >
+              <mat-label>Motivo (opcional)</mat-label>
+              <input
+                matInput
+                [(ngModel)]="diaDisponivelForm.motivo"
+                placeholder="Ex: Plantão, Evento..."
+              />
+            </mat-form-field>
+            <p class="reagendamento-aviso">
+              O expediente semanal já é liberado automaticamente. Use esta opção
+              somente para horários ou dias excepcionais.
+            </p>
+            <button
+              class="btn-admin btn-liberar"
+              (click)="criarDiaDisponivel()"
+              [disabled]="salvandoLiberacao"
+            >
+              {{ salvandoLiberacao ? 'SALVANDO…' : 'LIBERAR DIA' }}
             </button>
           </div>
         </div>
-      </div>
-      <p *ngIf="diasDisponiveis.length === 0 && (!isAdmin() || diaDisponivelForm.barbeiroId)" class="empty-msg">
-        Nenhuma liberação especial cadastrada.
-      </p>
+        <div class="admin-registros">
+          <div class="admin-registros-cabecalho">
+            <h3>Liberações especiais</h3>
+            <span>{{ diasDisponiveis.length }} registros</span>
+          </div>
+          <p *ngIf="mensagemLiberacao" class="agenda-mensagem" role="status">
+            {{ mensagemLiberacao }}
+          </p>
+          <div *ngIf="diasDisponiveis.length > 0" class="lista-resultado">
+            <div *ngFor="let d of diasDisponiveis" class="agendamento-card">
+              <div class="ag-horario-badge verde-badge">
+                {{ d.data | date:'dd/MM' }}{{ d.horario ? ' · ' +
+                d.horario.substring(0,5) : '' }}
+              </div>
+              <div class="ag-info">
+                <p class="ag-cliente">{{ nomeBarbeiro(d.barbeiroId) }}</p>
+                <p class="ag-detalhe">
+                  {{ d.horario ? 'Horário específico' : 'Dia inteiro' }} · {{
+                  d.motivo || 'Sem motivo' }}
+                </p>
+              </div>
+              <div class="ag-acoes">
+                <button
+                  *ngIf="isAdmin()"
+                  class="btn-acao btn-remover"
+                  (click)="deletarDiaDisponivel(d.id)"
+                >
+                  Remover
+                </button>
+              </div>
+            </div>
+          </div>
+          <p
+            *ngIf="diasDisponiveis.length === 0 && (!isAdmin() || diaDisponivelForm.barbeiroId)"
+            class="empty-msg"
+          >
+            Nenhuma liberação especial cadastrada.
+          </p>
         </div>
       </div>
     </section>
     <!-- SERVIÇOS -->
-    <section *ngIf="secaoAtiva === 'servicos'" class="secao-operacional secao-servicos">
+    <section
+      *ngIf="secaoAtiva === 'servicos'"
+      class="secao-operacional secao-servicos"
+    >
       <div class="secao-titulo">
-        <div class="section-heading"><h2>Serviços</h2><p>Mantenha o catálogo, os valores e a duração dos atendimentos.</p></div>
+        <div class="section-heading">
+          <h2>Serviços</h2>
+          <p>Mantenha o catálogo, os valores e a duração dos atendimentos.</p>
+        </div>
         <div class="linha-dec"></div>
       </div>
-      <div class="notificacao-toast" *ngIf="notificacao">
-        {{ notificacao }}
-      </div>
-      <div class="admin-workspace" >
+      <div class="notificacao-toast" *ngIf="notificacao">{{ notificacao }}</div>
+      <div class="admin-workspace">
         <div class="admin-editor">
-      <div class="form-card admin-form-grid">
-        <h3 class="form-titulo">{{ servicoEditando ? 'Editar Serviço' : 'Novo Serviço' }}</h3>
-        <mat-form-field appearance="outline" class="full-width admin-span-all">
-          <mat-label>Nome do serviço</mat-label>
-          <input matInput [(ngModel)]="servicoForm.nome" placeholder="Ex: Corte degradê">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Preço (R$)</mat-label>
-          <input matInput type="number" [(ngModel)]="servicoForm.preco"
-            placeholder="Ex: 35.00" step="0.01">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Duração (minutos)</mat-label>
-          <input matInput type="number" [(ngModel)]="servicoForm.duracaoMinutos" min="1" max="660" step="1" required>
-        </mat-form-field>
-        <div class="form-acoes">
-          <button class="btn-admin btn-liberar" (click)="salvarServico()">
-            {{ servicoEditando ? 'Salvar alterações' : 'Adicionar serviço' }}
-          </button>
-          <button *ngIf="servicoEditando" class="btn-admin btn-cancelar-form"
-            (click)="cancelarEdicao()">
-            CANCELAR
-          </button>
-        </div>
-      </div>
-        </div>
-        <div class="admin-registros">
-          <div class="admin-registros-cabecalho"><h3>Catálogo de serviços</h3><span>{{ servicos.length }} registros</span></div>
-      <div class="lista-resultado" *ngIf="servicos.length > 0">
-        <div *ngFor="let s of servicos" class="agendamento-card"
-          [class.servico-inativo]="!s.ativo">
-          <div class="ag-horario-badge"
-            [class.vermelho-badge]="!s.ativo"
-            [class.verde-badge]="s.ativo">
-            R$ {{ s.preco | number:'1.2-2' }}
-          </div>
-          <div class="ag-info">
-            <p class="ag-cliente">{{ s.nome }}</p><p class="ag-detalhe">{{ s.duracaoMinutos }} min</p>
-          </div>
-          <div class="ag-acoes">
-            <span class="ag-status" [class.cancelado]="!s.ativo">
-              {{ s.ativo ? 'ATIVO' : 'INATIVO' }}
-            </span>
-            <div class="servico-botoes">
-              <button class="btn-acao btn-editar" (click)="editarServico(s)">Editar</button>
-              <button class="btn-acao btn-toggle"
-                [class.btn-ativar]="!s.ativo"
-                [class.btn-desativar]="s.ativo"
-                (click)="toggleServico(s)">
-                {{ s.ativo ? 'Desativar' : 'Ativar' }}
+          <div class="form-card admin-form-grid">
+            <h3 class="form-titulo">
+              {{ servicoEditando ? 'Editar Serviço' : 'Novo Serviço' }}
+            </h3>
+            <mat-form-field
+              appearance="outline"
+              class="full-width admin-span-all"
+            >
+              <mat-label>Nome do serviço</mat-label>
+              <input
+                matInput
+                [(ngModel)]="servicoForm.nome"
+                placeholder="Ex: Corte degradê"
+              />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Preço (R$)</mat-label>
+              <input
+                matInput
+                type="number"
+                [(ngModel)]="servicoForm.preco"
+                placeholder="Ex: 35.00"
+                step="0.01"
+              />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Duração (minutos)</mat-label>
+              <input
+                matInput
+                type="number"
+                [(ngModel)]="servicoForm.duracaoMinutos"
+                min="1"
+                max="660"
+                step="1"
+                required
+              />
+            </mat-form-field>
+            <div class="form-acoes">
+              <button class="btn-admin btn-liberar" (click)="salvarServico()">
+                {{ servicoEditando ? 'Salvar alterações' : 'Adicionar serviço'
+                }}
+              </button>
+              <button
+                *ngIf="servicoEditando"
+                class="btn-admin btn-cancelar-form"
+                (click)="cancelarEdicao()"
+              >
+                CANCELAR
               </button>
             </div>
           </div>
         </div>
-      </div>
-      <p *ngIf="servicos.length === 0" class="empty-msg">
-        Nenhum serviço cadastrado.
-      </p>
+        <div class="admin-registros">
+          <div class="admin-registros-cabecalho">
+            <h3>Catálogo de serviços</h3>
+            <span>{{ servicos.length }} registros</span>
+          </div>
+          <div class="lista-resultado" *ngIf="servicos.length > 0">
+            <div
+              *ngFor="let s of servicos"
+              class="agendamento-card"
+              [class.servico-inativo]="!s.ativo"
+            >
+              <div
+                class="ag-horario-badge"
+                [class.vermelho-badge]="!s.ativo"
+                [class.verde-badge]="s.ativo"
+              >
+                R$ {{ s.preco | number:'1.2-2' }}
+              </div>
+              <div class="ag-info">
+                <p class="ag-cliente">{{ s.nome }}</p>
+                <p class="ag-detalhe">{{ s.duracaoMinutos }} min</p>
+              </div>
+              <div class="ag-acoes">
+                <span class="ag-status" [class.cancelado]="!s.ativo">
+                  {{ s.ativo ? 'ATIVO' : 'INATIVO' }}
+                </span>
+                <div class="servico-botoes">
+                  <button
+                    class="btn-acao btn-editar"
+                    (click)="editarServico(s)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    class="btn-acao btn-toggle"
+                    [class.btn-ativar]="!s.ativo"
+                    [class.btn-desativar]="s.ativo"
+                    (click)="toggleServico(s)"
+                  >
+                    {{ s.ativo ? 'Desativar' : 'Ativar' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p *ngIf="servicos.length === 0" class="empty-msg">
+            Nenhum serviço cadastrado.
+          </p>
         </div>
       </div>
     </section>

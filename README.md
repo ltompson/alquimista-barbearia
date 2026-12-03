@@ -34,7 +34,7 @@ flowchart LR
 
 | Camada | Tecnologias |
 | --- | --- |
-| Frontend | Angular 21, TypeScript, Angular Material, RxJS |
+| Frontend | Angular 22, TypeScript, Angular Material, RxJS |
 | Backend | Java 17, Spring Boot 4, Spring MVC |
 | Persistência | PostgreSQL, Spring Data JPA, Hibernate |
 | Autenticação | Spring Security, JWT, BCrypt |

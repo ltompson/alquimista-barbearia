@@ -1,14 +1,13 @@
-
 import {
   BloqueioService,
   Bloqueio,
   BloqueioRequest,
   AgendamentoAfetado,
   ModalidadeBloqueio,
-  StatusContatoBloqueio
-} from '../../services/bloqueio';
+  StatusContatoBloqueio,
+} from "../../services/bloqueio";
 
-import { MatSelectModule } from '@angular/material/select';
+import { MatSelectModule } from "@angular/material/select";
 
 import {
   Component,
@@ -16,54 +15,49 @@ import {
   DestroyRef,
   ChangeDetectorRef,
   LOCALE_ID,
-  inject
-} from '@angular/core';
+  inject,
+  ChangeDetectionStrategy,
+} from "@angular/core";
 
-import { CommonModule, registerLocaleData } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatDatepickerModule } from '@angular/material/datepicker';
+import { CommonModule, registerLocaleData } from "@angular/common";
+import { FormsModule } from "@angular/forms";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { MatDatepickerModule } from "@angular/material/datepicker";
 
-import {
-  MatNativeDateModule,
-  MAT_DATE_LOCALE
-} from '@angular/material/core';
+import { MatNativeDateModule, MAT_DATE_LOCALE } from "@angular/material/core";
 
-import { AgendamentoService } from '../../services/agendamento';
-import localePt from '@angular/common/locales/pt';
-import { Router } from '@angular/router';
-import { ThemeService } from '../../services/theme.service';
-import { AuthService } from '../../services/auth.service';
-import { DiaDisponivelService } from '../../services/dia-disponivel.service';
-import { MatIconModule } from '@angular/material/icon';
-import { forkJoin, Subscription } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AgendamentoService } from "../../services/agendamento";
+import localePt from "@angular/common/locales/pt";
+import { Router } from "@angular/router";
+import { ThemeService } from "../../services/theme.service";
+import { AuthService } from "../../services/auth.service";
+import { DiaDisponivelService } from "../../services/dia-disponivel.service";
+import { MatIconModule } from "@angular/material/icon";
+import { forkJoin, Subscription } from "rxjs";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
-import {
-  ServicoService,
-  Servico
-} from '../../services/servico.service';
+import { ServicoService, Servico } from "../../services/servico.service";
 
 import {
   BarbeiroService,
   Barbeiro,
   BarbeiroAdmin,
   BarbeiroCadastro,
-  BarbeiroAtualizacao
-} from '../../services/barbeiro.service';
+  BarbeiroAtualizacao,
+} from "../../services/barbeiro.service";
 
 import {
   FuncionarioService,
-  Funcionario
-} from '../../services/funcionario.service';
+  Funcionario,
+} from "../../services/funcionario.service";
 
-import { Notificacoes } from './notificacoes';
+import { Notificacoes } from "./notificacoes";
 
 registerLocaleData(localePt);
 
 @Component({
-  selector: 'app-admin',
+  selector: "app-admin",
   imports: [
     CommonModule,
     FormsModule,
@@ -73,26 +67,26 @@ registerLocaleData(localePt);
     MatNativeDateModule,
     MatSelectModule,
     MatIconModule,
-    Notificacoes
+    Notificacoes,
   ],
-  templateUrl: './admin.html',
-  styleUrls: ['./admin.css', './admin-operacional.css'],
+  templateUrl: "./admin.html",
+  styleUrls: ["./admin.css", "./admin-operacional.css"],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
-    { provide: LOCALE_ID, useValue: 'pt-BR' },
-    { provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }
-  ]
+    { provide: LOCALE_ID, useValue: "pt-BR" },
+    { provide: MAT_DATE_LOCALE, useValue: "pt-BR" },
+  ],
 })
 export class Admin implements OnInit {
-
   private themeService = inject(ThemeService);
   private destroyRef = inject(DestroyRef);
 
-  secaoAtiva = 'agendamentos';
+  secaoAtiva = "agendamentos";
   agendamentos: any[] = [];
   agendamentosFiltrados: any[] = [];
   carregando = true;
-  erroAgenda = '';
-  mensagemAgenda = '';
+  erroAgenda = "";
+  mensagemAgenda = "";
   cancelandoId: number | null = null;
   dataSelecionada: Date = new Date();
   hojeOperacional = new Date();
@@ -106,7 +100,7 @@ export class Admin implements OnInit {
     private router: Router,
     private servicoService: ServicoService,
     private barbeiroService: BarbeiroService,
-    private funcionarioService: FuncionarioService
+    private funcionarioService: FuncionarioService,
   ) {}
 
   get temaEscuro(): boolean {
@@ -122,9 +116,18 @@ export class Admin implements OnInit {
   diasCalendario: (number | null)[] = [];
 
   nomesMeses = [
-    'Janeiro', 'Fevereiro', 'Março', 'Abril',
-    'Maio', 'Junho', 'Julho', 'Agosto',
-    'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro",
   ];
 
   get nomeMes(): string {
@@ -132,17 +135,9 @@ export class Admin implements OnInit {
   }
 
   gerarCalendario() {
-    const primeiroDia = new Date(
-      this.anoAtual,
-      this.mesAtual,
-      1
-    ).getDay();
+    const primeiroDia = new Date(this.anoAtual, this.mesAtual, 1).getDay();
 
-    const totalDias = new Date(
-      this.anoAtual,
-      this.mesAtual + 1,
-      0
-    ).getDate();
+    const totalDias = new Date(this.anoAtual, this.mesAtual + 1, 0).getDate();
 
     this.diasCalendario = [];
 
@@ -180,9 +175,11 @@ export class Admin implements OnInit {
   isHoje(dia: number): boolean {
     const hoje = new Date();
 
-    return dia === hoje.getDate()
-      && this.mesAtual === hoje.getMonth()
-      && this.anoAtual === hoje.getFullYear();
+    return (
+      dia === hoje.getDate() &&
+      this.mesAtual === hoje.getMonth() &&
+      this.anoAtual === hoje.getFullYear()
+    );
   }
 
   isSelecionado(dia: number): boolean {
@@ -190,28 +187,28 @@ export class Admin implements OnInit {
 
     const d = new Date(this.dataSelecionada);
 
-    return dia === d.getDate()
-      && this.mesAtual === d.getMonth()
-      && this.anoAtual === d.getFullYear();
+    return (
+      dia === d.getDate() &&
+      this.mesAtual === d.getMonth() &&
+      this.anoAtual === d.getFullYear()
+    );
   }
 
   temAgendamento(dia: number): boolean {
-    return this.agendamentos.some(ag => {
+    return this.agendamentos.some((ag) => {
       const d = new Date(ag.dataHora);
 
-      return d.getDate() === dia
-        && d.getMonth() === this.mesAtual
-        && d.getFullYear() === this.anoAtual
-        && ag.status !== 'CANCELADO';
+      return (
+        d.getDate() === dia &&
+        d.getMonth() === this.mesAtual &&
+        d.getFullYear() === this.anoAtual &&
+        ag.status !== "CANCELADO"
+      );
     });
   }
 
   selecionarDia(dia: number) {
-    this.dataSelecionada = new Date(
-      this.anoAtual,
-      this.mesAtual,
-      dia
-    );
+    this.dataSelecionada = new Date(this.anoAtual, this.mesAtual, dia);
 
     this.filtrarPorData();
   }
@@ -235,14 +232,14 @@ export class Admin implements OnInit {
 
   carregarAgendamentos() {
     this.carregando = true;
-    this.erroAgenda = '';
+    this.erroAgenda = "";
 
     const barbeiroId = this.authService.getBarbeiroId();
 
     if (!this.isAdmin() && !barbeiroId) {
       this.agendamentos = [];
       this.agendamentosFiltrados = [];
-      this.erroAgenda = 'Seu usuário não possui profissional vinculado.';
+      this.erroAgenda = "Seu usuário não possui profissional vinculado.";
       this.carregando = false;
       return;
     }
@@ -258,12 +255,13 @@ export class Admin implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.erroAgenda = err.error?.erro ?? 'Não foi possível carregar a agenda.';
+        this.erroAgenda =
+          err.error?.erro ?? "Não foi possível carregar a agenda.";
         this.agendamentos = [];
         this.agendamentosFiltrados = [];
         this.carregando = false;
         this.cdr.detectChanges();
-      }
+      },
     });
   }
 
@@ -275,12 +273,14 @@ export class Admin implements OnInit {
 
     const dataSel = new Date(this.dataSelecionada);
 
-    this.agendamentosFiltrados = this.agendamentos.filter(ag => {
+    this.agendamentosFiltrados = this.agendamentos.filter((ag) => {
       const dataAg = new Date(ag.dataHora);
 
-      return dataAg.getFullYear() === dataSel.getFullYear()
-        && dataAg.getMonth() === dataSel.getMonth()
-        && dataAg.getDate() === dataSel.getDate();
+      return (
+        dataAg.getFullYear() === dataSel.getFullYear() &&
+        dataAg.getMonth() === dataSel.getMonth() &&
+        dataAg.getDate() === dataSel.getDate()
+      );
     });
 
     this.cdr.detectChanges();
@@ -294,17 +294,17 @@ export class Admin implements OnInit {
   bloqueioForm = {
     barbeiroId: null as number | null,
     data: null as Date | null,
-    modalidade: 'HORARIO' as ModalidadeBloqueio,
-    inicio: '08:00',
-    fim: '08:30',
-    turno: 'MANHA' as 'MANHA' | 'TARDE',
-    motivo: ''
+    modalidade: "HORARIO" as ModalidadeBloqueio,
+    inicio: "08:00",
+    fim: "08:30",
+    turno: "MANHA" as "MANHA" | "TARDE",
+    motivo: "",
   };
 
   previaBloqueios: AgendamentoAfetado[] = [];
   contatosBloqueio: AgendamentoAfetado[] = [];
   bloqueioCriadoId: number | null = null;
-  mensagemBloqueio = '';
+  mensagemBloqueio = "";
   ocupacaoBloqueio = false;
   previaConfirmada = false;
   private chavePreviaBloqueio: string | null = null;
@@ -312,36 +312,59 @@ export class Admin implements OnInit {
   private consultaContatosBloqueio?: Subscription;
 
   horariosBloqueio = [
-    '08:00', '08:30', '09:00', '09:30',
-    '10:00', '10:30', '11:00', '11:15', '11:30',
-    '12:00', '12:30', '13:00', '13:30',
-    '14:00', '14:30', '15:00', '15:30',
-    '16:00', '16:30', '17:00', '17:30',
-    '18:00', '18:15', '18:30'
+    "08:00",
+    "08:30",
+    "09:00",
+    "09:30",
+    "10:00",
+    "10:30",
+    "11:00",
+    "11:15",
+    "11:30",
+    "12:00",
+    "12:30",
+    "13:00",
+    "13:30",
+    "14:00",
+    "14:30",
+    "15:00",
+    "15:30",
+    "16:00",
+    "16:30",
+    "17:00",
+    "17:30",
+    "18:00",
+    "18:15",
+    "18:30",
   ];
 
-  horariosBloqueioFim = this.horariosBloqueio.filter(
-    h => h !== '08:00'
-  ).concat('11:45', '18:45', '19:00').sort();
+  horariosBloqueioFim = this.horariosBloqueio
+    .filter((h) => h !== "08:00")
+    .concat("11:45", "18:45", "19:00")
+    .sort();
 
   cancelar(id: number) {
     if (this.cancelandoId !== null || this.enviandoReagendamento) return;
-    if (!confirm('Deseja cancelar este agendamento?')) return;
+    if (!confirm("Deseja cancelar este agendamento?")) return;
     this.cancelandoId = id;
     this.contatoReagendamento = null;
-    this.mensagemAgenda = '';
-    this.agendamentoService.cancelar(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this.cancelandoId = null;
-        this.mensagemAgenda = 'Agendamento cancelado.';
-        this.carregarAgendamentos();
-      },
-      error: (err) => {
-        this.cancelandoId = null;
-        this.mensagemAgenda = err.error?.erro ?? 'Não foi possível cancelar o agendamento.';
-        this.cdr.markForCheck();
-      }
-    });
+    this.mensagemAgenda = "";
+    this.agendamentoService
+      .cancelar(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.cancelandoId = null;
+          this.mensagemAgenda = "Agendamento cancelado.";
+          this.carregarAgendamentos();
+        },
+        error: (err) => {
+          this.cancelandoId = null;
+          this.mensagemAgenda =
+            err.error?.erro ?? "Não foi possível cancelar o agendamento.";
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   carregarBloqueios() {
@@ -358,7 +381,7 @@ export class Admin implements OnInit {
         this.bloqueios = dados;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
@@ -368,7 +391,7 @@ export class Admin implements OnInit {
         this.historicoBloqueios = dados;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
@@ -386,7 +409,7 @@ export class Admin implements OnInit {
     this.previaConfirmada = false;
     this.previaBloqueios = [];
     this.ocupacaoBloqueio = false;
-    this.mensagemBloqueio = '';
+    this.mensagemBloqueio = "";
   }
 
   visualizarAfetados() {
@@ -394,14 +417,17 @@ export class Admin implements OnInit {
     this.invalidarPreviaBloqueio();
     const request = this.montarBloqueioRequest();
     if (!request) {
-      this.mensagemBloqueio = 'Preencha profissional, data e um intervalo válido.';
+      this.mensagemBloqueio =
+        "Preencha profissional, data e um intervalo válido.";
       return;
     }
     const chave = JSON.stringify(request);
     this.ocupacaoBloqueio = true;
-    this.consultaPreviaBloqueio = this.bloqueioService.previa(request)
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: afetados => {
+    this.consultaPreviaBloqueio = this.bloqueioService
+      .previa(request)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (afetados) => {
           this.ocupacaoBloqueio = false;
           if (JSON.stringify(this.montarBloqueioRequest()) !== chave) return;
           this.chavePreviaBloqueio = chave;
@@ -409,48 +435,66 @@ export class Admin implements OnInit {
           this.previaBloqueios = afetados;
           this.bloqueioCriadoId = null;
           this.contatosBloqueio = [];
-          this.mensagemBloqueio = 'Confira as reservas afetadas. Confirmar não cancela nem altera agendamentos.';
+          this.mensagemBloqueio =
+            "Confira as reservas afetadas. Confirmar não cancela nem altera agendamentos.";
           this.cdr.markForCheck();
         },
-        error: err => {
+        error: (err) => {
           this.ocupacaoBloqueio = false;
-          this.mensagemBloqueio = err.error?.erro ?? 'Falha ao consultar os agendamentos afetados.';
+          this.mensagemBloqueio =
+            err.error?.erro ?? "Falha ao consultar os agendamentos afetados.";
           this.cdr.markForCheck();
-        }
+        },
       });
   }
 
   criarBloqueio() {
     if (!this.isAdmin() || this.ocupacaoBloqueio) return;
     const request = this.montarBloqueioRequest();
-    if (!request || !this.previaConfirmada || this.chavePreviaBloqueio !== JSON.stringify(request)) {
+    if (
+      !request ||
+      !this.previaConfirmada ||
+      this.chavePreviaBloqueio !== JSON.stringify(request)
+    ) {
       this.invalidarPreviaBloqueio();
-      this.mensagemBloqueio = 'Verifique os agendamentos afetados novamente antes de confirmar.';
+      this.mensagemBloqueio =
+        "Verifique os agendamentos afetados novamente antes de confirmar.";
       return;
     }
-    if (!confirm('Criar este bloqueio? Os agendamentos existentes serão preservados.')) return;
+    if (
+      !confirm(
+        "Criar este bloqueio? Os agendamentos existentes serão preservados.",
+      )
+    )
+      return;
     this.ocupacaoBloqueio = true;
     this.previaConfirmada = false;
     this.chavePreviaBloqueio = null;
-    this.bloqueioService.criar(request).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: bloqueio => {
-        this.ocupacaoBloqueio = false;
-        this.bloqueioCriadoId = bloqueio.id ?? null;
-        this.contatosBloqueio = bloqueio.agendamentosAfetados ?? [];
-        this.previaBloqueios = [];
-        this.mensagemBloqueio = 'Bloqueio criado. Contate os clientes manualmente; abertura do WhatsApp não confirma envio.';
-        this.bloqueioForm.motivo = '';
-        this.carregarBloqueios();
-        this.carregarHistoricoBloqueios();
-        this.cdr.markForCheck();
-      },
-      error: err => {
-        this.ocupacaoBloqueio = false;
-        this.previaBloqueios = [];
-        this.mensagemBloqueio = err.error?.erro ?? 'Não foi possível criar o bloqueio. Verifique a prévia novamente.';
-        this.cdr.markForCheck();
-      }
-    });
+    this.bloqueioService
+      .criar(request)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (bloqueio) => {
+          this.ocupacaoBloqueio = false;
+          this.bloqueioCriadoId = bloqueio.id ?? null;
+          this.contatosBloqueio = bloqueio.agendamentosAfetados ?? [];
+          this.previaBloqueios = [];
+          this.mensagemBloqueio =
+            "Bloqueio criado. Contate os clientes manualmente; abertura do WhatsApp não confirma envio.";
+          this.bloqueioForm.motivo = "";
+          this.carregarBloqueios();
+          this.carregarHistoricoBloqueios();
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          this.ocupacaoBloqueio = false;
+          this.previaBloqueios = [];
+          this.mensagemBloqueio =
+            err.error?.erro ??
+            "Não foi possível criar o bloqueio. Verifique a prévia novamente.";
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   consultarContatosBloqueio(id: number) {
@@ -459,47 +503,52 @@ export class Admin implements OnInit {
     this.consultaContatosBloqueio?.unsubscribe();
     this.bloqueioCriadoId = id;
     this.contatosBloqueio = [];
-    this.consultaContatosBloqueio = this.bloqueioService.listarAfetados(id)
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: afetados => {
+    this.consultaContatosBloqueio = this.bloqueioService
+      .listarAfetados(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (afetados) => {
           this.contatosBloqueio = afetados;
-          this.mensagemBloqueio = afetados.length ? 'Acompanhamento manual dos clientes afetados.' : 'Este bloqueio não possui clientes afetados.';
+          this.mensagemBloqueio = afetados.length
+            ? "Acompanhamento manual dos clientes afetados."
+            : "Este bloqueio não possui clientes afetados.";
           this.cdr.markForCheck();
         },
-        error: err => {
-          this.mensagemBloqueio = err.error?.erro ?? 'Não foi possível consultar o acompanhamento.';
+        error: (err) => {
+          this.mensagemBloqueio =
+            err.error?.erro ?? "Não foi possível consultar o acompanhamento.";
           this.cdr.markForCheck();
-        }
+        },
       });
   }
 
   private montarBloqueioRequest(): BloqueioRequest | null {
-    const {
-      barbeiroId,
-      data,
-      modalidade,
-      inicio,
-      fim,
-      turno,
-      motivo
-    } = this.bloqueioForm;
+    const { barbeiroId, data, modalidade, inicio, fim, turno, motivo } =
+      this.bloqueioForm;
 
-    if (!barbeiroId || !data || Number.isNaN(data.getTime()) || this.formatarData(data) < this.formatarData(new Date())) return null;
-    if (modalidade === 'HORARIO' && (!inicio || !fim || fim <= inicio)) return null;
+    if (
+      !barbeiroId ||
+      !data ||
+      Number.isNaN(data.getTime()) ||
+      this.formatarData(data) < this.formatarData(new Date())
+    )
+      return null;
+    if (modalidade === "HORARIO" && (!inicio || !fim || fim <= inicio))
+      return null;
 
     const request: BloqueioRequest = {
       barbeiroId,
       data: this.formatarData(data),
       modalidade,
-      motivo
+      motivo,
     };
 
-    if (modalidade === 'HORARIO') {
+    if (modalidade === "HORARIO") {
       request.inicio = `${inicio}:00`;
       request.fim = `${fim}:00`;
     }
 
-    if (modalidade === 'TURNO') {
+    if (modalidade === "TURNO") {
       request.turno = turno;
     }
 
@@ -508,35 +557,42 @@ export class Admin implements OnInit {
 
   linkWhatsAppCliente(telefone: string | null | undefined): string | null {
     // Aceita o número nacional ou o internacional brasileiro, sem inferir DDD.
-    const valor = String(telefone ?? '').trim();
+    const valor = String(telefone ?? "").trim();
     if (!/^\+?[\d\s().-]+$/.test(valor)) return null;
-    const digits = valor.replace(/\D/g, '');
+    const digits = valor.replace(/\D/g, "");
     const numero = /^55[1-9]\d{9,10}$/.test(digits)
       ? digits
-      : !valor.startsWith('+') && /^[1-9]\d{9,10}$/.test(digits) ? '55' + digits : '';
-    return numero ? 'https://wa.me/' + numero : null;
+      : !valor.startsWith("+") && /^[1-9]\d{9,10}$/.test(digits)
+        ? "55" + digits
+        : "";
+    return numero ? "https://wa.me/" + numero : null;
   }
 
   abrirWhatsApp(ag: AgendamentoAfetado) {
     if (!this.bloqueioCriadoId) return;
 
-    const digits = (ag.telefoneCliente ?? '').replace(/\D/g, '');
+    const digits = (ag.telefoneCliente ?? "").replace(/\D/g, "");
 
-    const numero = (digits.length === 12 || digits.length === 13) && digits.startsWith('55')
-      ? digits
-      : (digits.length === 10 || digits.length === 11 ? `55${digits}` : '');
+    const numero =
+      (digits.length === 12 || digits.length === 13) && digits.startsWith("55")
+        ? digits
+        : digits.length === 10 || digits.length === 11
+          ? `55${digits}`
+          : "";
 
     if (!numero) {
-      alert('O telefone deste cliente não possui formato válido para WhatsApp.');
+      alert(
+        "O telefone deste cliente não possui formato válido para WhatsApp.",
+      );
       return;
     }
 
     const original = new Date(ag.dataHoraOriginal);
-    const data = original.toLocaleDateString('pt-BR');
+    const data = original.toLocaleDateString("pt-BR");
 
-    const hora = original.toLocaleTimeString('pt-BR', {
-      hour: '2-digit',
-      minute: '2-digit'
+    const hora = original.toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
     });
 
     const mensagem =
@@ -547,73 +603,60 @@ export class Admin implements OnInit {
 
     const url = `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
 
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.open(url, "_blank", "noopener,noreferrer");
 
-    this.bloqueioService.atualizarContato(
-      this.bloqueioCriadoId,
-      ag.agendamentoId,
-      'WHATSAPP_ABERTO'
-    ).subscribe({
-      next: () => this.atualizarStatusLocal(
+    this.bloqueioService
+      .atualizarContato(
+        this.bloqueioCriadoId,
         ag.agendamentoId,
-        'WHATSAPP_ABERTO'
-      ),
-      error: (err) => console.error(err)
-    });
+        "WHATSAPP_ABERTO",
+      )
+      .subscribe({
+        next: () =>
+          this.atualizarStatusLocal(ag.agendamentoId, "WHATSAPP_ABERTO"),
+        error: (err) => console.error(err),
+      });
   }
 
-  atualizarContato(
-    ag: AgendamentoAfetado,
-    status: 'REAGENDADO' | 'CANCELADO'
-  ) {
+  atualizarContato(ag: AgendamentoAfetado, status: "REAGENDADO" | "CANCELADO") {
     if (!this.bloqueioCriadoId) return;
 
-    this.bloqueioService.atualizarContato(
-      this.bloqueioCriadoId,
-      ag.agendamentoId,
-      status
-    ).subscribe({
-      next: () => this.atualizarStatusLocal(
-        ag.agendamentoId,
-        status
-      ),
-      error: (err) => {
-        console.error(err);
-        this.mensagemBloqueio =
-          'Não foi possível atualizar o acompanhamento.';
-      }
-    });
+    this.bloqueioService
+      .atualizarContato(this.bloqueioCriadoId, ag.agendamentoId, status)
+      .subscribe({
+        next: () => this.atualizarStatusLocal(ag.agendamentoId, status),
+        error: (err) => {
+          console.error(err);
+          this.mensagemBloqueio =
+            "Não foi possível atualizar o acompanhamento.";
+        },
+      });
   }
 
-  private atualizarStatusLocal(
-    id: number,
-    status: StatusContatoBloqueio
-  ) {
-    this.contatosBloqueio = this.contatosBloqueio.map(
-      ag => ag.agendamentoId === id
-        ? { ...ag, statusContato: status }
-        : ag
+  private atualizarStatusLocal(id: number, status: StatusContatoBloqueio) {
+    this.contatosBloqueio = this.contatosBloqueio.map((ag) =>
+      ag.agendamentoId === id ? { ...ag, statusContato: status } : ag,
     );
   }
 
   nomeStatusContato(status: StatusContatoBloqueio): string {
-    return ({
-      PENDENTE_CONTATO: 'Pendente de contato',
-      WHATSAPP_ABERTO: 'WhatsApp aberto (envio não confirmado)',
-      REAGENDADO: 'Reagendado',
-      CANCELADO: 'Cancelado'
-    })[status];
+    return {
+      PENDENTE_CONTATO: "Pendente de contato",
+      WHATSAPP_ABERTO: "WhatsApp aberto (envio não confirmado)",
+      REAGENDADO: "Reagendado",
+      CANCELADO: "Cancelado",
+    }[status];
   }
 
   deletarBloqueio(id: number) {
-    if (!confirm('Remover este bloqueio?')) return;
+    if (!confirm("Remover este bloqueio?")) return;
 
     this.bloqueioService.deletar(id).subscribe({
       next: () => {
         this.carregarBloqueios();
         this.carregarHistoricoBloqueios();
       },
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
@@ -621,8 +664,8 @@ export class Admin implements OnInit {
     const d = new Date(data);
 
     const ano = d.getFullYear();
-    const mes = String(d.getMonth() + 1).padStart(2, '0');
-    const dia = String(d.getDate()).padStart(2, '0');
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const dia = String(d.getDate()).padStart(2, "0");
 
     return `${ano}-${mes}-${dia}`;
   }
@@ -658,23 +701,23 @@ export class Admin implements OnInit {
   get barbeiroDoFuncionario(): Barbeiro | undefined {
     const id = this.authService.getBarbeiroId();
 
-    return this.barbeiros.find(b => b.id === id);
+    return this.barbeiros.find((b) => b.id === id);
   }
 
   // Retorna o nome do barbeiro pelo ID.
   nomeBarbeiro(id: number): string {
-    return this.barbeiros.find(b => b.id === id)?.nome ?? 'Barbeiro';
+    return this.barbeiros.find((b) => b.id === id)?.nome ?? "Barbeiro";
   }
 
   navegarPara(secao: string): void {
     if (this.enviandoReagendamento) return;
-    if (secao !== 'agendamentos') this.fecharReagendamento();
+    if (secao !== "agendamentos") this.fecharReagendamento();
     this.secaoAtiva = secao;
     this.hojeOperacional = new Date();
 
     if (this.isMobile()) {
       this.toggleMenu();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
 
@@ -690,30 +733,28 @@ export class Admin implements OnInit {
       return;
     }
 
-    this.diaDisponivelService.listarParaGerenciamento(
-      barbeiroId
-    ).subscribe({
+    this.diaDisponivelService.listarParaGerenciamento(barbeiroId).subscribe({
       next: (dados) => {
         this.diasDisponiveis = dados;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Erro ao carregar dias disponíveis:', err);
+        console.error("Erro ao carregar dias disponíveis:", err);
         this.diasDisponiveis = [];
         this.cdr.detectChanges();
-      }
+      },
     });
   }
 
   diasDisponiveis: any[] = [];
   salvandoLiberacao = false;
-  mensagemLiberacao = '';
+  mensagemLiberacao = "";
 
   diaDisponivelForm = {
     barbeiroId: null as number | null,
     data: null as Date | null,
-    motivo: '',
-    horario: null as string | null
+    motivo: "",
+    horario: null as string | null,
   };
 
   filtroFimDeSemana = (data: Date | null): boolean => {
@@ -727,38 +768,50 @@ export class Admin implements OnInit {
   criarDiaDisponivel() {
     if (!this.isAdmin() || this.salvandoLiberacao) return;
     const { data, motivo, horario, barbeiroId } = this.diaDisponivelForm;
-    if (!barbeiroId || !data || Number.isNaN(data.getTime()) ||
-        this.formatarData(data) < this.formatarData(new Date())) {
-      this.mensagemLiberacao = 'Selecione o profissional e uma data atual ou futura.';
+    if (
+      !barbeiroId ||
+      !data ||
+      Number.isNaN(data.getTime()) ||
+      this.formatarData(data) < this.formatarData(new Date())
+    ) {
+      this.mensagemLiberacao =
+        "Selecione o profissional e uma data atual ou futura.";
       return;
     }
     this.salvandoLiberacao = true;
-    this.mensagemLiberacao = '';
-    this.diaDisponivelService.criar({
-      barbeiroId, data: this.formatarData(data), motivo, horario: horario ?? undefined
-    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this.salvandoLiberacao = false;
-        this.diaDisponivelForm.motivo = '';
-        this.diaDisponivelForm.horario = null;
-        this.mensagemLiberacao = 'Liberação especial cadastrada.';
-        this.carregarDiasDisponiveis();
-      },
-      error: err => {
-        this.salvandoLiberacao = false;
-        this.mensagemLiberacao = err.error?.erro ?? 'Não foi possível cadastrar a disponibilidade.';
-        this.cdr.markForCheck();
-      }
-    });
+    this.mensagemLiberacao = "";
+    this.diaDisponivelService
+      .criar({
+        barbeiroId,
+        data: this.formatarData(data),
+        motivo,
+        horario: horario ?? undefined,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.salvandoLiberacao = false;
+          this.diaDisponivelForm.motivo = "";
+          this.diaDisponivelForm.horario = null;
+          this.mensagemLiberacao = "Liberação especial cadastrada.";
+          this.carregarDiasDisponiveis();
+        },
+        error: (err) => {
+          this.salvandoLiberacao = false;
+          this.mensagemLiberacao =
+            err.error?.erro ?? "Não foi possível cadastrar a disponibilidade.";
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   deletarDiaDisponivel(id: number) {
     if (!this.isAdmin()) return;
-    if (!confirm('Remover este dia liberado?')) return;
+    if (!confirm("Remover este dia liberado?")) return;
 
     this.diaDisponivelService.deletar(id).subscribe({
       next: () => this.carregarDiasDisponiveis(),
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
@@ -768,12 +821,12 @@ export class Admin implements OnInit {
   servicoEditando: Servico | null = null;
 
   servicoForm = {
-    nome: '',
+    nome: "",
     preco: 0,
-    duracaoMinutos: 30
+    duracaoMinutos: 30,
   };
 
-  notificacao: string = '';
+  notificacao: string = "";
 
   carregarServicos() {
     this.servicoService.listarTodos().subscribe({
@@ -781,13 +834,19 @@ export class Admin implements OnInit {
         this.servicos = dados;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
   salvarServico() {
-    if (!this.servicoForm.nome || !this.servicoForm.preco || !Number.isInteger(this.servicoForm.duracaoMinutos) || this.servicoForm.duracaoMinutos < 1 || this.servicoForm.duracaoMinutos > 660) {
-      alert('Preencha nome, preço e duração válida (1 a 660 minutos).');
+    if (
+      !this.servicoForm.nome ||
+      !this.servicoForm.preco ||
+      !Number.isInteger(this.servicoForm.duracaoMinutos) ||
+      this.servicoForm.duracaoMinutos < 1 ||
+      this.servicoForm.duracaoMinutos > 660
+    ) {
+      alert("Preencha nome, preço e duração válida (1 a 660 minutos).");
       return;
     }
 
@@ -795,29 +854,28 @@ export class Admin implements OnInit {
       nome: this.servicoForm.nome,
       preco: this.servicoForm.preco,
       duracaoMinutos: this.servicoForm.duracaoMinutos,
-      ativo: this.servicoEditando?.ativo ?? true
+      ativo: this.servicoEditando?.ativo ?? true,
     };
 
     if (this.servicoEditando?.id) {
-      this.servicoService.atualizar(
-        this.servicoEditando.id,
-        servico
-      ).subscribe({
-        next: () => {
-          this.cancelarEdicao();
-          this.carregarServicos();
-          this.mostrarNotificacao('✅ Serviço atualizado com sucesso!');
-        },
-        error: (err) => console.error(err)
-      });
+      this.servicoService
+        .atualizar(this.servicoEditando.id, servico)
+        .subscribe({
+          next: () => {
+            this.cancelarEdicao();
+            this.carregarServicos();
+            this.mostrarNotificacao("✅ Serviço atualizado com sucesso!");
+          },
+          error: (err) => console.error(err),
+        });
     } else {
       this.servicoService.criar(servico).subscribe({
         next: () => {
           this.cancelarEdicao();
           this.carregarServicos();
-          this.mostrarNotificacao('✅ Serviço criado com sucesso!');
+          this.mostrarNotificacao("✅ Serviço criado com sucesso!");
         },
-        error: (err) => console.error(err)
+        error: (err) => console.error(err),
       });
     }
   }
@@ -827,7 +885,7 @@ export class Admin implements OnInit {
     this.cdr.detectChanges();
 
     setTimeout(() => {
-      this.notificacao = '';
+      this.notificacao = "";
       this.cdr.detectChanges();
     }, 3000);
   }
@@ -838,24 +896,24 @@ export class Admin implements OnInit {
     this.servicoForm = {
       nome: s.nome,
       preco: s.preco,
-      duracaoMinutos: s.duracaoMinutos
+      duracaoMinutos: s.duracaoMinutos,
     };
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   cancelarEdicao() {
     this.servicoEditando = null;
 
     this.servicoForm = {
-      nome: '',
+      nome: "",
       preco: 0,
-      duracaoMinutos: 30
+      duracaoMinutos: 30,
     };
   }
 
   toggleServico(s: Servico) {
-    const acao = s.ativo ? 'desativar' : 'ativar';
+    const acao = s.ativo ? "desativar" : "ativar";
 
     if (!confirm(`Deseja ${acao} o serviço "${s.nome}"?`)) {
       return;
@@ -863,7 +921,7 @@ export class Admin implements OnInit {
 
     this.servicoService.toggleAtivo(s.id!).subscribe({
       next: () => this.carregarServicos(),
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
@@ -872,22 +930,57 @@ export class Admin implements OnInit {
   reservaReagendada: any = null;
   contatoReagendamento: { url: string; mensagem: string } | null = null;
 
-  private prepararContatoReagendamento(reserva: any, novo?: { dataHora: string; barbeiro: string; servico: string }): { url: string; mensagem: string } | null {
-    const digits = String(reserva?.cliente?.telefone ?? '').replace(/\D/g, '');
-    const numero = /^55\d{10,11}$/.test(digits) ? digits : /^\d{10,11}$/.test(digits) ? '55' + digits : '';
+  private prepararContatoReagendamento(
+    reserva: any,
+    novo?: { dataHora: string; barbeiro: string; servico: string },
+  ): { url: string; mensagem: string } | null {
+    const digits = String(reserva?.cliente?.telefone ?? "").replace(/\D/g, "");
+    const numero = /^55\d{10,11}$/.test(digits)
+      ? digits
+      : /^\d{10,11}$/.test(digits)
+        ? "55" + digits
+        : "";
     const formatar = (valor: string) => {
-      const m = /^(\d{4})-(\d{2})-(\d{2})T((?:[01]\d|2[0-3]):[0-5]\d)/.exec(valor ?? '');
-      return m ? m[3] + '/' + m[2] + '/' + m[1] + ' às ' + m[4] : '';
+      const m = /^(\d{4})-(\d{2})-(\d{2})T((?:[01]\d|2[0-3]):[0-5]\d)/.exec(
+        valor ?? "",
+      );
+      return m ? m[3] + "/" + m[2] + "/" + m[1] + " às " + m[4] : "";
     };
     const anterior = formatar(reserva?.dataHora);
-    if (!numero || !anterior || !reserva?.cliente?.nome || reserva.status === 'CANCELADO') return null;
-    const inicio = 'Olá, ' + reserva.cliente.nome + '! Aqui é da Alquimista Barbearia.\n\n';
-    const destino = novo ? formatar(novo.dataHora) : '';
+    if (
+      !numero ||
+      !anterior ||
+      !reserva?.cliente?.nome ||
+      reserva.status === "CANCELADO"
+    )
+      return null;
+    const inicio =
+      "Olá, " + reserva.cliente.nome + "! Aqui é da Alquimista Barbearia.\n\n";
+    const destino = novo ? formatar(novo.dataHora) : "";
     if (novo && !destino) return null;
     const mensagem = novo
-      ? inicio + 'Seu agendamento de ' + anterior + ' foi reagendado.\n\nNovo atendimento: ' + destino + '\nBarbeiro: ' + novo.barbeiro + '\nServiço: ' + novo.servico + '\n\nSe precisar de outra data ou horário, responda a esta mensagem para combinarmos uma alternativa disponível.'
-      : inicio + 'Precisamos combinar uma nova data para seu atendimento marcado para ' + anterior + '.\n\nServiço: ' + (reserva.servico?.nome ?? 'Atendimento') + '\nBarbeiro: ' + (reserva.barbeiro?.nome ?? 'Barbearia') + '\n\nQual outra data e horário seriam melhores para você? A alteração será confirmada após verificarmos a disponibilidade.';
-    return { url: 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensagem), mensagem };
+      ? inicio +
+        "Seu agendamento de " +
+        anterior +
+        " foi reagendado.\n\nNovo atendimento: " +
+        destino +
+        "\nBarbeiro: " +
+        novo.barbeiro +
+        "\nServiço: " +
+        novo.servico +
+        "\n\nSe precisar de outra data ou horário, responda a esta mensagem para combinarmos uma alternativa disponível."
+      : inicio +
+        "Precisamos combinar uma nova data para seu atendimento marcado para " +
+        anterior +
+        ".\n\nServiço: " +
+        (reserva.servico?.nome ?? "Atendimento") +
+        "\nBarbeiro: " +
+        (reserva.barbeiro?.nome ?? "Barbearia") +
+        "\n\nQual outra data e horário seriam melhores para você? A alteração será confirmada após verificarmos a disponibilidade.";
+    return {
+      url: "https://wa.me/" + numero + "?text=" + encodeURIComponent(mensagem),
+      mensagem,
+    };
   }
 
   get propostaReagendamento() {
@@ -900,117 +993,154 @@ export class Admin implements OnInit {
     barbeiroId: null as number | null,
     servicoId: null as number | null,
     data: null as Date | null,
-    horario: ''
+    horario: "",
   };
   hojeReagendamento = new Date();
   carregandoReagendamento = false;
   consultandoReagendamento = false;
   enviandoReagendamento = false;
-  erroReagendamento = '';
+  erroReagendamento = "";
   private catalogoReagendamento?: Subscription;
   private consultaReagendamento?: Subscription;
 
   reagendar(ag: any) {
-    if (this.enviandoReagendamento || this.cancelandoId !== null || ag.status === 'CANCELADO') return;
+    if (
+      this.enviandoReagendamento ||
+      this.cancelandoId !== null ||
+      ag.status === "CANCELADO"
+    )
+      return;
     this.fecharReagendamento();
     this.reservaReagendada = ag;
     this.contatoReagendamento = null;
-    this.mensagemAgenda = '';
+    this.mensagemAgenda = "";
     this.hojeReagendamento = new Date();
     this.carregarCatalogoReagendamento();
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   carregarCatalogoReagendamento() {
     this.catalogoReagendamento?.unsubscribe();
     this.carregandoReagendamento = true;
-    this.erroReagendamento = '';
+    this.erroReagendamento = "";
     this.catalogoReagendamento = forkJoin({
       barbeiros: this.barbeiroService.listarAtivos(),
-      servicos: this.servicoService.listarAtivos()
-    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: ({ barbeiros, servicos }) => {
-        const proprio = this.authService.getBarbeiroId();
-        this.profissionaisReagendamento = this.isAdmin() ? barbeiros : barbeiros.filter(b => b.id === proprio);
-        this.servicosReagendamento = servicos;
-        if (this.profissionaisReagendamento.length === 1) {
-          this.reagendamentoForm.barbeiroId = this.profissionaisReagendamento[0].id;
-        }
-        this.carregandoReagendamento = false;
-        this.cdr.markForCheck();
-      },
-      error: err => {
-        this.carregandoReagendamento = false;
-        this.erroReagendamento = err.error?.erro ?? 'Não foi possível carregar os profissionais e serviços.';
-        this.cdr.markForCheck();
-      }
-    });
+      servicos: this.servicoService.listarAtivos(),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ barbeiros, servicos }) => {
+          const proprio = this.authService.getBarbeiroId();
+          this.profissionaisReagendamento = this.isAdmin()
+            ? barbeiros
+            : barbeiros.filter((b) => b.id === proprio);
+          this.servicosReagendamento = servicos;
+          if (this.profissionaisReagendamento.length === 1) {
+            this.reagendamentoForm.barbeiroId =
+              this.profissionaisReagendamento[0].id;
+          }
+          this.carregandoReagendamento = false;
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          this.carregandoReagendamento = false;
+          this.erroReagendamento =
+            err.error?.erro ??
+            "Não foi possível carregar os profissionais e serviços.";
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   consultarReagendamento() {
     this.consultaReagendamento?.unsubscribe();
     this.horariosReagendamento = [];
-    this.reagendamentoForm.horario = '';
-    this.erroReagendamento = '';
+    this.reagendamentoForm.horario = "";
+    this.erroReagendamento = "";
     this.consultandoReagendamento = false;
     const { barbeiroId, servicoId, data } = this.reagendamentoForm;
-    if (!barbeiroId || !servicoId || !data || Number.isNaN(data.getTime())) return;
+    if (!barbeiroId || !servicoId || !data || Number.isNaN(data.getTime()))
+      return;
     if (this.formatarData(data) < this.formatarData(this.hojeReagendamento)) {
-      this.erroReagendamento = 'Escolha uma data atual ou futura.';
+      this.erroReagendamento = "Escolha uma data atual ou futura.";
       return;
     }
     this.consultandoReagendamento = true;
-    this.consultaReagendamento = this.agendamentoService.getHorariosDisponiveis(data, barbeiroId, servicoId)
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: horarios => {
+    this.consultaReagendamento = this.agendamentoService
+      .getHorariosDisponiveis(data, barbeiroId, servicoId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (horarios) => {
           this.horariosReagendamento = horarios;
           this.consultandoReagendamento = false;
           this.cdr.markForCheck();
         },
-        error: err => {
+        error: (err) => {
           this.consultandoReagendamento = false;
-          this.erroReagendamento = err.error?.erro ?? 'Não foi possível consultar horários.';
+          this.erroReagendamento =
+            err.error?.erro ?? "Não foi possível consultar horários.";
           this.cdr.markForCheck();
-        }
+        },
       });
   }
 
   confirmarReagendamento() {
     const reserva = this.reservaReagendada;
     const { barbeiroId, servicoId, data, horario } = this.reagendamentoForm;
-    if (this.enviandoReagendamento || this.consultandoReagendamento || !reserva || !barbeiroId || !servicoId || !data ||
-        !this.horariosReagendamento.includes(horario) ||
-        !this.profissionaisReagendamento.some(b => b.id === barbeiroId) ||
-        !this.servicosReagendamento.some(s => s.id === servicoId)) return;
+    if (
+      this.enviandoReagendamento ||
+      this.consultandoReagendamento ||
+      !reserva ||
+      !barbeiroId ||
+      !servicoId ||
+      !data ||
+      !this.horariosReagendamento.includes(horario) ||
+      !this.profissionaisReagendamento.some((b) => b.id === barbeiroId) ||
+      !this.servicosReagendamento.some((s) => s.id === servicoId)
+    )
+      return;
     this.enviandoReagendamento = true;
-    this.erroReagendamento = '';
-    const dataHora = this.formatarData(data) + 'T' + (horario.length === 5 ? horario + ':00' : horario);
+    this.erroReagendamento = "";
+    const dataHora =
+      this.formatarData(data) +
+      "T" +
+      (horario.length === 5 ? horario + ":00" : horario);
     const destino = {
       dataHora,
-      barbeiro: this.profissionaisReagendamento.find(b => b.id === barbeiroId)!.nome,
-      servico: this.servicosReagendamento.find(s => s.id === servicoId)!.nome
+      barbeiro: this.profissionaisReagendamento.find(
+        (b) => b.id === barbeiroId,
+      )!.nome,
+      servico: this.servicosReagendamento.find((s) => s.id === servicoId)!.nome,
     };
     this.contatoReagendamento = null;
-    this.agendamentoService.reagendar(reserva.id, { barbeiroId, servicoId, dataHora })
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.agendamentoService
+      .reagendar(reserva.id, { barbeiroId, servicoId, dataHora })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
         next: () => {
           this.enviandoReagendamento = false;
           this.fecharReagendamento();
-          this.contatoReagendamento = this.prepararContatoReagendamento(reserva, destino);
-          this.mensagemAgenda = 'Reagendamento confirmado. A reserva anterior foi cancelada e o novo horário foi registrado.';
+          this.contatoReagendamento = this.prepararContatoReagendamento(
+            reserva,
+            destino,
+          );
+          this.mensagemAgenda =
+            "Reagendamento confirmado. A reserva anterior foi cancelada e o novo horário foi registrado.";
           this.dataSelecionada = data;
           this.mesAtual = data.getMonth();
           this.anoAtual = data.getFullYear();
           this.gerarCalendario();
           this.carregarAgendamentos();
         },
-        error: err => {
+        error: (err) => {
           this.enviandoReagendamento = false;
-          const mensagem = err.error?.erro ?? 'Não foi possível reagendar. A reserva original permanece registrada.';
+          const mensagem =
+            err.error?.erro ??
+            "Não foi possível reagendar. A reserva original permanece registrada.";
           if (err.status === 409) this.consultarReagendamento();
           this.erroReagendamento = mensagem;
           this.cdr.markForCheck();
-        }
+        },
       });
   }
 
@@ -1022,10 +1152,15 @@ export class Admin implements OnInit {
     this.profissionaisReagendamento = [];
     this.servicosReagendamento = [];
     this.horariosReagendamento = [];
-    this.reagendamentoForm = { barbeiroId: null, servicoId: null, data: null, horario: '' };
+    this.reagendamentoForm = {
+      barbeiroId: null,
+      servicoId: null,
+      data: null,
+      horario: "",
+    };
     this.carregandoReagendamento = false;
     this.consultandoReagendamento = false;
-    this.erroReagendamento = '';
+    this.erroReagendamento = "";
   }
 
   // Profissionais: barbeiros.
@@ -1043,12 +1178,12 @@ export class Admin implements OnInit {
     telefone: string;
     ativo: boolean | null;
   } = {
-    nome: '',
-    telefone: '',
-    ativo: null
+    nome: "",
+    telefone: "",
+    ativo: null,
   };
 
-  notificacaoBarbeiro: string = '';
+  notificacaoBarbeiro: string = "";
 
   carregarBarbeiros() {
     if (this.isAdmin()) {
@@ -1059,11 +1194,11 @@ export class Admin implements OnInit {
           this.cdr.detectChanges();
         },
         error: (err) => {
-          console.error('Erro ao carregar barbeiros:', err);
+          console.error("Erro ao carregar barbeiros:", err);
           this.barbeirosAdmin = [];
           this.barbeiros = [];
           this.cdr.detectChanges();
-        }
+        },
       });
 
       return;
@@ -1085,11 +1220,11 @@ export class Admin implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Erro ao carregar barbeiro vinculado:', err);
+        console.error("Erro ao carregar barbeiro vinculado:", err);
         this.barbeiros = [];
         this.barbeirosAdmin = [];
         this.cdr.detectChanges();
-      }
+      },
     });
   }
 
@@ -1099,47 +1234,45 @@ export class Admin implements OnInit {
     const ativo = this.barbeiroForm.ativo;
 
     if (!nome || !telefone) {
-      alert('Preencha nome e telefone.');
+      alert("Preencha nome e telefone.");
       return;
     }
 
     if (ativo === null) {
-      alert('Selecione se o profissional estará ativo ou inativo.');
+      alert("Selecione se o profissional estará ativo ou inativo.");
       return;
     }
 
     const barbeiro: BarbeiroCadastro = {
       nome,
       telefone,
-      ativo
+      ativo,
     };
 
     if (this.barbeiroEditando?.id) {
       const atualizacao: BarbeiroAtualizacao = {
         nome: barbeiro.nome,
         telefone: barbeiro.telefone,
-        ativo: barbeiro.ativo
+        ativo: barbeiro.ativo,
       };
 
-      this.barbeiroService.atualizar(
-        this.barbeiroEditando.id,
-        atualizacao
-      ).subscribe({
-        next: () => {
-          this.cancelarEdicaoBarbeiro();
-          this.carregarBarbeiros();
-          this.mostrarNotificacaoBarbeiro(
-            '✅ Profissional atualizado com sucesso!'
-          );
-        },
-        error: (err) => {
-          console.error(err);
-          alert(
-            err.error?.erro ??
-            'Não foi possível atualizar o profissional.'
-          );
-        }
-      });
+      this.barbeiroService
+        .atualizar(this.barbeiroEditando.id, atualizacao)
+        .subscribe({
+          next: () => {
+            this.cancelarEdicaoBarbeiro();
+            this.carregarBarbeiros();
+            this.mostrarNotificacaoBarbeiro(
+              "✅ Profissional atualizado com sucesso!",
+            );
+          },
+          error: (err) => {
+            console.error(err);
+            alert(
+              err.error?.erro ?? "Não foi possível atualizar o profissional.",
+            );
+          },
+        });
 
       return;
     }
@@ -1149,16 +1282,13 @@ export class Admin implements OnInit {
         this.cancelarEdicaoBarbeiro();
         this.carregarBarbeiros();
         this.mostrarNotificacaoBarbeiro(
-          '✅ Profissional cadastrado com sucesso!'
+          "✅ Profissional cadastrado com sucesso!",
         );
       },
       error: (err) => {
         console.error(err);
-        alert(
-          err.error?.erro ??
-          'Não foi possível cadastrar o profissional.'
-        );
-      }
+        alert(err.error?.erro ?? "Não foi possível cadastrar o profissional.");
+      },
     });
   }
 
@@ -1168,12 +1298,12 @@ export class Admin implements OnInit {
     this.barbeiroForm = {
       nome: b.nome,
       telefone: b.telefone,
-      ativo: b.ativo
+      ativo: b.ativo,
     };
 
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: "smooth",
     });
   }
 
@@ -1181,14 +1311,14 @@ export class Admin implements OnInit {
     this.barbeiroEditando = null;
 
     this.barbeiroForm = {
-      nome: '',
-      telefone: '',
-      ativo: null
+      nome: "",
+      telefone: "",
+      ativo: null,
     };
   }
 
   toggleBarbeiro(b: BarbeiroAdmin) {
-    const acao = b.ativo ? 'desativar' : 'ativar';
+    const acao = b.ativo ? "desativar" : "ativar";
 
     if (!confirm(`Deseja ${acao} o profissional "${b.nome}"?`)) {
       return;
@@ -1198,16 +1328,16 @@ export class Admin implements OnInit {
       next: () => {
         this.carregarBarbeiros();
         this.mostrarNotificacaoBarbeiro(
-          `✅ Profissional ${b.ativo ? 'desativado' : 'ativado'} com sucesso!`
+          `✅ Profissional ${b.ativo ? "desativado" : "ativado"} com sucesso!`,
         );
       },
       error: (err) => {
         console.error(err);
         alert(
           err.error?.erro ??
-          'Não foi possível alterar o estado do profissional.'
+            "Não foi possível alterar o estado do profissional.",
         );
-      }
+      },
     });
   }
 
@@ -1216,7 +1346,7 @@ export class Admin implements OnInit {
     this.cdr.detectChanges();
 
     setTimeout(() => {
-      this.notificacaoBarbeiro = '';
+      this.notificacaoBarbeiro = "";
       this.cdr.detectChanges();
     }, 3000);
   }
@@ -1227,13 +1357,13 @@ export class Admin implements OnInit {
   funcionarioEditando: Funcionario | null = null;
 
   funcionarioForm = {
-    nome: '',
-    usuario: '',
-    senha: '',
-    barbeiroId: null as number | null
+    nome: "",
+    usuario: "",
+    senha: "",
+    barbeiroId: null as number | null,
   };
 
-  notificacaoFuncionario: string = '';
+  notificacaoFuncionario: string = "";
 
   carregarFuncionarios() {
     this.funcionarioService.listarTodos().subscribe({
@@ -1241,23 +1371,23 @@ export class Admin implements OnInit {
         this.funcionarios = dados;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
   salvarFuncionario() {
     if (!this.funcionarioForm.nome || !this.funcionarioForm.usuario) {
-      alert('Preencha nome e usuário.');
+      alert("Preencha nome e usuário.");
       return;
     }
 
     if (!this.funcionarioForm.barbeiroId) {
-      alert('Selecione o barbeiro associado ao funcionário.');
+      alert("Selecione o barbeiro associado ao funcionário.");
       return;
     }
 
     if (!this.funcionarioEditando && !this.funcionarioForm.senha) {
-      alert('Preencha a senha.');
+      alert("Preencha a senha.");
       return;
     }
 
@@ -1266,41 +1396,40 @@ export class Admin implements OnInit {
       usuario: this.funcionarioForm.usuario,
       senha: this.funcionarioForm.senha || undefined,
       ativo: this.funcionarioEditando?.ativo ?? true,
-      barbeiroId: this.funcionarioForm.barbeiroId
+      barbeiroId: this.funcionarioForm.barbeiroId,
     };
 
     if (this.funcionarioEditando?.id) {
-      this.funcionarioService.atualizar(
-        this.funcionarioEditando.id,
-        funcionario
-      ).subscribe({
-        next: () => {
-          this.cancelarEdicaoFuncionario();
-          this.carregarFuncionarios();
-          this.notificacaoFuncionario =
-            '✅ Funcionário atualizado com sucesso!';
+      this.funcionarioService
+        .atualizar(this.funcionarioEditando.id, funcionario)
+        .subscribe({
+          next: () => {
+            this.cancelarEdicaoFuncionario();
+            this.carregarFuncionarios();
+            this.notificacaoFuncionario =
+              "✅ Funcionário atualizado com sucesso!";
 
-          setTimeout(() => {
-            this.notificacaoFuncionario = '';
-            this.cdr.detectChanges();
-          }, 3000);
-        },
-        error: (err) => console.error(err)
-      });
+            setTimeout(() => {
+              this.notificacaoFuncionario = "";
+              this.cdr.detectChanges();
+            }, 3000);
+          },
+          error: (err) => console.error(err),
+        });
     } else {
       this.funcionarioService.criar(funcionario).subscribe({
         next: () => {
           this.cancelarEdicaoFuncionario();
           this.carregarFuncionarios();
           this.notificacaoFuncionario =
-            '✅ Funcionário cadastrado com sucesso!';
+            "✅ Funcionário cadastrado com sucesso!";
 
           setTimeout(() => {
-            this.notificacaoFuncionario = '';
+            this.notificacaoFuncionario = "";
             this.cdr.detectChanges();
           }, 3000);
         },
-        error: (err) => console.error(err)
+        error: (err) => console.error(err),
       });
     }
   }
@@ -1311,13 +1440,13 @@ export class Admin implements OnInit {
     this.funcionarioForm = {
       nome: f.nome,
       usuario: f.usuario,
-      senha: '',
-      barbeiroId: f.barbeiroId ?? null
+      senha: "",
+      barbeiroId: f.barbeiroId ?? null,
     };
 
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: "smooth",
     });
   }
 
@@ -1325,15 +1454,15 @@ export class Admin implements OnInit {
     this.funcionarioEditando = null;
 
     this.funcionarioForm = {
-      nome: '',
-      usuario: '',
-      senha: '',
-      barbeiroId: null
+      nome: "",
+      usuario: "",
+      senha: "",
+      barbeiroId: null,
     };
   }
 
   toggleFuncionario(f: Funcionario) {
-    const acao = f.ativo ? 'pausar' : 'reativar';
+    const acao = f.ativo ? "pausar" : "reativar";
 
     if (!confirm(`Deseja ${acao} o acesso de "${f.nome}"?`)) {
       return;
@@ -1341,7 +1470,7 @@ export class Admin implements OnInit {
 
     this.funcionarioService.toggleAtivo(f.id!).subscribe({
       next: () => this.carregarFuncionarios(),
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
@@ -1352,7 +1481,7 @@ export class Admin implements OnInit {
 
     this.funcionarioService.deletar(f.id!).subscribe({
       next: () => this.carregarFuncionarios(),
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
@@ -1360,6 +1489,6 @@ export class Admin implements OnInit {
 
   logout() {
     this.authService.logout();
-    this.router.navigate(['/admin/login']);
+    this.router.navigate(["/admin/login"]);
   }
 }

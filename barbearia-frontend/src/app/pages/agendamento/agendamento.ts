@@ -1,31 +1,52 @@
+import {
+  Component,
+  inject,
+  ChangeDetectorRef,
+  ViewChild,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  ChangeDetectionStrategy,
+} from "@angular/core";
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  FormGroupDirective,
+  Validators,
+  ReactiveFormsModule,
+} from "@angular/forms";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { MatSelectModule } from "@angular/material/select";
+import { MatDatepickerModule } from "@angular/material/datepicker";
+import { MatNativeDateModule, MAT_DATE_LOCALE } from "@angular/material/core";
+import { MatButtonModule } from "@angular/material/button";
+import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
+import { MatTabsModule } from "@angular/material/tabs";
+import { MatIconModule } from "@angular/material/icon";
+import { MatDividerModule } from "@angular/material/divider";
+import { AgendamentoService } from "../../services/agendamento";
+import { ThemeService } from "../../services/theme.service";
+import { CommonModule, DOCUMENT } from "@angular/common";
+import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
+import { DiaDisponivelService } from "../../services/dia-disponivel.service";
+import { ServicoService, Servico } from "../../services/servico.service";
+import { BarbeiroService, Barbeiro } from "../../services/barbeiro.service";
+import { forkJoin, Subscription } from "rxjs";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { DestroyRef } from "@angular/core";
 
-import { Component, inject, ChangeDetectorRef, ViewChild, ElementRef, Injector, afterNextRender } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatIconModule } from '@angular/material/icon';
-import { MatDividerModule } from '@angular/material/divider';
-import { AgendamentoService } from '../../services/agendamento';
-import { ThemeService } from '../../services/theme.service';
-import { CommonModule, DOCUMENT } from '@angular/common';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { DiaDisponivelService } from '../../services/dia-disponivel.service';
-import { ServicoService, Servico } from '../../services/servico.service';
-import { BarbeiroService, Barbeiro } from '../../services/barbeiro.service';
-import { forkJoin, Subscription } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DestroyRef } from '@angular/core';
-
-type ReservaLocal = { profissional: string; servico: string; data: Date; horario: string; duracaoMinutos: number };
+type ReservaLocal = {
+  profissional: string;
+  servico: string;
+  data: Date;
+  horario: string;
+  duracaoMinutos: number;
+};
 
 @Component({
-  selector: 'app-agendamento',
+  selector: "app-agendamento",
   imports: [
     ReactiveFormsModule,
     MatFormFieldModule,
@@ -40,17 +61,16 @@ type ReservaLocal = { profissional: string; servico: string; data: Date; horario
     MatDividerModule,
     CommonModule,
   ],
-  templateUrl: './agendamento.html',
-  styleUrls: ['./agendamento.css', './agendamento-jornada.css'],
-  providers: [
-    { provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }
-  ]
+  templateUrl: "./agendamento.html",
+  styleUrls: ["./agendamento.css", "./agendamento-jornada.css"],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  providers: [{ provide: MAT_DATE_LOCALE, useValue: "pt-BR" }],
 })
 export class Agendamento {
-
   form: FormGroup;
   @ViewChild(FormGroupDirective) private formDirective?: FormGroupDirective;
-  @ViewChild('reservaConfirmada') private reservaConfirmada?: ElementRef<HTMLElement>;
+  @ViewChild("reservaConfirmada")
+  private reservaConfirmada?: ElementRef<HTMLElement>;
   private injector = inject(Injector);
   horariosDisponiveis: string[] = [];
   diasExcecao: Set<string> = new Set();
@@ -63,13 +83,18 @@ export class Agendamento {
   enviando = false;
   erroCatalogo = false;
   erroHorarios = false;
-  readonly chaveReservas = 'alquimista.reservas.v1';
+  readonly chaveReservas = "alquimista.reservas.v1";
   reservasSalvas: ReservaLocal[] = [];
   armazenamentoDisponivel = true;
-  get ultimaReserva(): ReservaLocal | null { return this.reservasSalvas[0] ?? null; }
+  get ultimaReserva(): ReservaLocal | null {
+    return this.reservasSalvas[0] ?? null;
+  }
 
   private expiraEm(reserva: ReservaLocal): number {
-    return Date.parse(this.formatarData(reserva.data) + 'T00:00:00-03:00') + 2 * 86400000;
+    return (
+      Date.parse(this.formatarData(reserva.data) + "T00:00:00-03:00") +
+      2 * 86400000
+    );
   }
 
   private restaurarReservas() {
@@ -77,39 +102,79 @@ export class Agendamento {
       const bruto = localStorage.getItem(this.chaveReservas);
       if (!bruto) return;
       let registros: unknown;
-      try { registros = JSON.parse(bruto); } catch { registros = null; }
+      try {
+        registros = JSON.parse(bruto);
+      } catch {
+        registros = null;
+      }
       if (!Array.isArray(registros)) {
         localStorage.removeItem(this.chaveReservas);
         return;
       }
       const agora = Date.now();
       this.reservasSalvas = registros.flatMap((r): ReservaLocal[] => {
-        if (!r || typeof r.profissional !== 'string' || typeof r.servico !== 'string' ||
-            typeof r.data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.data) ||
-            typeof r.horario !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r.horario)) return [];
-        const data = new Date(r.data + 'T00:00:00');
-        if (!Number.isFinite(data.getTime()) || this.formatarData(data) !== r.data) return [];
-        const reserva = { profissional: r.profissional, servico: r.servico, data, horario: r.horario, duracaoMinutos: Number.isInteger(r.duracaoMinutos) && r.duracaoMinutos > 0 && r.duracaoMinutos <= 660 ? r.duracaoMinutos : 30 };
+        if (
+          !r ||
+          typeof r.profissional !== "string" ||
+          typeof r.servico !== "string" ||
+          typeof r.data !== "string" ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(r.data) ||
+          typeof r.horario !== "string" ||
+          !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r.horario)
+        )
+          return [];
+        const data = new Date(r.data + "T00:00:00");
+        if (
+          !Number.isFinite(data.getTime()) ||
+          this.formatarData(data) !== r.data
+        )
+          return [];
+        const reserva = {
+          profissional: r.profissional,
+          servico: r.servico,
+          data,
+          horario: r.horario,
+          duracaoMinutos:
+            Number.isInteger(r.duracaoMinutos) &&
+            r.duracaoMinutos > 0 &&
+            r.duracaoMinutos <= 660
+              ? r.duracaoMinutos
+              : 30,
+        };
         return this.expiraEm(reserva) > agora ? [reserva] : [];
       });
-      if (this.reservasSalvas.length !== registros.length) this.persistirReservas();
-    } catch { this.armazenamentoDisponivel = false; }
+      if (this.reservasSalvas.length !== registros.length)
+        this.persistirReservas();
+    } catch {
+      this.armazenamentoDisponivel = false;
+    }
   }
 
   private persistirReservas() {
     try {
       if (this.reservasSalvas.length) {
-        localStorage.setItem(this.chaveReservas, JSON.stringify(this.reservasSalvas.map(r => ({
-          profissional: r.profissional, servico: r.servico, data: this.formatarData(r.data), horario: r.horario, duracaoMinutos: r.duracaoMinutos
-        }))));
+        localStorage.setItem(
+          this.chaveReservas,
+          JSON.stringify(
+            this.reservasSalvas.map((r) => ({
+              profissional: r.profissional,
+              servico: r.servico,
+              data: this.formatarData(r.data),
+              horario: r.horario,
+              duracaoMinutos: r.duracaoMinutos,
+            })),
+          ),
+        );
       } else localStorage.removeItem(this.chaveReservas);
       this.armazenamentoDisponivel = true;
-    } catch { this.armazenamentoDisponivel = false; }
+    } catch {
+      this.armazenamentoDisponivel = false;
+    }
   }
 
   private limparReservasExpiradas() {
     const agora = Date.now();
-    const validas = this.reservasSalvas.filter(r => this.expiraEm(r) > agora);
+    const validas = this.reservasSalvas.filter((r) => this.expiraEm(r) > agora);
     if (validas.length !== this.reservasSalvas.length) {
       this.reservasSalvas = validas;
       this.persistirReservas();
@@ -118,7 +183,7 @@ export class Agendamento {
   }
 
   removerComprovante(reserva: ReservaLocal) {
-    this.reservasSalvas = this.reservasSalvas.filter(r => r !== reserva);
+    this.reservasSalvas = this.reservasSalvas.filter((r) => r !== reserva);
     this.persistirReservas();
   }
   calendarioPronto = false;
@@ -128,49 +193,81 @@ export class Agendamento {
   private consultaCalendario?: Subscription;
   private destroyRef = inject(DestroyRef);
   activeTab: number = 0;
-  readonly enderecoComercial = inject(DOCUMENT).querySelector('meta[name="alquimista-business-address"]')?.getAttribute('content')?.trim() || null;
+  readonly enderecoComercial =
+    inject(DOCUMENT)
+      .querySelector('meta[name="alquimista-business-address"]')
+      ?.getAttribute("content")
+      ?.trim() || null;
   catalogoExpandido = false;
   readonly limiteCatalogo = 4;
   get servicosVisiveis(): Servico[] {
     if (this.catalogoExpandido) return this.servicos;
     const iniciais = this.servicos.slice(0, this.limiteCatalogo);
     const selecionado = this.servicoSelecionado;
-    return selecionado && !iniciais.includes(selecionado) ? [...iniciais.slice(0, this.limiteCatalogo - 1), selecionado] : iniciais;
+    return selecionado && !iniciais.includes(selecionado)
+      ? [...iniciais.slice(0, this.limiteCatalogo - 1), selecionado]
+      : iniciais;
   }
 
   nomeExibicao(servico: Servico): string {
-    return servico.nome.replace(/\s*\(a partir(?: de)?\)\s*$/i, '');
+    return servico.nome.replace(/\s*\(a partir(?: de)?\)\s*$/i, "");
   }
 
-  readonly turnos = [{ nome: 'Manhã', inicio: 0, fim: 12 }, { nome: 'Tarde', inicio: 12, fim: 18 }, { nome: 'Noite', inicio: 18, fim: 24 }];
+  readonly turnos = [
+    { nome: "Manhã", inicio: 0, fim: 12 },
+    { nome: "Tarde", inicio: 12, fim: 18 },
+    { nome: "Noite", inicio: 18, fim: 24 },
+  ];
 
   iniciarAgendamento() {
     this.activeTab = 0;
-    afterNextRender(() => {
-      this.bookingTitle?.nativeElement.focus();
-      this.bookingTitle?.nativeElement.scrollIntoView({ block: 'start', behavior: 'auto' });
-    }, { injector: this.injector });
+    afterNextRender(
+      () => {
+        this.bookingTitle?.nativeElement.focus();
+        this.bookingTitle?.nativeElement.scrollIntoView({
+          block: "start",
+          behavior: "auto",
+        });
+      },
+      { injector: this.injector },
+    );
   }
 
-  @ViewChild('bookingTitle') private bookingTitle?: ElementRef<HTMLElement>;
+  @ViewChild("bookingTitle") private bookingTitle?: ElementRef<HTMLElement>;
 
   selecionarServico(id: number | undefined) {
-    if (!id || this.enviando || this.carregandoCatalogo || !this.servicos.some(s => s.id === id)) return;
-    if (this.barbeiros.length === 1 && this.barbeiros[0].id && !this.form.get('barbeiroId')?.value)
-      this.form.get('barbeiroId')?.setValue(this.barbeiros[0].id);
-    if (this.form.get('servicoId')?.value !== id) this.form.get('servicoId')?.setValue(id);
+    if (
+      !id ||
+      this.enviando ||
+      this.carregandoCatalogo ||
+      !this.servicos.some((s) => s.id === id)
+    )
+      return;
+    if (
+      this.barbeiros.length === 1 &&
+      this.barbeiros[0].id &&
+      !this.form.get("barbeiroId")?.value
+    )
+      this.form.get("barbeiroId")?.setValue(this.barbeiros[0].id);
+    if (this.form.get("servicoId")?.value !== id)
+      this.form.get("servicoId")?.setValue(id);
   }
 
   formatarDuracao(minutos: number): string {
-    if (minutos < 60) return minutos + ' min';
-    const horas = Math.floor(minutos / 60), resto = minutos % 60;
-    return horas + 'h' + (resto ? String(resto).padStart(2, '0') : '');
+    if (minutos < 60) return minutos + " min";
+    const horas = Math.floor(minutos / 60),
+      resto = minutos % 60;
+    return horas + "h" + (resto ? String(resto).padStart(2, "0") : "");
   }
 
   horarioFim(horario: string, minutos: number): string {
-    const [h, m] = horario.split(':').map(Number);
+    const [h, m] = horario.split(":").map(Number);
     const fim = h * 60 + m + minutos;
-    return String(Math.floor(fim / 60)).padStart(2, '0') + ':' + String(fim % 60).padStart(2, '0');
+    return (
+      String(Math.floor(fim / 60)).padStart(2, "0") +
+      ":" +
+      String(fim % 60).padStart(2, "0")
+    );
   }
 
   precoInicial(servico: Servico): boolean {
@@ -178,99 +275,190 @@ export class Agendamento {
   }
 
   horariosTurno(inicio: number, fim: number): string[] {
-    return this.horariosDisponiveis.filter(h => {
-      const hora = Number(h.split(':')[0]);
+    return this.horariosDisponiveis.filter((h) => {
+      const hora = Number(h.split(":")[0]);
       return hora >= inicio && hora < fim;
     });
   }
 
   get mensagemHorarios(): string {
-    if (this.carregandoCatalogo) return 'Aguarde o carregamento dos serviços.';
-    if (!this.form.get('servicoId')?.value) return 'Escolha um serviço para consultar os horários.';
-    if (!this.form.get('barbeiroId')?.value) return 'Escolha um profissional.';
-    if (!this.calendarioPronto) return 'Carregando calendário…';
-    if (!this.form.get('data')?.value) return 'Selecione a data para consultar os horários.';
-    if (this.carregandoHorarios) return 'Consultando horários disponíveis…';
-    if (this.erroHorarios) return '';
-    if (!this.filtroDataFn(this.form.get('data')?.value)) return 'Esta data não está disponível. Escolha outra.';
-    if (!this.horariosDisponiveis.length) return 'Nenhum horário disponível nesta data. Escolha outra data.';
-    return this.form.get('horario')?.value ? 'Horário selecionado.' : 'Selecione um dos horários disponíveis.';
+    if (this.carregandoCatalogo) return "Aguarde o carregamento dos serviços.";
+    if (!this.form.get("servicoId")?.value)
+      return "Escolha um serviço para consultar os horários.";
+    if (!this.form.get("barbeiroId")?.value) return "Escolha um profissional.";
+    if (!this.calendarioPronto) return "Carregando calendário…";
+    if (!this.form.get("data")?.value)
+      return "Selecione a data para consultar os horários.";
+    if (this.carregandoHorarios) return "Consultando horários disponíveis…";
+    if (this.erroHorarios) return "";
+    if (!this.filtroDataFn(this.form.get("data")?.value))
+      return "Esta data não está disponível. Escolha outra.";
+    if (!this.horariosDisponiveis.length)
+      return "Nenhum horário disponível nesta data. Escolha outra data.";
+    return this.form.get("horario")?.value
+      ? "Horário selecionado."
+      : "Selecione um dos horários disponíveis.";
   }
 
   selecionarHorario(horario: string) {
-    if (!this.enviando && !this.carregandoHorarios && this.horariosDisponiveis.includes(horario))
-      this.form.get('horario')?.setValue(horario);
+    if (
+      !this.enviando &&
+      !this.carregandoHorarios &&
+      this.horariosDisponiveis.includes(horario)
+    )
+      this.form.get("horario")?.setValue(horario);
   }
 
   baixarCalendario(r: ReservaLocal | null = this.ultimaReserva) {
     if (!r) return;
-    const inicio = new Date(this.formatarData(r.data) + 'T' + r.horario + ':00-03:00');
+    const inicio = new Date(
+      this.formatarData(r.data) + "T" + r.horario + ":00-03:00",
+    );
     const fim = new Date(inicio.getTime() + r.duracaoMinutos * 60000);
-    const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-    const escape = (v: string) => v.replace(/\\/g, '\\\\').replace(/[\r\n]+/g, '\\n').replace(/[,;]/g, x => '\\' + x);
-    const conteudo = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Alquimista//Agendamento//PT-BR','BEGIN:VEVENT',
-      'UID:' + crypto.randomUUID() + '@alquimista', 'DTSTAMP:' + utc(new Date()),
-      'DTSTART:' + utc(inicio), 'DTEND:' + utc(fim),
-      'SUMMARY:' + escape('Alquimista Barbearia - ' + r.servico),
-      'DESCRIPTION:' + escape('Atendimento com ' + r.profissional),
-      'END:VEVENT','END:VCALENDAR',''].join('\r\n');
-    const url = URL.createObjectURL(new Blob([conteudo], { type: 'text/calendar;charset=utf-8' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'agendamento-alquimista.ics'; a.click();
+    const utc = (d: Date) =>
+      d
+        .toISOString()
+        .replace(/[-:]/g, "")
+        .replace(/\.\d+Z$/, "Z");
+    const escape = (v: string) =>
+      v
+        .replace(/\\/g, "\\\\")
+        .replace(/[\r\n]+/g, "\\n")
+        .replace(/[,;]/g, (x) => "\\" + x);
+    const conteudo = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Alquimista//Agendamento//PT-BR",
+      "BEGIN:VEVENT",
+      "UID:" + crypto.randomUUID() + "@alquimista",
+      "DTSTAMP:" + utc(new Date()),
+      "DTSTART:" + utc(inicio),
+      "DTEND:" + utc(fim),
+      "SUMMARY:" + escape("Alquimista Barbearia - " + r.servico),
+      "DESCRIPTION:" + escape("Atendimento com " + r.profissional),
+      "END:VEVENT",
+      "END:VCALENDAR",
+      "",
+    ].join("\r\n");
+    const url = URL.createObjectURL(
+      new Blob([conteudo], { type: "text/calendar;charset=utf-8" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "agendamento-alquimista.ics";
+    a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   private themeService = inject(ThemeService);
   readonly mapsUrl = this.lerLocalizacao(inject(DOCUMENT));
-  readonly mapsEmbedUrl = this.lerMapaIncorporado(inject(DOCUMENT), inject(DomSanitizer));
+  readonly mapsEmbedUrl = this.lerMapaIncorporado(
+    inject(DOCUMENT),
+    inject(DomSanitizer),
+  );
   readonly resumoAvaliacoes = this.lerResumoAvaliacoes(inject(DOCUMENT));
   readonly whatsappUrl = this.lerWhatsApp(inject(DOCUMENT));
 
-  private lerResumoAvaliacoes(doc: Document): { nota: number; quantidade: number; data: string } | null {
-    const valor = doc.querySelector('meta[name="alquimista-maps-reviews-summary"]')?.getAttribute('content')?.trim() ?? '';
-    const match = /^(0(?:\.\d)?|[1-4](?:\.\d)?|5(?:\.0)?)[|]([1-9]\d{0,8})[|](\d{4}-\d{2}-\d{2})$/.exec(valor);
-    if (!this.mapsUrl || !match || Number.isNaN(Date.parse(match[3])) ||
-        new Date(match[3]).toISOString().slice(0, 10) !== match[3]) return null;
-    return { nota: Number(match[1]), quantidade: Number(match[2]), data: match[3].split('-').reverse().join('/') };
+  private lerResumoAvaliacoes(
+    doc: Document,
+  ): { nota: number; quantidade: number; data: string } | null {
+    const valor =
+      doc
+        .querySelector('meta[name="alquimista-maps-reviews-summary"]')
+        ?.getAttribute("content")
+        ?.trim() ?? "";
+    const match =
+      /^(0(?:\.\d)?|[1-4](?:\.\d)?|5(?:\.0)?)[|]([1-9]\d{0,8})[|](\d{4}-\d{2}-\d{2})$/.exec(
+        valor,
+      );
+    if (
+      !this.mapsUrl ||
+      !match ||
+      Number.isNaN(Date.parse(match[3])) ||
+      new Date(match[3]).toISOString().slice(0, 10) !== match[3]
+    )
+      return null;
+    return {
+      nota: Number(match[1]),
+      quantidade: Number(match[2]),
+      data: match[3].split("-").reverse().join("/"),
+    };
   }
 
-  private lerMapaIncorporado(doc: Document, sanitizer: DomSanitizer): SafeResourceUrl | null {
-    const valor = doc.querySelector('meta[name="alquimista-maps-embed-url"]')?.getAttribute('content')?.trim();
+  private lerMapaIncorporado(
+    doc: Document,
+    sanitizer: DomSanitizer,
+  ): SafeResourceUrl | null {
+    const valor = doc
+      .querySelector('meta[name="alquimista-maps-embed-url"]')
+      ?.getAttribute("content")
+      ?.trim();
     if (!this.mapsUrl || !valor) return null;
     try {
       const url = new URL(valor);
-      if (url.origin !== 'https://www.google.com' || url.pathname !== '/maps/embed' ||
-          url.username || url.password || url.hash ||
-          url.searchParams.getAll('pb').length !== 1 ||
-          [...url.searchParams.keys()].some(k => k !== 'pb') ||
-          !/^![A-Za-z0-9]/.test(url.searchParams.get('pb') ?? '')) return null;
+      if (
+        url.origin !== "https://www.google.com" ||
+        url.pathname !== "/maps/embed" ||
+        url.username ||
+        url.password ||
+        url.hash ||
+        url.searchParams.getAll("pb").length !== 1 ||
+        [...url.searchParams.keys()].some((k) => k !== "pb") ||
+        !/^![A-Za-z0-9]/.test(url.searchParams.get("pb") ?? "")
+      )
+        return null;
       return sanitizer.bypassSecurityTrustResourceUrl(url.href);
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 
   private lerWhatsApp(doc: Document): string | null {
-    const valor = doc.querySelector('meta[name="alquimista-whatsapp-url"]')?.getAttribute('content')?.trim();
+    const valor = doc
+      .querySelector('meta[name="alquimista-whatsapp-url"]')
+      ?.getAttribute("content")
+      ?.trim();
     if (!valor) return null;
     try {
       const url = new URL(valor);
       if (url.username || url.password || url.hash) return null;
-      const curto = url.origin === 'https://wa.me' &&
-        /^\/(?:55\d{10,11}|message\/[A-Za-z0-9]+)$/.test(url.pathname) && !url.search;
-      const compartilhado = url.origin === 'https://api.whatsapp.com' && url.pathname === '/send/' &&
-        /^55\d{10,11}$/.test(url.searchParams.get('phone') ?? '') &&
-        [...url.searchParams.keys()].every(k => ['phone', 'text', 'type', 'app_absent'].includes(k)) &&
-        url.searchParams.getAll('phone').length === 1 && !url.searchParams.get('text');
+      const curto =
+        url.origin === "https://wa.me" &&
+        /^\/(?:55\d{10,11}|message\/[A-Za-z0-9]+)$/.test(url.pathname) &&
+        !url.search;
+      const compartilhado =
+        url.origin === "https://api.whatsapp.com" &&
+        url.pathname === "/send/" &&
+        /^55\d{10,11}$/.test(url.searchParams.get("phone") ?? "") &&
+        [...url.searchParams.keys()].every((k) =>
+          ["phone", "text", "type", "app_absent"].includes(k),
+        ) &&
+        url.searchParams.getAll("phone").length === 1 &&
+        !url.searchParams.get("text");
       return curto || compartilhado ? url.href : null;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 
   private lerLocalizacao(doc: Document): string | null {
-    const valor = doc.querySelector('meta[name="alquimista-maps-url"]')?.getAttribute('content')?.trim();
+    const valor = doc
+      .querySelector('meta[name="alquimista-maps-url"]')
+      ?.getAttribute("content")
+      ?.trim();
     if (!valor) return null;
     try {
       const url = new URL(valor);
-      return url.origin === 'https://maps.app.goo.gl' &&
+      return url.origin === "https://maps.app.goo.gl" &&
         /^\/[a-zA-Z0-9]+$/.test(url.pathname) &&
-        !url.username && !url.password && !url.search && !url.hash ? url.href : null;
-    } catch { return null; }
+        !url.username &&
+        !url.password &&
+        !url.search &&
+        !url.hash
+        ? url.href
+        : null;
+    } catch {
+      return null;
+    }
   }
 
   constructor(
@@ -280,64 +468,101 @@ export class Agendamento {
     private servicoService: ServicoService,
     private barbeiroService: BarbeiroService,
     private snackBar: MatSnackBar,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {
     this.form = this.fb.group({
-      nomeCliente: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/.*\S.*/)]],
-      telefoneCliente: ['', [Validators.required, (control: AbstractControl) => {
-        const valor = String(control.value ?? '');
-        const digitos = valor.replace(/\D/g, '');
-        return /^[0-9()+\s-]+$/.test(valor) && (digitos.length === 10 || digitos.length === 11 || ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55'))) ? null : { telefoneInvalido: true };
-      }]],
-      barbeiroId: ['', Validators.required],
-      servicoId: ['', Validators.required],
-      data: ['', Validators.required],
-      horario: ['', Validators.required]
+      nomeCliente: [
+        "",
+        [
+          Validators.required,
+          Validators.maxLength(100),
+          Validators.pattern(/.*\S.*/),
+        ],
+      ],
+      telefoneCliente: [
+        "",
+        [
+          Validators.required,
+          (control: AbstractControl) => {
+            const valor = String(control.value ?? "");
+            const digitos = valor.replace(/\D/g, "");
+            return /^[0-9()+\s-]+$/.test(valor) &&
+              (digitos.length === 10 ||
+                digitos.length === 11 ||
+                ((digitos.length === 12 || digitos.length === 13) &&
+                  digitos.startsWith("55")))
+              ? null
+              : { telefoneInvalido: true };
+          },
+        ],
+      ],
+      barbeiroId: ["", Validators.required],
+      servicoId: ["", Validators.required],
+      data: ["", Validators.required],
+      horario: ["", Validators.required],
     });
 
     this.restaurarReservas();
     const limpar = () => this.limparReservasExpiradas();
     const timer = setInterval(limpar, 60000);
-    window.addEventListener('focus', limpar);
-    this.destroyRef.onDestroy(() => { clearInterval(timer); window.removeEventListener('focus', limpar); });
+    window.addEventListener("focus", limpar);
+    this.destroyRef.onDestroy(() => {
+      clearInterval(timer);
+      window.removeEventListener("focus", limpar);
+    });
     this.carregarCatalogo();
     this.atualizarFiltroData();
 
-    this.form.get('barbeiroId')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((barbeiroId) => {
-      this.consultaCalendario?.unsubscribe();
-      this.diasExcecao.clear();
-      this.diasBloqueados.clear();
-      this.calendarioPronto = false;
-      this.form.patchValue({ data: null }, { emitEvent: false });
-      this.atualizarFiltroData();
-      this.onDataOuBarbeiroChange();
+    this.form
+      .get("barbeiroId")
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((barbeiroId) => {
+        this.consultaCalendario?.unsubscribe();
+        this.diasExcecao.clear();
+        this.diasBloqueados.clear();
+        this.calendarioPronto = false;
+        this.form.patchValue({ data: null }, { emitEvent: false });
+        this.atualizarFiltroData();
+        this.onDataOuBarbeiroChange();
 
-      if (!barbeiroId) return;
-      this.consultaCalendario = forkJoin({
-        liberacoes: this.diaDisponivelService.listarPorBarbeiro(barbeiroId),
-        bloqueios: this.agendamentoService.getDiasBloqueados(barbeiroId)
-      }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: ({ liberacoes, bloqueios }) => {
-          this.diasExcecao = new Set(liberacoes.map(d => d.data));
-          this.diasBloqueados = new Set(bloqueios);
-          this.calendarioPronto = true;
-          this.atualizarFiltroData();
-          if (this.form.get('data')?.value) this.onDataOuBarbeiroChange();
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          // A consulta de horários continua sendo a fonte de verdade.
-          this.calendarioPronto = true;
-          this.atualizarFiltroData();
-          if (this.form.get('data')?.value) this.onDataOuBarbeiroChange();
-          this.snackBar.open('Não foi possível carregar o calendário. Consulte os horários por data.', 'Fechar', { duration: 4000 });
-          this.cdr.markForCheck();
-        }
+        if (!barbeiroId) return;
+        this.consultaCalendario = forkJoin({
+          liberacoes: this.diaDisponivelService.listarPorBarbeiro(barbeiroId),
+          bloqueios: this.agendamentoService.getDiasBloqueados(barbeiroId),
+        })
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: ({ liberacoes, bloqueios }) => {
+              this.diasExcecao = new Set(liberacoes.map((d) => d.data));
+              this.diasBloqueados = new Set(bloqueios);
+              this.calendarioPronto = true;
+              this.atualizarFiltroData();
+              if (this.form.get("data")?.value) this.onDataOuBarbeiroChange();
+              this.cdr.markForCheck();
+            },
+            error: () => {
+              // A consulta de horários continua sendo a fonte de verdade.
+              this.calendarioPronto = true;
+              this.atualizarFiltroData();
+              if (this.form.get("data")?.value) this.onDataOuBarbeiroChange();
+              this.snackBar.open(
+                "Não foi possível carregar o calendário. Consulte os horários por data.",
+                "Fechar",
+                { duration: 4000 },
+              );
+              this.cdr.markForCheck();
+            },
+          });
       });
-    });
 
-    this.form.get('servicoId')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.onDataOuBarbeiroChange());
-    this.form.get('data')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.onDataOuBarbeiroChange());
+    this.form
+      .get("servicoId")
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.onDataOuBarbeiroChange());
+    this.form
+      .get("data")
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.onDataOuBarbeiroChange());
   }
 
   carregarCatalogo() {
@@ -347,34 +572,45 @@ export class Agendamento {
     this.erroCatalogo = false;
     this.consultaCatalogo = forkJoin({
       barbeiros: this.barbeiroService.listarAtivos(),
-      servicos: this.servicoService.listarAtivos()
-    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: ({ barbeiros, servicos }) => {
-        this.barbeiros = barbeiros;
-        this.servicos = servicos;
-        this.carregandoCatalogo = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.erroCatalogo = true;
-        this.carregandoCatalogo = false;
-        this.cdr.markForCheck();
-      }
-    });
+      servicos: this.servicoService.listarAtivos(),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ barbeiros, servicos }) => {
+          this.barbeiros = barbeiros;
+          this.servicos = servicos;
+          this.carregandoCatalogo = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.erroCatalogo = true;
+          this.carregandoCatalogo = false;
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   get servicoSelecionado(): Servico | undefined {
-    return this.servicos.find(s => s.id === this.form.get('servicoId')?.value);
+    return this.servicos.find(
+      (s) => s.id === this.form.get("servicoId")?.value,
+    );
   }
 
   get profissionalSelecionado(): Barbeiro | undefined {
-    return this.barbeiros.find(b => b.id === this.form.get('barbeiroId')?.value);
+    return this.barbeiros.find(
+      (b) => b.id === this.form.get("barbeiroId")?.value,
+    );
   }
 
   get prontoParaReservar(): boolean {
-    return !this.enviando && !this.carregandoCatalogo && !this.erroCatalogo &&
-      !this.carregandoHorarios && this.form.valid &&
-      this.horariosDisponiveis.includes(this.form.get('horario')?.value);
+    return (
+      !this.enviando &&
+      !this.carregandoCatalogo &&
+      !this.erroCatalogo &&
+      !this.carregandoHorarios &&
+      this.form.valid &&
+      this.horariosDisponiveis.includes(this.form.get("horario")?.value)
+    );
   }
 
   get temaEscuro(): boolean {
@@ -389,7 +625,11 @@ export class Agendamento {
     this.filtroDataFn = (data: Date | null): boolean => {
       if (!data || !this.calendarioPronto) return false;
       const dataISO = this.formatarData(data);
-      if (dataISO < this.formatarData(this.hoje) || this.diasBloqueados.has(dataISO)) return false;
+      if (
+        dataISO < this.formatarData(this.hoje) ||
+        this.diasBloqueados.has(dataISO)
+      )
+        return false;
       return data.getDay() !== 0 || this.diasExcecao.has(dataISO);
     };
   }
@@ -399,14 +639,16 @@ export class Agendamento {
     this.horariosDisponiveis = [];
     this.erroHorarios = false;
     this.carregandoHorarios = false;
-    this.form.patchValue({ horario: '' }, { emitEvent: false });
+    this.form.patchValue({ horario: "" }, { emitEvent: false });
     const { data, barbeiroId, servicoId } = this.form.getRawValue();
 
     if (!barbeiroId || !data || !servicoId || !this.filtroDataFn(data)) return;
 
     this.carregandoHorarios = true;
-    this.consultaHorarios = this.agendamentoService.getHorariosDisponiveis(data, barbeiroId, servicoId)
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.consultaHorarios = this.agendamentoService
+      .getHorariosDisponiveis(data, barbeiroId, servicoId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
         next: (horarios) => {
           this.horariosDisponiveis = horarios;
           this.carregandoHorarios = false;
@@ -416,35 +658,41 @@ export class Agendamento {
           this.erroHorarios = true;
           this.carregandoHorarios = false;
           this.cdr.markForCheck();
-        }
+        },
       });
   }
 
   horariosManha(): string[] {
     return this.horariosDisponiveis.filter(
-      h => parseInt(h.split(':')[0]) < 12
+      (h) => parseInt(h.split(":")[0]) < 12,
     );
   }
 
   horariosTarde(): string[] {
-    return this.horariosDisponiveis.filter(h => {
-      const hora = parseInt(h.split(':')[0]);
+    return this.horariosDisponiveis.filter((h) => {
+      const hora = parseInt(h.split(":")[0]);
       return hora >= 12 && hora < 18;
     });
   }
 
   horariosNoite(): string[] {
     return this.horariosDisponiveis.filter(
-      h => parseInt(h.split(':')[0]) >= 18
+      (h) => parseInt(h.split(":")[0]) >= 18,
     );
   }
 
   confirmar() {
     if (this.enviando) return;
-    if (this.carregandoCatalogo || this.erroCatalogo || this.form.invalid || this.carregandoHorarios || !this.horariosDisponiveis.includes(this.form.value.horario)) {
+    if (
+      this.carregandoCatalogo ||
+      this.erroCatalogo ||
+      this.form.invalid ||
+      this.carregandoHorarios ||
+      !this.horariosDisponiveis.includes(this.form.value.horario)
+    ) {
       this.form.markAllAsTouched();
-      this.snackBar.open('Preencha todos os campos!', 'Fechar', {
-        duration: 3000
+      this.snackBar.open("Preencha todos os campos!", "Fechar", {
+        duration: 3000,
       });
       return;
     }
@@ -455,7 +703,7 @@ export class Agendamento {
       barbeiroId,
       servicoId,
       data,
-      horario
+      horario,
     } = this.form.value;
 
     const dataHora = `${this.formatarData(data)}T${horario.substring(0, 5)}:00`;
@@ -465,58 +713,73 @@ export class Agendamento {
       telefoneCliente: telefoneCliente.trim(),
       barbeiroId,
       servicoId,
-      dataHora
+      dataHora,
     };
 
     const resumo = {
-      profissional: this.profissionalSelecionado?.nome ?? 'Profissional selecionado',
-      servico: this.servicoSelecionado?.nome ?? 'Serviço selecionado',
+      profissional:
+        this.profissionalSelecionado?.nome ?? "Profissional selecionado",
+      servico: this.servicoSelecionado?.nome ?? "Serviço selecionado",
       data: new Date(data),
       horario: horario.substring(0, 5),
-      duracaoMinutos: this.servicoSelecionado?.duracaoMinutos ?? 30
+      duracaoMinutos: this.servicoSelecionado?.duracaoMinutos ?? 30,
     };
     this.enviando = true;
     this.form.disable({ emitEvent: false });
-    this.agendamentoService.criar(payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: resposta => {
-        // A API devolve a duração efetivamente persistida, não apenas a exibida.
-        resumo.duracaoMinutos = Number.isInteger(resposta?.duracaoMinutos) && resposta.duracaoMinutos > 0 && resposta.duracaoMinutos <= 660 ? resposta.duracaoMinutos : 30;
-        this.snackBar.open('Agendamento realizado com sucesso! ✅', 'Fechar', {
-          duration: 4000
-        });
+    this.agendamentoService
+      .criar(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (resposta) => {
+          // A API devolve a duração efetivamente persistida, não apenas a exibida.
+          resumo.duracaoMinutos =
+            Number.isInteger(resposta?.duracaoMinutos) &&
+            resposta.duracaoMinutos > 0 &&
+            resposta.duracaoMinutos <= 660
+              ? resposta.duracaoMinutos
+              : 30;
+          this.snackBar.open(
+            "Agendamento realizado com sucesso! ✅",
+            "Fechar",
+            {
+              duration: 4000,
+            },
+          );
 
-        this.limparReservasExpiradas();
-        this.reservasSalvas = [resumo, ...this.reservasSalvas];
-        this.persistirReservas();
-        this.enviando = false;
-        this.form.enable({ emitEvent: false });
-        if (this.formDirective) this.formDirective.resetForm();
-        else this.form.reset();
-        this.cdr.markForCheck();
-        afterNextRender(() => this.reservaConfirmada?.nativeElement.focus(), { injector: this.injector });
-      },
-      error: (err) => {
-        this.enviando = false;
-        this.form.enable({ emitEvent: false });
-        const mensagem = [0, 500, 502, 503, 504].includes(err.status)
-          ? 'Não foi possível confirmar o resultado da reserva. Consulte a barbearia antes de reservar outro horário.'
-          : err.error?.erro ?? 'Erro ao agendar. Tente novamente.';
+          this.limparReservasExpiradas();
+          this.reservasSalvas = [resumo, ...this.reservasSalvas];
+          this.persistirReservas();
+          this.enviando = false;
+          this.form.enable({ emitEvent: false });
+          if (this.formDirective) this.formDirective.resetForm();
+          else this.form.reset();
+          this.cdr.markForCheck();
+          afterNextRender(() => this.reservaConfirmada?.nativeElement.focus(), {
+            injector: this.injector,
+          });
+        },
+        error: (err) => {
+          this.enviando = false;
+          this.form.enable({ emitEvent: false });
+          const mensagem = [0, 500, 502, 503, 504].includes(err.status)
+            ? "Não foi possível confirmar o resultado da reserva. Consulte a barbearia antes de reservar outro horário."
+            : (err.error?.erro ?? "Erro ao agendar. Tente novamente.");
 
-        this.snackBar.open(mensagem, 'Fechar', {
-          duration: 4000
-        });
+          this.snackBar.open(mensagem, "Fechar", {
+            duration: 4000,
+          });
 
-        this.onDataOuBarbeiroChange();
-        this.cdr.markForCheck();
-      }
-    });
+          this.onDataOuBarbeiroChange();
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   private formatarData(data: Date): string {
     const d = new Date(data);
     const ano = d.getFullYear();
-    const mes = String(d.getMonth() + 1).padStart(2, '0');
-    const dia = String(d.getDate()).padStart(2, '0');
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const dia = String(d.getDate()).padStart(2, "0");
 
     return `${ano}-${mes}-${dia}`;
   }
