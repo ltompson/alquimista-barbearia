@@ -25,6 +25,14 @@ O principal desafio técnico não é cadastrar uma reserva, mas garantir que doi
 
 O WhatsApp é aberto com mensagens pré-preenchidas quando aplicável; o envio é confirmado pelo operador no aplicativo. O comprovante local não substitui a agenda do servidor nem é atualizado automaticamente após mudanças administrativas.
 
+### Operações e regras de negócio
+
+- **Reserva:** a API calcula horários possíveis conforme serviço, profissional, expediente e bloqueios; valida novamente a disponibilidade ao persistir.
+- **Agenda administrativa:** consulta por data, cancelamento e reagendamento; o painel abre o WhatsApp do cliente para atendimento manual.
+- **Catálogo e equipe:** cadastro e manutenção de serviços, preços, duração, profissionais e contas com permissões distintas.
+- **Exceções de expediente:** bloqueio por intervalo ou dia, acompanhamento das reservas afetadas e liberações extraordinárias.
+- **Notificações:** avisos de criação, cancelamento e reagendamento, com preferências e revogação por dispositivo.
+
 ## Experiência do cliente
 
 O cliente escolhe o serviço e o profissional, consulta os horários livres por turno e confirma os dados. O resumo informa preço, duração e intervalo do atendimento antes do envio. As duas variantes de tema preservam a identidade preta e dourada da marca.
@@ -170,11 +178,50 @@ A API é um monólito em camadas: controllers recebem e validam os contratos HTT
 
 A grade de início tem resolução de cinco minutos. Um corte de 45 minutos às 09:00 ocupa o intervalo [09:00, 09:45); o próximo atendimento pode começar às 09:45. O intervalo completo precisa caber no expediente e respeitar almoço, bloqueios e reservas existentes. Liberações específicas representam janelas de 30 minutos.
 
+### Notificações: arquitetura e entrega
+
+O Web Push elimina a necessidade de polling periódico ou de um serviço de mensageria pago. A aplicação instalada utiliza o Manifest Web App, a Push API e um Service Worker; o backend Java realiza o envio diretamente aos provedores de push dos navegadores.
+
+```mermaid
+sequenceDiagram
+    participant C as Cliente / equipe
+    participant A as API Spring Boot
+    participant D as PostgreSQL
+    participant P as Provedor Web Push
+    participant W as Service Worker
+    C->>A: Criar, cancelar ou reagendar
+    A->>D: Validar e persistir transação
+    D-->>A: Commit confirmado
+    A-->>C: Resposta HTTP
+    Note over A: Envio assíncrono, fora da transação
+    A->>D: Consultar inscrições autorizadas
+    A->>P: VAPID + payload criptografado
+    P-->>W: Evento push
+    W->>W: Exibir notificação
+```
+
+| Componente | Responsabilidade |
+| --- | --- |
+| PWA / Manifest | Instalação e abertura do painel web |
+| Push API | Inscrição do navegador e chaves por dispositivo |
+| Service Worker | Recebimento em segundo plano e abertura da agenda |
+| VAPID (RFC 8292) | Autenticação da aplicação junto ao provedor |
+| RFC 8291 / JCA | ECDH P-256, HKDF-SHA-256 e AES-128-GCM para criptografia por inscrição |
+| Spring Boot / PostgreSQL | Eventos após commit, preferências, escopo de acesso e revogação |
+
+A fila de envio é limitada e mantida em memória; reinícios ou saturação podem causar perda de avisos. A aceitação HTTP pelo provedor não garante exibição no aparelho. Inscrições expiradas (404/410) são removidas, e respostas 5xx explícitas permitem uma nova tentativa. O agendamento não depende do sucesso do push.
+
+#### Ativação no celular
+
+![Guia em quatro etapas para ativar as notificações no celular](docs/screenshots/ativacao-notificacoes.svg)
+
+No Android, a instalação é opcional em navegadores compatíveis. No iOS 16.4+, o painel deve ser adicionado à Tela de Início. Dispositivos já inscritos devem salvar novamente as preferências para receber o conteúdo detalhado. A configuração e os procedimentos de manutenção estão em [docs/WEB_PUSH.md](docs/WEB_PUSH.md).
+
 ## Desenvolvimento local
 
 Requisitos: JDK 21, Node.js 24, npm e PostgreSQL. Use um banco vazio e isolado. A aplicação valida o schema, mas não executa as migrations automaticamente.
 
-1. Revise e aplique os scripts [V1, V2 e V4.5](docs/migrations-proposta), nessa ordem, no banco local. Cadastre o catálogo e uma conta administrativa com senha BCrypt. O script V5 destina-se à atualização do catálogo comercial existente, não à instalação vazia.
+1. Revise e aplique os scripts [V1, V2, V4.5, V6 e V7](docs/migrations-proposta), nessa ordem, no banco local. Cadastre o catálogo e uma conta administrativa com senha BCrypt. O script V5 destina-se à atualização do catálogo comercial existente, não à instalação vazia.
 2. Configure as variáveis abaixo no ambiente que executará o backend.
 
 | Variável | Valor de desenvolvimento / finalidade |
