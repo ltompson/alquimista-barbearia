@@ -22,7 +22,7 @@ import { forkJoin, Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef } from '@angular/core';
 
-type ReservaLocal = { profissional: string; servico: string; data: Date; horario: string };
+type ReservaLocal = { profissional: string; servico: string; data: Date; horario: string; duracaoMinutos: number };
 
 @Component({
   selector: 'app-agendamento',
@@ -89,7 +89,7 @@ export class Agendamento {
             typeof r.horario !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r.horario)) return [];
         const data = new Date(r.data + 'T00:00:00');
         if (!Number.isFinite(data.getTime()) || this.formatarData(data) !== r.data) return [];
-        const reserva = { profissional: r.profissional, servico: r.servico, data, horario: r.horario };
+        const reserva = { profissional: r.profissional, servico: r.servico, data, horario: r.horario, duracaoMinutos: Number.isInteger(r.duracaoMinutos) && r.duracaoMinutos > 0 && r.duracaoMinutos <= 660 ? r.duracaoMinutos : 30 };
         return this.expiraEm(reserva) > agora ? [reserva] : [];
       });
       if (this.reservasSalvas.length !== registros.length) this.persistirReservas();
@@ -100,7 +100,7 @@ export class Agendamento {
     try {
       if (this.reservasSalvas.length) {
         localStorage.setItem(this.chaveReservas, JSON.stringify(this.reservasSalvas.map(r => ({
-          profissional: r.profissional, servico: r.servico, data: this.formatarData(r.data), horario: r.horario
+          profissional: r.profissional, servico: r.servico, data: this.formatarData(r.data), horario: r.horario, duracaoMinutos: r.duracaoMinutos
         }))));
       } else localStorage.removeItem(this.chaveReservas);
       this.armazenamentoDisponivel = true;
@@ -161,6 +161,18 @@ export class Agendamento {
     if (this.form.get('servicoId')?.value !== id) this.form.get('servicoId')?.setValue(id);
   }
 
+  formatarDuracao(minutos: number): string {
+    if (minutos < 60) return minutos + ' min';
+    const horas = Math.floor(minutos / 60), resto = minutos % 60;
+    return horas + 'h' + (resto ? String(resto).padStart(2, '0') : '');
+  }
+
+  horarioFim(horario: string, minutos: number): string {
+    const [h, m] = horario.split(':').map(Number);
+    const fim = h * 60 + m + minutos;
+    return String(Math.floor(fim / 60)).padStart(2, '0') + ':' + String(fim % 60).padStart(2, '0');
+  }
+
   precoInicial(servico: Servico): boolean {
     return /a partir/i.test(servico.nome);
   }
@@ -193,7 +205,7 @@ export class Agendamento {
   baixarCalendario(r: ReservaLocal | null = this.ultimaReserva) {
     if (!r) return;
     const inicio = new Date(this.formatarData(r.data) + 'T' + r.horario + ':00-03:00');
-    const fim = new Date(inicio.getTime() + 30 * 60000);
+    const fim = new Date(inicio.getTime() + r.duracaoMinutos * 60000);
     const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const escape = (v: string) => v.replace(/\\/g, '\\\\').replace(/[\r\n]+/g, '\\n').replace(/[,;]/g, x => '\\' + x);
     const conteudo = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Alquimista//Agendamento//PT-BR','BEGIN:VEVENT',
@@ -460,12 +472,15 @@ export class Agendamento {
       profissional: this.profissionalSelecionado?.nome ?? 'Profissional selecionado',
       servico: this.servicoSelecionado?.nome ?? 'Serviço selecionado',
       data: new Date(data),
-      horario: horario.substring(0, 5)
+      horario: horario.substring(0, 5),
+      duracaoMinutos: this.servicoSelecionado?.duracaoMinutos ?? 30
     };
     this.enviando = true;
     this.form.disable({ emitEvent: false });
     this.agendamentoService.criar(payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
+      next: resposta => {
+        // A API devolve a duração efetivamente persistida, não apenas a exibida.
+        resumo.duracaoMinutos = Number.isInteger(resposta?.duracaoMinutos) && resposta.duracaoMinutos > 0 && resposta.duracaoMinutos <= 660 ? resposta.duracaoMinutos : 30;
         this.snackBar.open('Agendamento realizado com sucesso! ✅', 'Fechar', {
           duration: 4000
         });

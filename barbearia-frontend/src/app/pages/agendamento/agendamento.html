@@ -6,8 +6,7 @@
 
   <!-- Cabeçalho -->
   <header class="header" role="banner">
-    <mat-icon class="header-icon">content_cut</mat-icon>
-    <h1>ALQUIMISTA BARBEARIA</h1>
+    <h1 class="marca-publica"><img src="alquimista-logo.webp" alt="Alquimista Barbearia" width="300" height="261" fetchpriority="high"></h1>
     <div class="header-separador"></div>
     <p class="subtitle">Estilo em cada detalhe</p>
     <p class="hero-copy">Escolha o profissional e reserve seu horário sem precisar sair de casa.</p>
@@ -55,7 +54,7 @@
                     <div><dt>Serviço</dt><dd>{{ reserva.servico }}</dd></div>
                     <div><dt>Barbeiro</dt><dd>{{ reserva.profissional }}</dd></div>
                     <div><dt>Data</dt><dd>{{ reserva.data | date:'dd/MM/yyyy' }}</dd></div>
-                    <div><dt>Horário</dt><dd>{{ reserva.horario }}</dd></div>
+                    <div><dt>Horário</dt><dd>{{ reserva.horario }}–{{ horarioFim(reserva.horario, reserva.duracaoMinutos) }} · {{ formatarDuracao(reserva.duracaoMinutos) }}</dd></div>
                   </dl>
                   <button type="button" mat-button (click)="baixarCalendario(reserva)">Adicionar ao calendário</button>
                   <button type="button" mat-button (click)="removerComprovante(reserva)">Remover comprovante</button>
@@ -64,7 +63,7 @@
               <p class="booking-footnote" *ngIf="armazenamentoDisponivel; else semArmazenamento">Salvo neste navegador até o final do dia seguinte ao atendimento. Alterações ou cancelamentos feitos pela barbearia não atualizam este comprovante.</p>
               <ng-template #semArmazenamento><p class="booking-footnote" role="status">Não foi possível salvar neste navegador. Adicione ao calendário para guardar os dados.</p></ng-template>
             </section>
-            <div class="booking-intro"><span class="eyebrow">AGENDAMENTO ONLINE</span><h3 #bookingTitle tabindex="-1">Seu próximo corte começa aqui.</h3><p>Escolha seu profissional, serviço e horário. As reservas são de 30 minutos.</p></div>
+            <div class="booking-intro"><span class="eyebrow">AGENDAMENTO ONLINE</span><h3 #bookingTitle tabindex="-1">Seu próximo corte começa aqui.</h3><p>Escolha seu profissional, serviço e horário. A duração de cada serviço determina os horários disponíveis.</p></div>
             <div class="booking-status catalogo-preparando" role="status" *ngIf="carregandoCatalogo"><span class="catalogo-indicador" aria-hidden="true"></span><div><strong>Preparando sua agenda…</strong><p>Você já pode preencher seu nome e telefone. Os profissionais e serviços aparecerão assim que a agenda estiver disponível.</p></div></div>
             <div class="booking-status" role="alert" *ngIf="erroCatalogo">A agenda demorou para responder. Seus dados permanecem no formulário; tente novamente. <button type="button" mat-button (click)="carregarCatalogo()">Tentar novamente</button></div>
             <p class="booking-status" *ngIf="!carregandoCatalogo && !erroCatalogo && (!barbeiros.length || !servicos.length)">Não há profissionais ou serviços disponíveis no momento.</p>
@@ -74,7 +73,7 @@
               <button *ngFor="let s of servicosVisiveis" type="button" class="servico-opcao"
                 [class.selecionada]="form.get('servicoId')?.value === s.id"
                 [attr.aria-pressed]="form.get('servicoId')?.value === s.id" [disabled]="enviando || carregandoCatalogo" (click)="selecionarServico(s.id)">
-                <span>{{ nomeExibicao(s) }}</span><strong>{{ precoInicial(s) ? 'A partir de ' : '' }}{{ s.preco | currency:'BRL' }}</strong>
+                <span>{{ nomeExibicao(s) }} <small class="servico-duracao">{{ formatarDuracao(s.duracaoMinutos) }}</small></span><strong>{{ precoInicial(s) ? 'A partir de ' : '' }}{{ s.preco | currency:'BRL' }}</strong>
               </button>
             </div>
             <button *ngIf="servicos.length > limiteCatalogo" class="catalogo-expandir" type="button" [attr.aria-expanded]="catalogoExpandido" (click)="catalogoExpandido = !catalogoExpandido">
@@ -127,7 +126,7 @@
 
 
             <div class="booking-resumo" *ngIf="servicoSelecionado as servico">
-              <div><span class="resumo-label">SERVIÇO SELECIONADO</span><strong>{{ servico.nome }}</strong><small>{{ profissionalSelecionado?.nome || "Escolha um profissional" }}<ng-container *ngIf="form.value.data"> · {{ form.value.data | date:"dd/MM/yyyy" }}</ng-container><ng-container *ngIf="form.value.horario"> às {{ form.value.horario.substring(0,5) }}</ng-container></small></div>
+              <div><span class="resumo-label">SERVIÇO SELECIONADO</span><strong>{{ servico.nome }}</strong><small>{{ formatarDuracao(servico.duracaoMinutos) }} · {{ profissionalSelecionado?.nome || "Escolha um profissional" }}<ng-container *ngIf="form.value.data"> · {{ form.value.data | date:"dd/MM/yyyy" }}</ng-container><ng-container *ngIf="form.value.horario">  · {{ form.value.horario.substring(0,5) }}–{{ horarioFim(form.value.horario, servico.duracaoMinutos) }}</ng-container></small></div>
               <div class="resumo-preco"><span class="resumo-label">{{ precoInicial(servico) ? "A PARTIR DE" : "VALOR DO SERVIÇO" }}</span><strong>{{ servico.preco | currency:'BRL' }}</strong></div>
             </div>
             <button mat-raised-button class="btn-confirmar" type="submit" aria-label="Confirmar agendamento" [disabled]="!prontoParaReservar">

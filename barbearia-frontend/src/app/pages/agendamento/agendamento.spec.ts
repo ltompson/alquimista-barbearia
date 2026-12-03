@@ -214,9 +214,9 @@ describe('Agendamento público', () => {
     expect(component.enviando).toBe(true);
     expect(component.ultimaReserva).toBeNull();
     expect(component.prontoParaReservar).toBe(false);
-    req.flush({ status: 'AGENDADO' });
+    req.flush({ status: 'AGENDADO', duracaoMinutos: 45 });
     expect(component.enviando).toBe(false);
-    expect(component.ultimaReserva).toEqual({ profissional: 'Profissional fictício', servico: 'Corte', data: segunda(), horario: '09:00' });
+    expect(component.ultimaReserva).toEqual({ profissional: 'Profissional fictício', servico: 'Corte', data: segunda(), horario: '09:00', duracaoMinutos: 45 });
     expect(component.form.get('horario')!.value).toBeNull();
     expect(component.horariosDisponiveis).toEqual([]);
   });
@@ -237,6 +237,7 @@ describe('Agendamento público', () => {
     fixture.detectChanges();
     expect(component.reservasSalvas.length).toBe(1);
     expect(component.ultimaReserva?.horario).toBe('09:00');
+    expect(component.ultimaReserva?.duracaoMinutos).toBe(30); // comprovante legado
     expect(fixture.nativeElement.querySelector('.comprovantes-reservas')?.textContent).toContain('Agendamento confirmado');
     component.removerComprovante(component.ultimaReserva!);
     expect(localStorage.getItem(component.chaveReservas)).toBeNull();

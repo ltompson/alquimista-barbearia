@@ -1123,3 +1123,6 @@ section {
   background: rgba(182, 134, 66, 0.12);
   color: inherit;
 }
+
+.logo.marca-admin { background: #fff; padding: 3px; border-radius: 8px; overflow: hidden; }
+.logo.marca-admin img { display: block; width: 100%; height: 100%; object-fit: contain; }

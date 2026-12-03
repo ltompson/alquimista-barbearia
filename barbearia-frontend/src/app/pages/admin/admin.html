@@ -14,7 +14,7 @@
           <button class="btn-hamburger" aria-label="Menu administrativo" [attr.aria-expanded]="menuAberto" (click)="toggleMenu()">
             <span></span><span></span><span></span>
           </button>
-          <div class="logo"><span>✂</span></div>
+          <div class="logo marca-admin"><img src="alquimista-logo.webp" alt="Alquimista Barbearia" width="300" height="261"></div>
           <div class="sidebar-info">
             <h1 class="sidebar-title">Alquimista</h1>
             <p class="sidebar-sub">Painel Admin</p>
@@ -111,7 +111,7 @@
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Serviço de destino</mat-label>
             <mat-select [(ngModel)]="reagendamentoForm.servicoId" (selectionChange)="consultarReagendamento()" [disabled]="carregandoReagendamento || enviandoReagendamento">
-              <mat-option *ngFor="let s of servicosReagendamento" [value]="s.id">{{ s.nome }} · R$ {{ s.preco | number:'1.2-2' }}</mat-option>
+              <mat-option *ngFor="let s of servicosReagendamento" [value]="s.id">{{ s.nome }} · {{ s.duracaoMinutos }} min · R$ {{ s.preco | number:'1.2-2' }}</mat-option>
             </mat-select>
           </mat-form-field>
           <mat-form-field appearance="outline" class="full-width">
@@ -585,6 +585,10 @@
           <input matInput type="number" [(ngModel)]="servicoForm.preco"
             placeholder="Ex: 35.00" step="0.01">
         </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Duração (minutos)</mat-label>
+          <input matInput type="number" [(ngModel)]="servicoForm.duracaoMinutos" min="1" max="660" step="1" required>
+        </mat-form-field>
         <div class="form-acoes">
           <button class="btn-admin btn-liberar" (click)="salvarServico()">
             {{ servicoEditando ? '✏️ SALVAR ALTERAÇÕES' : '✅ ADICIONAR SERVIÇO' }}
@@ -605,7 +609,7 @@
             R$ {{ s.preco | number:'1.2-2' }}
           </div>
           <div class="ag-info">
-            <p class="ag-cliente">{{ s.nome }}</p>
+            <p class="ag-cliente">{{ s.nome }}</p><small>{{ s.duracaoMinutos }} min</small>
           </div>
           <div class="ag-acoes">
             <span class="ag-status" [class.cancelado]="!s.ativo">

@@ -755,7 +755,8 @@ export class Admin implements OnInit {
 
   servicoForm = {
     nome: '',
-    preco: 0
+    preco: 0,
+    duracaoMinutos: 30
   };
 
   notificacao: string = '';
@@ -771,15 +772,15 @@ export class Admin implements OnInit {
   }
 
   salvarServico() {
-    if (!this.servicoForm.nome || !this.servicoForm.preco) {
-      alert('Preencha nome e preço.');
+    if (!this.servicoForm.nome || !this.servicoForm.preco || !Number.isInteger(this.servicoForm.duracaoMinutos) || this.servicoForm.duracaoMinutos < 1 || this.servicoForm.duracaoMinutos > 660) {
+      alert('Preencha nome, preço e duração válida (1 a 660 minutos).');
       return;
     }
 
     const servico: Servico = {
       nome: this.servicoForm.nome,
       preco: this.servicoForm.preco,
-      duracaoMinutos: 30,
+      duracaoMinutos: this.servicoForm.duracaoMinutos,
       ativo: this.servicoEditando?.ativo ?? true
     };
 
@@ -822,7 +823,8 @@ export class Admin implements OnInit {
 
     this.servicoForm = {
       nome: s.nome,
-      preco: s.preco
+      preco: s.preco,
+      duracaoMinutos: s.duracaoMinutos
     };
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -833,7 +835,8 @@ export class Admin implements OnInit {
 
     this.servicoForm = {
       nome: '',
-      preco: 0
+      preco: 0,
+      duracaoMinutos: 30
     };
   }
 

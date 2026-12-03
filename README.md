@@ -1,5 +1,7 @@
 # Alquimista Barbearia
 
+<img src="barbearia-frontend/public/alquimista-logo.webp" width="180" alt="Alquimista Barbearia">
+
 **Sistema full-stack de agendamentos em produção | Projeto de portfólio**
 
 > **Projeto real:** desenvolvido para a Alquimista Barbearia, em Teresina (PI), e utilizado pelo barbeiro na rotina de atendimento e gerenciamento de reservas.
@@ -13,11 +15,11 @@ Este repositório apresenta o código do sistema para fins de portfólio. A apli
 - [Página pública de agendamento](https://alquimista-barbearia.onrender.com/)
 - [Área administrativa](https://alquimista-barbearia.onrender.com/admin/login) — acesso restrito a usuários autorizados.
 
-As capturas abaixo foram produzidas em ambiente local de homologação com API simulada e dados fictícios. Elas representam a implementação do repositório, que pode estar à frente da versão publicada.
+As capturas abaixo foram produzidas em ambiente local de homologação com API simulada e dados fictícios. As capturas de agendamento e login refletem a nova marca; os comprovantes e telas administrativas adicionais são registros da homologação anterior. O código desta branch pode estar à frente da versão publicada.
 
 ### Agendamento — desktop
 
-![Página de agendamento em desktop, com catálogo, expediente e contato comercial](docs/screenshots/agendamento-desktop-atual.png)
+![Página de agendamento em desktop, com catálogo, expediente e contato comercial](docs/screenshots/agendamento-duracoes-desktop.png)
 
 ### Interface responsiva — celular
 
@@ -27,10 +29,14 @@ As capturas abaixo foram produzidas em ambiente local de homologação com API s
     <th>Comprovante persistente</th>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/agendamento-mobile-atual.png" width="390" alt="Página de agendamento responsiva"></td>
+    <td><img src="docs/screenshots/agendamento-duracoes-mobile.png" width="390" alt="Página de agendamento responsiva"></td>
     <td><img src="docs/screenshots/comprovante-mobile.png" width="390" alt="Comprovante salvo no navegador"></td>
   </tr>
 </table>
+
+### Login administrativo — celular
+
+<img src="docs/screenshots/login-logo-mobile.png" width="390" alt="Login administrativo com a nova marca">
 
 ### Painel administrativo
 
@@ -61,7 +67,7 @@ As capturas abaixo foram produzidas em ambiente local de homologação com API s
 
 ### Jornada de agendamento e comunicação
 
-A reserva só é confirmada após a resposta de sucesso da API. O navegador guarda os comprovantes de serviço, barbeiro, data e horário até o fim do dia seguinte ao atendimento (UTC-3). Não armazena nome nem telefone do cliente no comprovante. A remoção local não cancela a reserva, e alterações administrativas posteriores não são sincronizadas com esse registro.
+A reserva só é confirmada após a resposta de sucesso da API. O navegador guarda os comprovantes de serviço, barbeiro, data, horário e duração efetivamente confirmada até o fim do dia seguinte ao atendimento (UTC-3). Não armazena nome nem telefone do cliente no comprovante. A remoção local não cancela a reserva, e alterações administrativas posteriores não são sincronizadas com esse registro.
 
 O painel administrativo permite negociar uma nova data pelo WhatsApp antes de modificar a reserva e, após sucesso do reagendamento, preparar uma mensagem com os dados atualizados. O link `wa.me` abre o aplicativo com o texto pronto; o operador confirma o envio manualmente. Não há disparo automático nem dependência de API paga.
 
@@ -70,11 +76,11 @@ O painel administrativo permite negociar uma nova data pelo WhatsApp antes de mo
 | Camada | Stack |
 | --- | --- |
 | Frontend | Angular 21, TypeScript, Angular Material, RxJS |
-| Backend | Java 17 (build com JDK 21), Spring Boot 4, Spring MVC |
+| Backend | Java 17 (build com JDK 21), Spring Boot 4, Spring MVC; execução nativa GraalVM |
 | Persistência | PostgreSQL, Spring Data JPA, Hibernate |
 | Segurança | Spring Security, JWT, BCrypt, DTOs e autorização por perfil |
 | Qualidade | JUnit, Mockito, Vitest; cenários de integração PostgreSQL |
-| Infraestrutura | Docker multi-stage, Render e Neon PostgreSQL |
+| Infraestrutura | Docker, GitHub Actions/GHCR públicos, Render Free e Neon Free |
 
 ## Arquitetura
 
@@ -106,7 +112,28 @@ flowchart LR
 | Sábado | 09h–18h |
 | Domingo | Fechado por padrão |
 
-A grade padrão de início é 09:00, 09:30, 10:00, 10:30, 11:00, 11:15, 14:00, 14:30, 15:00, 15:30, 16:00, 16:30, 17:00, 17:30, 18:00 e 18:15, limitada ao expediente de cada dia. As reservas novas ocupam 30 minutos, independentemente do serviço selecionado; o cadastro administrativo não exige duração individual. Os horários próximos (11:00/11:15 e 18:00/18:15) são opções alternativas: reservar um torna o outro indisponível quando houver sobreposição. Bloqueios e reservas existentes prevalecem sobre o expediente; liberações explícitas permitem exceções. O backend rejeita horários passados, conflitos e profissionais ou serviços inativos.
+A grade de início é de 5 minutos, limitada ao expediente de cada dia. Cada nova reserva ocupa exatamente a duração cadastrada do serviço, registrada no próprio agendamento. Exemplo: um corte de 45 minutos às 09h00 ocupa [09h00, 09h45); o próximo atendimento pode começar às 09h45 se couber no expediente e não houver conflito. O servidor valida o intervalo completo, inclusive almoço, fechamento, bloqueios e liberações administrativas (cada horário liberado anteriormente continua representando 30 minutos). Não se altera retroativamente a duração de reservas existentes. O cadastro administrativo permite ajustar a duração; a tela pública exibe duração e horário de término. O backend rejeita horários passados, conflitos e profissionais ou serviços inativos.
+
+### Catálogo de referência
+
+| Serviço | Duração | Preço |
+| --- | ---: | ---: |
+| Corte social ou degradê | 45 min | R$ 35,00 |
+| Barba completa | 30 min | R$ 35,00 |
+| Sombrancelha | 15 min | R$ 10,00 |
+| Corte+barba (máquina) | 50 min | R$ 55,00 |
+| Corte+barba (completa) | 50 min | R$ 60,00 |
+| Corte+barba+sombrancelha | 55 min | R$ 65,00 |
+| Botox (a partir) | 80 min | R$ 80,00 |
+| Selagem (a partir de) | 90 min | R$ 90,00 |
+| Platinado | 120 min | R$ 90,00 |
+| Luzes | 120 min | R$ 70,00 |
+| Hidratação | 20 min | R$ 20,00 |
+| Limpeza facial com máscara Black | 25 min | R$ 20,00 |
+| Penteado | 30 min | R$ 30,00 |
+| Manutenção da barba | 25 min | R$ 25,00 |
+
+O script [V5 de atualização do catálogo](docs/migrations-proposta/V5__duracao_real_servicos.sql) valida nomes e preços e altera somente as durações. É destinado ao catálogo comercial existente, não à instalação vazia. Aplicar somente na janela de atualização, após revisão das reservas futuras e homologação da nova imagem.
 
 ## API REST
 
@@ -128,7 +155,9 @@ A grade padrão de início é 09:00, 09:30, 10:00, 10:30, 11:00, 11:15, 14:00, 1
 agendamentos/          # Backend e testes Java
 barbearia-frontend/   # SPA Angular e testes
 docs/                  # Migrations revisadas e guia de hospedagem
-Dockerfile             # Imagem multi-stage
+Dockerfile             # Imagem nativa publicada fixada por digest
+Dockerfile.native      # Build reproduzível da API nativa
+Dockerfile.jvm         # Alternativa JVM para contingência
 render.yaml            # Blueprint gratuito
 ```
 
@@ -178,7 +207,7 @@ A exportação de portfólio passou anteriormente em 130 testes direcionados Jav
 
 O [guia de hospedagem gratuita](docs/NEON_FREE_DEPLOY.md) descreve Neon Free, Render Free, o modo estático, variáveis privadas e os cuidados com backup e cold start. O plano gratuito pode suspender serviços ociosos: a interface pode abrir antes da API estar pronta, mas nenhuma reserva recebe confirmação antes da resposta do servidor.
 
-A aplicação está publicada em produção, com frontend no Render Static Sites, API Spring Boot no Render e PostgreSQL no Neon. A configuração do ambiente de produção é mantida separadamente do código; novas instalações dependem de schema, credenciais, catálogo, CORS/TLS e homologação no destino. A versão publicada pode diferir do código mais recente até a conclusão do deploy. Nenhuma credencial administrativa é distribuída por este repositório.
+A aplicação está publicada em produção, com frontend no Render Static Sites, API Spring Boot compilada nativamente com GraalVM no Render Free e PostgreSQL no Neon Free. Consulte [o processo de compilação nativa](native/README.md). Alterações do backend exigem reconstrução, homologação e atualização do digest antes de deploy. O cold start da API após suspensão natural foi medido em 12,64 s em 03/12/2026, na versão anterior a esta mudança de agenda; esse valor não é garantia de latência. A configuração do ambiente de produção é mantida separadamente do código; novas instalações dependem de schema, credenciais, catálogo, CORS/TLS e homologação no destino. A versão publicada pode diferir do código mais recente até a conclusão do deploy. Nenhuma credencial administrativa é distribuída por este repositório.
 
 ## O que este projeto demonstra
 
