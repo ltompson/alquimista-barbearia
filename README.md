@@ -117,18 +117,13 @@ As capturas da agenda e do painel foram feitas em homologação com dados fictí
 
 ## Aplicativo web e tela de abertura
 
-A versão de abertura mantém a identidade da barbearia, com o símbolo em dourado sobre fundo escuro. A página pública e a área administrativa identificam o contexto de acesso e encerram o carregamento quando a rota inicial está pronta, sem acrescentar um atraso artificial.
-
-<table>
-<tr><th>Agendamento público</th><th>Painel administrativo</th></tr>
-<tr><td><img src="docs/screenshots/abertura-publica-mobile.png" width="320" alt="Tela de abertura do agendamento público"></td><td><img src="docs/screenshots/abertura-admin-mobile.png" width="320" alt="Tela de abertura do painel administrativo"></td></tr>
-</table>
+A página pública e o painel administrativo compartilham a mesma animação de abertura, com o símbolo da barbearia em dourado sobre fundo escuro. Apenas o texto de identificação muda conforme a rota: Agendamento online ou Painel administrativo. A abertura é encerrada quando a rota inicial está pronta, sem acrescentar atraso artificial.
 
 <p align="center">
-  <img src="docs/screenshots/icone-pwa-v2.png" width="128" alt="Novo ícone do aplicativo web">
+  <img src="docs/screenshots/abertura-publica-mobile.png" width="320" alt="Tela de abertura compartilhada pelo agendamento público e painel administrativo">
 </p>
 
-Capturas da nova abertura web e ícone PWA em homologação, na branch [feat/abertura-pwa](https://github.com/ltompson/alquimista-barbearia/tree/feat/abertura-pwa). A tela nativa de abertura é gerenciada pelo sistema operacional e sua atualização depende do navegador.
+Captura da abertura web em homologação, na branch [feat/abertura-pwa](https://github.com/ltompson/alquimista-barbearia/tree/feat/abertura-pwa). O [ícone do PWA](docs/screenshots/icone-pwa-v2.png) segue a mesma identidade visual. A abertura nativa é gerenciada pelo sistema operacional e sua atualização depende do navegador.
 
 ## Feedback do estabelecimento
 
@@ -214,6 +209,12 @@ A fila de envio é limitada e mantida em memória; reinícios ou saturação pod
 #### Ativação no celular
 
 ![Guia em quatro etapas para ativar as notificações no celular](docs/screenshots/ativacao-notificacoes.svg)
+
+**Ativação no Android — demonstração da interface**
+
+![Fluxo de ativação de notificações: menu administrativo, preferências do dispositivo e envio de teste](docs/screenshots/ativacao-android-simulacao.png)
+
+Capturas da aplicação em viewport móvel de 390 × 844 px, com dados fictícios e inscrição Web Push simulada. Após instalar o painel pelo Chrome, conceda a permissão solicitada e confirme o recebimento do teste no aparelho.
 
 No Android, a instalação é opcional em navegadores compatíveis. No iOS 16.4+, o painel deve ser adicionado à Tela de Início. Dispositivos já inscritos devem salvar novamente as preferências para receber o conteúdo detalhado. A configuração e os procedimentos de manutenção estão em [docs/WEB_PUSH.md](docs/WEB_PUSH.md).
 
