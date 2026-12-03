@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
-type Device = { id: number; nome: string; novos: boolean; cancelamentos: boolean; reagendamentos: boolean; ultimoStatus?: string };
+type Device = { id: number; nome: string; novos: boolean; cancelamentos: boolean; reagendamentos: boolean; ultimoStatus?: string; detalhesDisponiveis?: boolean; exibirCliente?: boolean };
 type Config = { habilitado: boolean; chavePublica: string };
 
 @Component({
@@ -14,7 +14,7 @@ type Config = { habilitado: boolean; chavePublica: string };
     <div class="push-card">
       <h3>Receba avisos no celular</h3>
       <p>Ative neste dispositivo. No iPhone, adicione o painel à Tela de Início e abra o aplicativo instalado. No Android, use a opção de instalação do navegador.</p>
-      <p class="push-info">O aviso não exibe nome, telefone ou detalhes do cliente na tela bloqueada. Toque nele para abrir a agenda.</p>
+      <p class="push-info">O aviso mostra serviço, profissional, data e horário. O nome do cliente é opcional; habilite somente em aparelho particular. O telefone permanece no painel.</p>
       <p *ngIf="!suportado">Este navegador não suporta Web Push ou não está em HTTPS.</p>
       <p *ngIf="!config?.habilitado">Notificações ainda não habilitadas no servidor.</p>
       <label for="push-nome">Nome deste dispositivo</label>
@@ -22,6 +22,7 @@ type Config = { habilitado: boolean; chavePublica: string };
       <label class="check"><input type="checkbox" [(ngModel)]="novos"> Novos agendamentos</label>
       <label class="check"><input type="checkbox" [(ngModel)]="cancelamentos"> Cancelamentos</label>
       <label class="check"><input type="checkbox" [(ngModel)]="reagendamentos"> Reagendamentos</label>
+      <label class="check"><input type="checkbox" [(ngModel)]="exibirCliente"> Exibir nome do cliente na notificação</label>
       <button class="principal" type="button" [disabled]="ocupado || !suportado || !config?.habilitado || !nome.trim()" (click)="ativar()">Ativar / salvar neste dispositivo</button>
       <button type="button" [disabled]="ocupado || !suportado || !config?.habilitado" (click)="desativar()">Desativar neste dispositivo</button>
       <p role="status" aria-live="polite">{{ mensagem }}</p>
@@ -34,6 +35,7 @@ type Config = { habilitado: boolean; chavePublica: string };
       <article *ngFor="let d of dispositivos">
         <strong>{{d.nome}}</strong>
         <small>{{d.ultimoStatus || 'Sem teste registrado'}}</small>
+        <p>{{d.detalhesDisponiveis ? 'Avisos detalhados' : 'Avisos genéricos — salve novamente neste aparelho'}}{{d.exibirCliente ? ' · Nome habilitado' : ''}}</p>
         <p>{{d.novos ? 'Novos · ' : ''}}{{d.cancelamentos ? 'Cancelamentos · ' : ''}}{{d.reagendamentos ? 'Reagendamentos' : ''}}</p>
         <div class="push-actions">
           <button type="button" [disabled]="ocupado" (click)="testar(d.id)">Enviar teste</button>
@@ -55,6 +57,7 @@ export class Notificacoes implements OnInit {
   novos = true;
   cancelamentos = true;
   reagendamentos = true;
+  exibirCliente = false;
   mensagem = '';
   private base = '/api/notificacoes';
   ngOnInit() { void this.carregar(); }
@@ -82,9 +85,12 @@ export class Notificacoes implements OnInit {
     const bytes = Uint8Array.from(atob(key + '='.repeat((4-key.length%4)%4)), c => c.charCodeAt(0));
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:bytes});
+    const keys = sub.toJSON().keys;
+    if (!keys?.['p256dh'] || !keys?.['auth']) throw new Error('Chaves de inscrição ausentes');
     await firstValueFrom(this.http.post(this.base + '/dispositivos', {
       endpoint:sub.endpoint, nome:this.nome.trim(), novos:this.novos,
-      cancelamentos:this.cancelamentos, reagendamentos:this.reagendamentos
+      cancelamentos:this.cancelamentos, reagendamentos:this.reagendamentos,
+      p256dh:keys['p256dh'], auth:keys['auth'], exibirCliente:this.exibirCliente
     }));
     this.mensagem = 'Dispositivo cadastrado. Envie um teste para confirmar o recebimento.';
     await this.lista();

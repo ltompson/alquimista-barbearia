@@ -2,8 +2,17 @@
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 self.addEventListener('push', event => {
-  event.waitUntil(self.registration.showNotification('Alquimista Barbearia', {
-    body: 'Há uma atualização na agenda. Abra o painel para conferir.',
+  let title = 'Alquimista Barbearia';
+  let body = 'Há uma atualização na agenda. Abra o painel para conferir.';
+  if (event.data) {
+    const [kind, ...lines] = event.data.text().split('\n');
+    if (['Novo agendamento', 'Agendamento cancelado', 'Agendamento reagendado', 'Notificação de teste'].includes(kind) && lines.length) {
+      title = kind;
+      body = lines.join('\n').slice(0, 600);
+    }
+  }
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
     icon: '/painel-192.png', badge: '/painel-192.png',
     data: { url: '/admin/painel' }
   }));

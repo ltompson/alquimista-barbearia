@@ -10,7 +10,7 @@ import java.util.*;
 import org.springframework.stereotype.Component;
 import org.springframework.core.env.Environment;
 
-/** RFC 8030/8292: push sem payload, sem dados pessoais. */
+/** RFC 8030/8291/8292: payload criptografado por inscrição. */
 @Component
 public class WebPushSender {
     private final String publicKey, privateKey;
@@ -54,13 +54,15 @@ public class WebPushSender {
         sig.update(input.getBytes(StandardCharsets.US_ASCII));
         return input + "." + b64.encodeToString(sig.sign());
     }
-    public int send(String endpoint) throws Exception {
+    public int send(String endpoint, String p256dh, String auth, String message) throws Exception {
         URI uri = validatedEndpoint(endpoint);
         String jwt = token("https://" + uri.getHost(), privateKey, Instant.now().plusSeconds(3600).getEpochSecond());
-        HttpRequest req = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(5))
+        byte[] payload = p256dh != null && auth != null && message != null ? WebPushEncryption.encrypt(p256dh, auth, message) : null;
+        var builder = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(5))
                 .header("Authorization", "vapid t=" + jwt + ", k=" + publicKey)
-                .header("TTL", "3600").header("Urgency", "high")
-                .POST(HttpRequest.BodyPublishers.noBody()).build();
+                .header("TTL", "3600").header("Urgency", "high");
+        if (payload != null) builder.header("Content-Encoding","aes128gcm").header("Content-Type","application/octet-stream");
+        HttpRequest req = builder.POST(payload == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofByteArray(payload)).build();
         if (client == null) {
             synchronized(this) {
                 if (client == null) client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3))

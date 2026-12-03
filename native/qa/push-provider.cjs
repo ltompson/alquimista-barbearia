@@ -1,20 +1,54 @@
 'use strict';
 // Servidor de push fictício: executado APENAS na rede interna de QA.
-// Valida VAPID, TTL e corpo vazio sem contactar provedores externos.
+// Valida VAPID, TTL e conteúdo criptografado com chaves públicas de teste da RFC 8291.
 const https=require('node:https'),fs=require('node:fs'),crypto=require('node:crypto');
 const {publicKey}=crypto.createPublicKey ? {publicKey:process.env.QA_PUSH_PUBLIC} : {};
 const key=Buffer.from(publicKey,'base64url');
 const verifyKey=crypto.createPublicKey({format:'jwk',key:{kty:'EC',crv:'P-256',x:key.subarray(1,33).toString('base64url'),y:key.subarray(33,65).toString('base64url')}});
-let attempts=0;
+// Chaves de exemplo públicas da RFC 8291; somente para homologação.
+const ua=Buffer.from('BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4','base64url');
+const auth=Buffer.from('BTBZMqHH6r4Tts7J_aSIgg','base64url');
+function decrypt(buf){
+ const e=crypto.createECDH('prime256v1');e.setPrivateKey(Buffer.from('q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94','base64url'));
+ if(buf.length<103||buf.readUInt32BE(16)!==4096||buf[20]!==65)throw Error('encrypted record');
+ const as=buf.subarray(21,86),salt=buf.subarray(0,16);
+ const ikm=Buffer.from(crypto.hkdfSync('sha256',e.computeSecret(as),auth,Buffer.concat([Buffer.from('WebPush: info\0'),ua,as]),32));
+ const cek=crypto.hkdfSync('sha256',ikm,salt,Buffer.from('Content-Encoding: aes128gcm\0'),16);
+ const nonce=crypto.hkdfSync('sha256',ikm,salt,Buffer.from('Content-Encoding: nonce\0'),12);
+ const d=crypto.createDecipheriv('aes-128-gcm',cek,nonce);d.setAuthTag(buf.subarray(-16));
+ const p=Buffer.concat([d.update(buf.subarray(86,-16)),d.final()]);
+ if(p[p.length-1]!==2)throw Error('delimiter');
+ return p.subarray(0,-1).toString('utf8');
+}
+let attempts=0, staffEncrypted=0, staffGeneric=0;
 https.createServer({key:fs.readFileSync('/certs/server.key'),cert:fs.readFileSync('/certs/server.crt')},(req,res)=>{
- let bytes=0;req.on('data',b=>bytes+=b.length);req.on('end',()=>{
+ const chunks=[];req.on('data',b=>chunks.push(b));req.on('end',()=>{
   try{
    const m=/^vapid t=([^,]+), k=(.+)$/.exec(req.headers.authorization||'');
    if(!m || m[2]!==publicKey) throw Error('authorization');
    const [h,p,s]=m[1].split('.');const claims=JSON.parse(Buffer.from(p,'base64url'));
    if(!crypto.verify('sha256',Buffer.from(h+'.'+p),{key:verifyKey,dsaEncoding:'ieee-p1363'},Buffer.from(s,'base64url'))) throw Error('signature');
    if(claims.aud!=='https://fcm.googleapis.com'||claims.exp<=Date.now()/1000||claims.exp>Date.now()/1000+86400)throw Error('claims');
-   if(req.method!=='POST'||req.headers.ttl!=='3600'||bytes!==0)throw Error('payload');
+   if(req.method!=='POST'||req.headers.ttl!=='3600')throw Error('payload');
+   const body=Buffer.concat(chunks);
+   if(req.url.endsWith('/staff') && body.length===0){
+     if(staffEncrypted<1 || ++staffGeneric!==1)throw Error('unexpected generic staff push');
+     console.log('MOCK_STAFF_REASSIGN_GENERIC_PASS');
+   }else if(req.url.endsWith('/admin')||req.url.endsWith('/staff')){
+     if(req.headers['content-encoding']!=='aes128gcm')throw Error('encrypted content encoding missing');
+     const plain=decrypt(body);
+     if(plain.startsWith('Notificação de teste\n')){
+       if(!plain.includes('Exemplo:')||!plain.includes('10:00–10:45'))throw Error('test content');
+     }else{
+       if(!plain.startsWith('Novo agendamento\n')&&!plain.startsWith('Agendamento reagendado\n')&&!plain.startsWith('Agendamento cancelado\n'))throw Error('event title');
+       if(!plain.includes('Corte social ou degradê')||!plain.includes('(45 min)')||!/\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}–\d{2}:\d{2}/.test(plain)||!plain.includes('QA '))throw Error('booking details');
+       if(req.url.endsWith('/admin')&&!plain.includes('Cliente QA'))throw Error('missing opted-in customer');
+       if(req.url.endsWith('/staff')&&plain.includes('Cliente QA'))throw Error('customer not opted in');
+       if(plain.includes('119000'))throw Error('phone exposed');
+     }
+     if(req.url.endsWith('/staff'))staffEncrypted++;
+     console.log('MOCK_ENCRYPTED_PASS '+req.url);
+   }else if(body.length)throw Error('legacy subscription payload');
    if(req.url.endsWith('/gone'))res.writeHead(410);
    else if(req.url.endsWith('/retry')&&attempts++===0)res.writeHead(503);
    else res.writeHead(201);

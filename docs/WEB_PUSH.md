@@ -1,11 +1,11 @@
 # Notificações de agenda (Web Push)
 
-O painel pode ser instalado como aplicativo web e receber avisos mesmo fechado. O envio não exige polling, serviço pago adicional, servidor permanentemente ligado nem API do WhatsApp. O aviso é genérico, sem dados pessoais, e abre a área administrativa protegida por login. Cada funcionário recebe eventos do próprio profissional; o administrador recebe os de todos. As preferências de novos agendamentos, cancelamentos e reagendamentos são individuais por dispositivo.
+O painel pode ser instalado como aplicativo web e receber avisos mesmo fechado. O envio não exige polling, serviço pago adicional, servidor permanentemente ligado nem API do WhatsApp. Inscrições atualizadas recebem detalhes da reserva criptografados conforme RFC 8291, sem telefone; o nome do cliente é opcional e desativado por padrão. Inscrições antigas recebem aviso genérico até salvar novamente. O aviso abre a área administrativa protegida por login. Cada funcionário recebe eventos do próprio profissional; o administrador recebe os de todos. As preferências de novos agendamentos, cancelamentos e reagendamentos são individuais por dispositivo.
 
 ## Preparação e ativação
 
 1. Homologue uma nova imagem GraalVM a partir desta branch. O Dockerfile de produção continua fixado ao digest previamente homologado; não o altere antes dos testes nativos.
-2. Revise e aplique a migration [V6](migrations-proposta/V6__notificacoes_push.sql) em um banco de homologação e, com backup e autorização, no banco de produção. A aplicação não executa migrations automaticamente.
+2. Revise e aplique as migrations [V6](migrations-proposta/V6__notificacoes_push.sql) e [V7](migrations-proposta/V7__push_conteudo.sql) em um banco de homologação e, com backup e autorização, no banco de produção. A aplicação não executa migrations automaticamente.
 3. Gere um único par VAPID P-256, mantenha a chave privada em variável secreta do Render. Não publique as chaves privadas no Git. Execute localmente com Node.js:
 ```js
 const { generateKeyPairSync } = require('node:crypto');
@@ -24,4 +24,8 @@ A chave pública é a chave EC não comprimida de 65 bytes; a privada é PKCS#8 
 - Service worker não intercepta rede nem guarda dados da agenda; nenhuma consulta periódica. A inscrição pode expirar e o navegador pode limitar entregas. O plano gratuito continua sujeito às quotas existentes.
 - Testes locais de assinatura VAPID/allowlist e build/testes Angular/JVM não substituem a validação nativa e entrega real Android/iOS. Não ativar em produção antes desta homologação.
 
-Referências: [RFC 8292](https://www.rfc-editor.org/rfc/rfc8292.html), [Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push_API), [WebKit/iOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/).
+Referências: [RFC 8291](https://www.rfc-editor.org/rfc/rfc8291.html), [RFC 8292](https://www.rfc-editor.org/rfc/rfc8292.html), [Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push_API), [WebKit/iOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/).
+
+## Atualização para avisos detalhados
+
+Antes de implantar o novo backend, aplique a [migration V7](migrations-proposta/V7__push_conteudo.sql), após backup e homologação. Mantenha o par VAPID atual. Publique o backend e o frontend compatíveis. No aparelho, abra Notificações, escolha as preferências e toque em **Ativar / salvar neste dispositivo** novamente. O teste usa dados fictícios. O sistema operacional pode truncar ou ocultar o conteúdo conforme a configuração da tela bloqueada. Não habilite nome em dispositivo compartilhado. O profissional anterior, em um reagendamento para outro profissional, recebe somente aviso genérico.

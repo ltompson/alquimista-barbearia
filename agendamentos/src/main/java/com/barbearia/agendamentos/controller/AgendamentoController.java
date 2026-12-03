@@ -34,7 +34,9 @@ public class AgendamentoController {
     }
 
     private void notificar(Agendamento agendamento, long barbeiroAnterior, String tipo) {
-        try { events.publishEvent(new AgendaAlterada(agendamento.getBarbeiro().getId(), barbeiroAnterior, tipo)); }
+        try { events.publishEvent(new AgendaAlterada(agendamento.getBarbeiro().getId(), barbeiroAnterior, tipo,
+                agendamento.getCliente().getNome(), agendamento.getServico().getNome(), agendamento.getBarbeiro().getNome(),
+                agendamento.getDataHora(), agendamento.getDuracaoMinutos())); }
         catch (RuntimeException e) { org.slf4j.LoggerFactory.getLogger(getClass()).warn("Notificação indisponível; reserva preservada."); }
     }
 

@@ -48,12 +48,13 @@ function check(name,condition){assert.ok(condition,name);count++;console.log('PA
  const waitStatus=async(token,id,status)=>{
    for(let i=0;i<40;i++){const rows=await list(token);if(Array.isArray(rows)&&rows.some(x=>x.id===id&&x.ultimoStatus===status))return true;await new Promise(r=>setTimeout(r,250));}return false;
  };
- r=await call('/api/notificacoes/dispositivos','POST',device('admin'),admin);check('push cadastro admin',r.status===204);
- r=await call('/api/notificacoes/dispositivos','POST',device('staff'),staff);check('push cadastro funcionario',r.status===204);
+ const qaKeys={p256dh:'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4',auth:'BTBZMqHH6r4Tts7J_aSIgg'};
+ r=await call('/api/notificacoes/dispositivos','POST',{...device('admin'),...qaKeys,exibirCliente:true},admin);check('push cadastro admin detalhado',r.status===204);
+ r=await call('/api/notificacoes/dispositivos','POST',{...device('staff'),...qaKeys,exibirCliente:false},staff);check('push cadastro funcionario',r.status===204);
  r=await call('/api/notificacoes/dispositivos','POST',device('admin'),staff);check('push endpoint nao pode migrar de conta',r.status===409);
  r=await call('/api/notificacoes/dispositivos','POST',{...device('invalid'),endpoint:'https://localhost/a'},admin);check('push rejeita destino arbitrario',r.status===400);
  let aa=await list(admin),ss=await list(staff);
- check('push listas isoladas sem endpoint',aa.length===1&&ss.length===1&&aa[0].id!==ss[0].id&&!('endpoint' in aa[0])&&!('endpoint' in ss[0]));
+ check('push listas isoladas sem endpoint',aa.length===1&&ss.length===1&&aa[0].id!==ss[0].id&&!('endpoint' in aa[0])&&!('endpoint' in ss[0])&&aa[0].detalhesDisponiveis&&aa[0].exibirCliente&&ss[0].detalhesDisponiveis&&!ss[0].exibirCliente&&!('auth' in aa[0])&&!('p256dh' in aa[0]));
  const aid=aa[0].id,sid=ss[0].id;
  r=await call('/api/notificacoes/dispositivos/'+aid,'DELETE',undefined,staff);check('push revogacao alheia nao remove',r.status===204&&(await list(admin)).some(x=>x.id===aid));
  r=await call('/api/notificacoes/dispositivos/'+aid+'/teste','POST',{},staff);check('push teste alheio negado',r.status===429);

@@ -43,7 +43,7 @@ for i in $(seq 1 60); do
   sleep 1
 done
 docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d bench >/dev/null
-for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql; do
+for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql V7__push_conteudo.sql; do
   docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < "docs/migrations-proposta/$f" >/dev/null
 done
 docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "CREATE EXTENSION pgcrypto; INSERT INTO barbeiros(nome,telefone) VALUES ('QA Barbeiro','11900000001'),('QA Outro','11900000002'); INSERT INTO admins(nome,usuario,senha,role,barbeiro_id) VALUES ('QA Admin','qa-admin',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',NULL),('QA Staff','qa-staff',crypt('qa-fixture-pass',gen_salt('bf',10)),'FUNCIONARIO',1);" >/dev/null
@@ -62,6 +62,8 @@ docker run -d --name "$push" --network "$network" --network-alias fcm.googleapis
   --entrypoint node node:24-bookworm-slim -e "$(cat native/qa/push-provider.cjs)" >/dev/null
 # V6 idempotente, sem alterações nas reservas.
 docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < docs/migrations-proposta/V6__notificacoes_push.sql >/dev/null
+docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < docs/migrations-proposta/V7__push_conteudo.sql >/dev/null
+echo PASS_MIGRATION_V7
 echo PASS_MIGRATION_V6
 echo FIXTURE_TLS_READY
 run_app() {
@@ -97,6 +99,9 @@ echo PASS_DURACAO_PERSISTIDA
 mocklogs="$(docker logs "$push" 2>&1)"
 if grep -q MOCK_VAPID_FAIL <<< "$mocklogs"; then echo FAIL_MOCK_VAPID; exit 1; fi
 grep -q "MOCK_VAPID_PASS" <<< "$mocklogs"
+grep -q "MOCK_ENCRYPTED_PASS" <<< "$mocklogs"
+grep -q "MOCK_STAFF_REASSIGN_GENERIC_PASS" <<< "$mocklogs"
+echo PASS_MOCK_ENCRYPTED
 echo PASS_MOCK_VAPID
 tls_count=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT count(*) FROM pg_stat_ssl s JOIN pg_stat_activity a ON s.pid=a.pid WHERE s.ssl AND a.datname='bench';")
 [[ "$tls_count" -gt 0 ]]
