@@ -97,6 +97,8 @@
 .servico-opcao:disabled,.profissional-opcao:disabled{opacity:.55;cursor:not-allowed}
 .hero-cta:focus-visible,.hero-rating:focus-visible,.servico-opcao:focus-visible,.profissional-opcao:focus-visible{outline:2px solid var(--dourado);outline-offset:3px}
 .booking-intro h3:focus{outline:none;scroll-margin-top:14px}
+.booking-dados-title{scroll-margin-top:20px}
+.booking-dados-title:focus-visible{outline:2px solid var(--dourado);outline-offset:3px;border-radius:4px}
 .booking-resumo{flex-wrap:wrap}
 .booking-resumo>div:first-child{flex:1 1 150px;min-width:0}
 .booking-resumo .resumo-preco{max-width:100%;overflow-wrap:anywhere}

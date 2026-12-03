@@ -109,7 +109,7 @@
               </ng-container>
             </div>
             <div class="booking-status" role="alert" *ngIf="erroHorarios">Não foi possível consultar os horários. <button type="button" mat-button (click)="onDataOuBarbeiroChange()">Tentar novamente</button></div>
-            <h4 class="booking-step">Seus dados</h4>
+            <h4 #dadosClienteTitle tabindex="-1" class="booking-step booking-dados-title">Seus dados</h4>
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Seu nome</mat-label>
               <input matInput type="text" formControlName="nomeCliente" placeholder="Ex: João Silva"

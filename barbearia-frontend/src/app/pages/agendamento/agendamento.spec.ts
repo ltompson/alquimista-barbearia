@@ -128,6 +128,37 @@ describe('Agendamento público', () => {
     expect(component.mensagemHorarios).toBe('Horário selecionado.');
   });
 
+  it('rola para os dados no celular somente após seleção válida e respeita movimento reduzido', () => {
+    selecionar().flush(['09:00:00', '09:05:00']);
+    fixture.detectChanges();
+    const titulo = fixture.nativeElement.querySelector('.booking-dados-title') as HTMLElement;
+    const scroll = vi.fn();
+    Object.defineProperty(titulo, 'scrollIntoView', { value: scroll });
+    const media = vi.fn((query: string) => ({ matches: query.includes('850px') }));
+    vi.stubGlobal('matchMedia', media);
+    try {
+      component.selecionarHorario('08:00:00');
+      fixture.detectChanges();
+      expect(scroll).not.toHaveBeenCalled();
+      component.selecionarHorario('09:00:00');
+      fixture.detectChanges();
+      expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' });
+      component.form.patchValue({ nomeCliente: 'Cliente fictício' });
+      media.mockReturnValue({ matches: true });
+      component.selecionarHorario('09:05:00');
+      fixture.detectChanges();
+      expect(scroll).toHaveBeenLastCalledWith({ block: 'start', behavior: 'instant' });
+      expect(component.form.get('nomeCliente')?.value).toBe('Cliente fictício');
+      scroll.mockClear();
+      media.mockReturnValue({ matches: false });
+      component.selecionarHorario('09:00:00');
+      fixture.detectChanges();
+      expect(scroll).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('consulta a disponibilidade quando calendário termina de carregar com data já selecionada', () => {
     catalogo();
     component.selecionarServico(7);
