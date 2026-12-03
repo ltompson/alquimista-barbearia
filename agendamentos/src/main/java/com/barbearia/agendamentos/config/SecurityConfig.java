@@ -202,6 +202,9 @@ public class SecurityConfig {
                         UsernamePasswordAuthenticationFilter.class
                 );
 
+        // Depois do CORS, antes de autenticacao e acesso ao banco.
+        http.addFilterBefore(new LimiteRequisicoesPublicas(), JwtFilter.class);
+
         return http.build();
     }
 

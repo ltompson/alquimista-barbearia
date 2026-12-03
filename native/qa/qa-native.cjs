@@ -5,7 +5,7 @@ let count=0;
 async function call(path,method='GET',data,token){
  const r=await fetch(origin+path,{method,headers:{...(data===undefined?{}:{'content-type':'application/json'}),...(token?{authorization:'Bearer '+token}:{})},body:data===undefined?undefined:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
  const raw=await r.text();let body;try{body=JSON.parse(raw)}catch{body=raw}
- return {status:r.status,body};
+ return {status:r.status,body,retryAfter:r.headers.get('retry-after')};
 }
 function check(name,condition){assert.ok(condition,name);count++;console.log('PASS '+name);}
 (async()=>{
@@ -120,5 +120,17 @@ function check(name,condition){assert.ok(condition,name);count++;console.log('PA
  r=await call('/api/auth/conta/senha','POST',{senhaAtual:novaSenha,novaSenha:'qa-fixture-pass'},recuperado);check('troca autenticada de senha',r.status===204);
  r=await call('/api/admin','GET',undefined,recuperado);check('JWT invalidado apos troca',r.status===403||r.status===401);
  r=await call('/api/admin','GET',undefined,manutencao);check('sessao de outra conta preservada',r.status===200);
+ // Apenas fixture descartavel: validar o filtro HTTP real no final, sem reservas adicionais.
+ for(const [route,limit] of [['/api/agendamentos',15],['/api/auth/login',30],['/api/auth/recuperar-senha',10]]){
+   let hit;
+   for(let i=0;i<=limit;i++){
+     const attempt=await call(route,'POST',{});
+     if(attempt.status===429){hit=attempt;break;}
+     assert.ok(attempt.status>=400&&attempt.status<500,'Pedido vazio deve ser rejeitado');
+   }
+   check('limite HTTP nativo '+route,!!hit&&Number(hit.retryAfter)>=1&&Number(hit.retryAfter)<=60&&typeof hit.body.erro==='string');
+ }
+ r=await call('/api/servicos');check('catalogo continua disponivel durante limite',r.status===200&&r.body.length===14);
+ r=await call('/api/admin','GET',undefined,manutencao);check('admin autenticado continua disponivel',r.status===200);
  console.log('QA_PASS '+count);
 })().catch(e=>{console.error('QA_FAIL '+e.message);process.exitCode=1;});
