@@ -346,7 +346,7 @@ app-admin .admin-layout .sidebar-footer p { text-align: left; color: #a1aab7; op
 app-admin .admin-layout .main-content { padding: 30px 32px; background: var(--main-bg); }
 app-admin .admin-layout .main-content > section { max-width: 1440px; margin-inline: auto; }
 app-admin .admin-layout .secao-titulo { margin: 0 0 24px; padding: 0 0 18px; border-bottom: 1px solid var(--card-borda); display: block; }
-app-admin .admin-layout .section-heading h2 { margin: 0 0 6px; color: var(--texto); font: 700 clamp(1.45rem,2.4vw,1.9rem)/1.2 system-ui,sans-serif; letter-spacing: -.035em; white-space: normal; }
+app-admin .admin-layout .section-heading h2 { margin: 0 0 6px; color: var(--texto); font: 700 clamp(1.45rem,2.4vw,1.9rem)/1.2 system-ui,sans-serif; letter-spacing: .02em; white-space: normal; }
 app-admin .admin-layout .section-heading p { margin: 0; color: var(--texto-sec); line-height: 1.55; font-size: .88rem; }
 app-admin .admin-layout .secao-titulo .linha-dec { display: none; }
 app-admin .admin-layout .calendario-card, app-admin .admin-layout .form-card, app-admin .admin-layout .agendamento-card, app-admin .admin-layout .equipe-grupo, app-admin .admin-layout .agenda-resumo, app-admin .admin-layout .admin-registros-cabecalho, app-admin .admin-layout app-notificacoes .push-card {
@@ -420,7 +420,7 @@ app-admin .admin-layout .sidebar button:focus-visible, app-admin .admin-layout .
 /* Os seletores incluem a seção para prevalecer sobre estilos encapsulados antigos. */
 app-admin .admin-layout .main-content .secao-titulo .section-heading h2 {
   font: 700 clamp(1.45rem,2.4vw,1.9rem)/1.2 system-ui,sans-serif;
-  letter-spacing: -.035em; color: var(--texto); margin: 0 0 6px;
+  letter-spacing: .02em; color: var(--texto); margin: 0 0 6px;
 }
 app-admin .admin-layout .main-content .equipe-grupo .equipe-cabecalho h3 {
   font: 650 1.12rem/1.4 system-ui,sans-serif; letter-spacing: -.02em; color: var(--texto);

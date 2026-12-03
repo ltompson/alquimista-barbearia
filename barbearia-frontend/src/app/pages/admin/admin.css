@@ -233,13 +233,11 @@ body.dark-theme {
 }
 
 .secao-titulo h2 {
-  font-size: 1rem;
-  font-weight: 800;
-  color: var(--dourado);
-  margin: 0;
-  white-space: nowrap;
-  letter-spacing: 3px;
-  font-family: 'Georgia', serif;
+  font: 700 clamp(1.45rem, 2.4vw, 1.9rem)/1.2 system-ui, sans-serif;
+  color: var(--texto);
+  margin: 0 0 6px;
+  white-space: normal;
+  letter-spacing: .02em;
 }
 
 .linha-dec {

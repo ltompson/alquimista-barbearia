@@ -130,7 +130,7 @@
 /* Sistema visual compartilhado: cadastro à esquerda, consulta à direita. */
 .secao-operacional{min-width:0;container-type:inline-size}
 .secao-operacional .secao-titulo{margin-bottom:20px}
-.secao-operacional .secao-titulo h2{white-space:normal;line-height:1.4;letter-spacing:.09em}
+.secao-operacional .secao-titulo h2{white-space:normal;line-height:1.2;letter-spacing:.02em}
 .admin-workspace{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
 .admin-workspace.admin-workspace-consulta{grid-template-columns:minmax(0,1fr)}
 .admin-editor,.admin-registros{min-width:0}
