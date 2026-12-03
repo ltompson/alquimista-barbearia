@@ -1,4 +1,4 @@
-# Imagem nativa homologada pelo GitHub Actions (commit e619905).
+# Imagem nativa homologada pelo GitHub Actions (commit c2c47a9).
 # Atualizar o digest somente após recompilar e homologar alterações do backend.
 # Dockerfile.native: build experimental; Dockerfile.jvm: retorno à JVM.
-FROM ghcr.io/ltompson/alquimista-barbearia-native@sha256:b578c8606d40a67cc0306c8b88a83ee3c30dcde2ce8f17a6eed66218f41a0ff1
+FROM ghcr.io/ltompson/alquimista-barbearia-native@sha256:e786fb2fe26a0d3420aa0f7c9e1ff2af725955d7f5710ae1cc086bdcdbe0bbdd
