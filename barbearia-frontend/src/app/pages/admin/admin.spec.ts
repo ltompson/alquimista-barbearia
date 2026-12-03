@@ -47,6 +47,41 @@ describe('Reagendamento administrativo', () => {
     expect(fixture.nativeElement.textContent).not.toContain('FUNCIONAMENTO');
   });
 
+  it('gera links diretos para os telefones nacionais e internacionais', () => {
+    expect(component.linkWhatsAppCliente('(86) 99999-0000')).toBe('https://wa.me/5586999990000');
+    expect(component.linkWhatsAppCliente('+55 (86) 99999-0000')).toBe('https://wa.me/5586999990000');
+    expect(component.linkWhatsAppCliente('5586999990000')).toBe('https://wa.me/5586999990000');
+    expect(component.linkWhatsAppCliente('(86) 3222-0000')).toBe('https://wa.me/558632220000');
+    expect(component.linkWhatsAppCliente(null)).toBeNull();
+    expect(component.linkWhatsAppCliente('123')).toBeNull();
+    expect(component.linkWhatsAppCliente('abc86999990000')).toBeNull();
+    expect(component.linkWhatsAppCliente('+1 202 555 0100')).toBeNull();
+  });
+
+  it('exibe um link por cartão com telefone válido, sem mensagem automática', () => {
+    fixture.detectChanges();
+    for (const url of ['/agendamentos', '/barbeiros/todos', '/servicos/todos', '/admin', '/bloqueios/todos']) {
+      http.expectOne(api + url).flush([]);
+    }
+    component.carregando = false;
+    component.agendamentosFiltrados = [
+      reserva,
+      { ...reserva, id: 43, cliente: { nome: 'Outro cliente', telefone: '+55 (86) 98888-0000' }, status: 'CANCELADO' },
+      { ...reserva, id: 44, cliente: { nome: 'Sem telefone', telefone: '' } }
+    ];
+    fixture.detectChanges();
+    const cards = fixture.nativeElement.querySelectorAll('.agendamentos-list .agendamento-card');
+    expect(cards.length).toBe(3);
+    const links = fixture.nativeElement.querySelectorAll('.ag-whatsapp-cliente') as NodeListOf<HTMLAnchorElement>;
+    expect(links.length).toBe(2);
+    expect(links[0].getAttribute('href')).toBe('https://wa.me/5586999990000');
+    expect(links[1].getAttribute('href')).toBe('https://wa.me/5586988880000');
+    expect(links[0].target).toBe('_blank');
+    expect(links[0].rel).toBe('noopener noreferrer');
+    expect(links[0].getAttribute('aria-label')).toContain('Cliente fictício');
+    expect(cards[2].querySelector('.ag-whatsapp-cliente')).toBeNull();
+  });
+
   function abrirCatalogo() {
     component.reagendar(reserva);
     http.expectOne(api + '/barbeiros').flush([{ id: 27, nome: 'Profissional A' }, { id: 28, nome: 'Profissional B' }]);

@@ -97,6 +97,13 @@
 @media(max-width:1200px){.equipe-grid{grid-template-columns:minmax(0,1fr);max-width:900px}}
 @media(max-width:600px){.equipe-grupo{padding:14px}.equipe-grupo .form-card{padding:14px}.equipe-grid{gap:20px}.ag-acoes .btn-acao{min-height:36px}.equipe-grupo .form-acoes .btn-admin{font-size:.78rem}}
 
+/* Contato direto do cliente (sem envio automático). */
+.ag-contato-cliente{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.ag-whatsapp-cliente{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#176b43;color:#fff;border:1px solid #348b5c;text-decoration:none;box-sizing:border-box;transition:background .2s}
+.ag-whatsapp-cliente svg{width:21px;height:21px;display:block}
+.ag-whatsapp-cliente:hover{background:#0f5533;color:#fff}
+.ag-whatsapp-cliente:focus-visible{outline:2px solid var(--dourado);outline-offset:3px}
+
 /* Agenda: leitura rápida e navegação por teclado. */
 .agenda-resumo{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border:1px solid var(--card-borda);border-radius:12px;background:var(--card-bg);margin-bottom:16px}
 .agenda-resumo span,.agenda-resumo strong{display:block}.agenda-resumo span{font-size:.68rem;font-weight:700;letter-spacing:.08em;color:var(--texto-sec);margin-bottom:6px}.agenda-resumo strong{font-size:1.15rem;color:var(--texto);font-variant-numeric:tabular-nums}.agenda-resumo>div:last-child{text-align:right}

@@ -503,6 +503,17 @@ export class Admin implements OnInit {
     return request;
   }
 
+  linkWhatsAppCliente(telefone: string | null | undefined): string | null {
+    // Aceita o número nacional ou o internacional brasileiro, sem inferir DDD.
+    const valor = String(telefone ?? '').trim();
+    if (!/^\+?[\d\s().-]+$/.test(valor)) return null;
+    const digits = valor.replace(/\D/g, '');
+    const numero = /^55[1-9]\d{9,10}$/.test(digits)
+      ? digits
+      : !valor.startsWith('+') && /^[1-9]\d{9,10}$/.test(digits) ? '55' + digits : '';
+    return numero ? 'https://wa.me/' + numero : null;
+  }
+
   abrirWhatsApp(ag: AgendamentoAfetado) {
     if (!this.bloqueioCriadoId) return;
 
