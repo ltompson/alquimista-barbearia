@@ -117,7 +117,7 @@ As capturas da agenda e do painel foram feitas em homologação com dados fictí
 
 ## Aplicativo web e tela de abertura
 
-A página pública e o painel administrativo compartilham a mesma animação de abertura, com o símbolo da barbearia em dourado sobre fundo escuro. Apenas o texto de identificação muda conforme a rota: Agendamento online ou Painel administrativo. A abertura é encerrada quando a rota inicial está pronta, sem acrescentar atraso artificial.
+A página pública e o painel administrativo compartilham a mesma animação de abertura, com o símbolo da barbearia em dourado sobre fundo escuro. Apenas o texto de identificação muda conforme a rota: Agendamento online ou Painel administrativo. A abertura permanece visível por pelo menos 1,3 segundo e termina com uma transição suave após a rota inicial estar pronta. A preferência por movimento reduzido desativa a espera mínima e a transição.
 
 <p align="center">
   <img src="docs/screenshots/abertura-publica-mobile.png" width="320" alt="Tela de abertura compartilhada pelo agendamento público e painel administrativo">
@@ -216,7 +216,10 @@ A fila de envio é limitada e mantida em memória; reinícios ou saturação pod
 
 **Instalação pelo Chrome no Android**
 
-![Caminho ilustrado no Chrome: abrir o painel, acessar o menu, instalar e abrir o aplicativo pela tela inicial](docs/screenshots/instalacao-chrome-android.png)
+<table>
+<tr><th>1. Abra o menu</th><th>2. Selecione a instalação</th><th>3. Confirme</th></tr>
+<tr><td><img src="docs/screenshots/tutorial-01-menu-chrome.png" width="260" alt="Abra o menu do Chrome"></td><td><img src="docs/screenshots/tutorial-02-instalar-e-criar-atalho.png" width="260" alt="Selecione Instalar e criar atalho"></td><td><img src="docs/screenshots/tutorial-03-confirmar-instalacao.png" width="260" alt="Selecione Instalar"></td></tr>
+</table>
 
 Abra o [painel administrativo](https://alquimista-barbearia.onrender.com/admin/login) pelo Chrome, acesse o menu de três pontos e selecione a opção de instalação. O nome dessa opção pode variar conforme a versão do navegador. Consulte a [ajuda oficial do Chrome](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=pt-BR).
 

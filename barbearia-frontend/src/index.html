@@ -31,8 +31,9 @@
         position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
         padding: 24px; background: #151515; color: #efe0be;
         font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        text-align: center; box-sizing: border-box;
+        text-align: center; box-sizing: border-box; opacity: 1; transition: opacity 250ms ease;
       }
+      #alquimista-startup[data-ready] { opacity: 0; pointer-events: none; }
       #alquimista-startup .startup-content { display: flex; flex-direction: column; align-items: center; width: min(100%, 340px); }
       #alquimista-startup img { width: 122px; height: auto; display: block; margin-bottom: 24px; }
       #alquimista-startup .startup-brand { font-size: clamp(1.38rem, 5.5vw, 1.75rem); line-height: 1.2; font-weight: 750; letter-spacing: .09em; }
@@ -45,7 +46,7 @@
       #alquimista-startup[data-failed] .startup-retry { display: block; }
       #alquimista-startup[data-failed] .startup-progress { display: none; }
       @keyframes alquimista-loading { from { transform: translateX(0); } to { transform: translateX(40px); } }
-      @media (prefers-reduced-motion: reduce) { #alquimista-startup .startup-progress::after { animation: none; width: 100%; } }
+      @media (prefers-reduced-motion: reduce) { #alquimista-startup { transition: none; } #alquimista-startup .startup-progress::after { animation: none; width: 100%; } }
     </style>
   </head>
   <body>
@@ -62,6 +63,7 @@
       </div>
     </div>
     <script>
+      performance.mark('alquimista-startup-visible');
       if (/^\/admin(?:\/|$)/.test(location.pathname)) {
         document.getElementById('alquimista-startup-area').textContent = 'Painel administrativo';
       }

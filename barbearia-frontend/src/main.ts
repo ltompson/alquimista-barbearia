@@ -4,10 +4,23 @@ import { appConfig } from './app/app.config';
 import { App } from './app/app';
 
 function finishStartup(): void {
-  // Não manter a abertura por um tempo artificial: retire após a rota inicial renderizar.
-  requestAnimationFrame(() => requestAnimationFrame(() =>
-    document.getElementById('alquimista-startup')?.remove()
-  ));
+  const splash = document.getElementById('alquimista-startup');
+  if (!splash) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const started = performance.getEntriesByName('alquimista-startup-visible')[0]?.startTime ?? performance.now();
+  const remaining = reduced ? 0 : Math.max(0, 1300 - (performance.now() - started));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    setTimeout(() => {
+      if (reduced) {
+        splash.remove();
+        return;
+      }
+      splash.setAttribute('data-ready', '');
+      splash.addEventListener('transitionend', () => splash.remove(), { once: true });
+      // Fallback caso o navegador suspenda ou não dispare a transição.
+      setTimeout(() => splash.remove(), 350);
+    }, remaining);
+  }));
 }
 
 function startupError(): void {
