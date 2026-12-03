@@ -55,6 +55,12 @@ O cliente escolhe o serviço e o profissional, consulta os horários livres por 
 
 A interface administrativa reúne as operações diárias da equipe. Os temas compartilham a mesma hierarquia, disposição e controles.
 
+### Login da equipe
+
+<p align="center">
+  <img src="docs/screenshots/admin-login-mobile.jpg" width="340" alt="Tela de login do painel administrativo">
+</p>
+
 ### Agenda
 
 <table>
@@ -131,7 +137,7 @@ O [ícone do PWA](docs/screenshots/icone-pwa-v2.png) segue a mesma identidade vi
   <img src="docs/screenshots/depoimento-barbeiro.webp" width="320" alt="Mensagem de agradecimento do estabelecimento, com trechos anteriores ocultados">
 </p>
 
-Registro de uma conversa sobre a aplicação da marca e o trabalho entregue. Captura editada com ocultação opaca das mensagens anteriores à logo, para preservar a privacidade da conversa.
+Registro de uma conversa sobre a aplicação da marca e o trabalho entregue.
 
 
 ## Arquitetura
