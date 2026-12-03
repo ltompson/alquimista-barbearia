@@ -445,3 +445,92 @@ app-admin .admin-layout .main-content .mat-mdc-form-field .mat-mdc-select-value 
 app-admin .admin-layout .main-content .mat-mdc-form-field .mat-mdc-select-arrow { color: var(--texto-sec) !important; }
 app-admin .admin-layout .main-content .ag-horario-badge { font-family: system-ui,sans-serif; }
 app-admin .admin-layout .main-content .secao-operacional .btn-admin { letter-spacing: 0; }
+
+/* Jornada pública — linguagem do painel, com identidade comercial própria. */
+app-agendamento {
+  --main-bg:#f4f3ef; --card-bg:#fff; --card-borda:#dce0e5; --campo-bg:#fafbfc;
+  --texto:#222831; --texto-sec:#626c78; --dourado:#8c6522; --dourado-escuro:#79571e;
+  --booking-accent:#c8a15c; --booking-selected:#f5ead4; --booking-selected-text:#513a12;
+  --booking-shadow:0 2px 12px #17191e09;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--texto);
+}
+body.dark-theme app-agendamento {
+  --main-bg:#121418; --card-bg:#1b1e24; --card-borda:#333842; --campo-bg:#22262d;
+  --texto:#eef0f3; --texto-sec:#aeb6c2; --dourado:#e3bf79; --dourado-escuro:#c8a15c;
+  --booking-selected:#3b3225; --booking-selected-text:#f3d99f; --booking-shadow:none;
+}
+body app-agendamento .container {background:var(--main-bg); gap:24px;}
+body app-agendamento .container .header {border-radius:16px;box-shadow:none;border:1px solid #574327;}
+body app-agendamento .container .marca-publica img {border-radius:10px;box-shadow:none;}
+body app-agendamento .container .hero-copy {font-size:.92rem;line-height:1.55;}
+body app-agendamento .container .hero-cta {font:650 .9rem/1.3 system-ui,sans-serif;letter-spacing:0;background:#c8a15c;border-radius:8px;}
+body app-agendamento .container .hero-rating {font:550 .84rem/1.3 system-ui,sans-serif;}
+body app-agendamento .container .btn-tema {color:#f3d99f!important;background:transparent!important;}
+body app-agendamento .container .card {background:var(--card-bg)!important;border:1px solid var(--card-borda)!important;box-shadow:var(--booking-shadow)!important;border-radius:16px;}
+body app-agendamento .container .card-titulo h2 {color:var(--texto)!important;font:700 1.12rem/1.35 system-ui,sans-serif;letter-spacing:0;white-space:normal;}
+body app-agendamento .container .linha-decorativa {background:var(--card-borda)!important;opacity:1;}
+body app-agendamento .container .booking-intro h3 {font:700 clamp(1.4rem,2.5vw,1.85rem)/1.2 system-ui,sans-serif;letter-spacing:-.035em;margin:6px 0 8px;}
+body app-agendamento .container .eyebrow {font-size:.72rem;letter-spacing:.06em;}
+body app-agendamento .container .booking-intro p {color:var(--texto-sec);font-size:.88rem;}
+body app-agendamento .container .booking-step {font-size:.95rem;letter-spacing:-.01em;padding:9px 0 3px;}
+body app-agendamento .container .tab-label {font:650 .73rem/1.2 system-ui,sans-serif;letter-spacing:0;}
+body app-agendamento .container .mat-mdc-tab {min-height:48px;opacity:1;}
+body app-agendamento .container .mdc-tab__text-label,body app-agendamento .container .mat-mdc-tab .mat-icon {color:var(--texto-sec)!important;}
+body app-agendamento .container .mdc-tab--active .mdc-tab__text-label,body app-agendamento .container .mdc-tab--active .mat-icon {color:var(--dourado)!important;}
+body app-agendamento .container .catalogo-servicos {gap:9px;}
+body app-agendamento .container .servico-opcao,body app-agendamento .container .profissional-opcao,body app-agendamento .container .horarios-grid button {background:var(--campo-bg);border:1px solid var(--card-borda);border-radius:8px;color:var(--texto);}
+body app-agendamento .container .servico-opcao {padding:12px;min-height:82px;font-weight:550;}
+body app-agendamento .container .servico-duracao {opacity:1;color:var(--texto-sec);font-size:.75rem;}
+body app-agendamento .container .servico-opcao strong {color:var(--dourado-escuro);font-weight:700;}
+body app-agendamento .container .servico-opcao.selecionada,body app-agendamento .container .profissional-opcao.selecionada,body app-agendamento .container .horarios-grid button.selecionada {background:var(--booking-selected);border-color:var(--dourado);color:var(--booking-selected-text);box-shadow:inset 0 0 0 1px var(--dourado);}
+body app-agendamento .container .selecionada strong,body app-agendamento .container .selecionada small,body app-agendamento .container .selecionada mat-icon,body app-agendamento .container .selecionada .servico-duracao {color:var(--booking-selected-text);}
+body app-agendamento .container .horario-turno h5 {font-size:.8rem;font-weight:650;margin-bottom:8px;}
+body app-agendamento .container .horarios-grid {gap:8px;}
+body app-agendamento .container .horarios-grid button {font-weight:600;min-height:44px;}
+body app-agendamento .container .catalogo-expandir {font-family:inherit;background:var(--card-bg);}
+body app-agendamento .container .booking-resumo {background:var(--campo-bg);border:1px solid var(--card-borda);border-radius:10px;padding:16px;}
+body app-agendamento .container .resumo-label {font-size:.69rem;letter-spacing:.02em;}
+body app-agendamento .container .resumo-preco strong {color:var(--dourado-escuro);}
+body app-agendamento .container .btn-confirmar {background:#c8a15c!important;color:#211b10!important;box-shadow:none!important;border-radius:8px!important;font:700 .88rem/1.3 system-ui,sans-serif!important;letter-spacing:0!important;transform:none;}
+body app-agendamento .container .btn-confirmar:hover:not(:disabled) {background:#e3bf79!important;box-shadow:none!important;}
+body app-agendamento .container .mat-mdc-form-field {--mat-form-field-container-text-font:system-ui,sans-serif;--mat-form-field-outlined-label-text-font:system-ui,sans-serif;--mat-form-field-container-text-size:.875rem;--mat-form-field-outlined-label-text-size:.875rem;}
+body app-agendamento .container .mdc-text-field--outlined,body app-agendamento .container .mat-mdc-form-field-flex {background:var(--campo-bg)!important;border-radius:8px;}
+body app-agendamento .container .mdc-notched-outline__leading,body app-agendamento .container .mdc-notched-outline__notch,body app-agendamento .container .mdc-notched-outline__trailing {border-color:var(--card-borda)!important;border-width:1px!important;}
+body app-agendamento .container .mat-focused .mdc-notched-outline__leading,body app-agendamento .container .mat-focused .mdc-notched-outline__notch,body app-agendamento .container .mat-focused .mdc-notched-outline__trailing {border-color:var(--dourado)!important;border-width:2px!important;}
+body app-agendamento .container .mdc-floating-label {color:var(--texto-sec)!important;font-family:system-ui,sans-serif!important;letter-spacing:0;}
+body app-agendamento .container .mat-mdc-input-element,body app-agendamento .container .mat-mdc-select-value {color:var(--texto)!important;font-family:system-ui,sans-serif;}
+body app-agendamento .container .expediente {background:var(--card-bg);color:var(--texto);border:1px solid var(--card-borda);border-radius:12px;box-shadow:var(--booking-shadow);}
+body app-agendamento .container .expediente .eyebrow {color:var(--dourado-escuro);}
+body app-agendamento .container .expediente>div {border-color:var(--card-borda);}
+body app-agendamento .container .expediente>div>span {color:var(--texto-sec);}
+body app-agendamento .container .rodape {color:var(--texto-sec)!important;font-size:.72rem;letter-spacing:.02em;}
+body app-agendamento .container .loc-titulo {font:650 1.05rem/1.3 system-ui,sans-serif;color:var(--texto);}
+body app-agendamento .container .nota-numero {font-family:system-ui,sans-serif;}
+body app-agendamento .container .btn-maps,body app-agendamento .container .btn-avaliar {font:650 .8rem/1.3 system-ui,sans-serif!important;letter-spacing:0!important;border-radius:8px!important;color:var(--dourado-escuro)!important;}
+body app-agendamento .container .avaliacao-resumo,body app-agendamento .container .endereco-box {background:var(--campo-bg)!important;border-color:var(--card-borda)!important;}
+body app-agendamento .container button:focus-visible,body app-agendamento .container a:focus-visible {outline:2px solid var(--dourado);outline-offset:3px;}
+@media(hover:hover){body app-agendamento .container .servico-opcao:hover:not(:disabled),body app-agendamento .container .profissional-opcao:hover:not(:disabled),body app-agendamento .container .horarios-grid button:hover:not(:disabled){border-color:var(--dourado);}}
+@media(max-width:850px){body app-agendamento .container{gap:16px;}}
+@media(max-width:540px){body app-agendamento .container{gap:12px;padding-inline:12px;}body app-agendamento .container .card{padding:16px 12px;}body app-agendamento .container .tab-label{font-size:.65rem;}body app-agendamento .container .servico-opcao{padding:10px 8px;font-size:.8rem;}body app-agendamento .container .horarios-grid{gap:6px;}body app-agendamento .container .booking-resumo{padding:12px;}}
+
+/* Harmonização final dos estados que antes usavam regras específicas por tema. */
+body:not(.dark-theme) app-agendamento .container {background:var(--main-bg)!important;}
+body.dark-theme app-agendamento .container {background:var(--main-bg)!important;}
+body app-agendamento .container .card-titulo h2,
+body app-agendamento .container .booking-intro h3 {font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:-.02em!important;}
+body app-agendamento .container .tab-label {font-family:system-ui,sans-serif!important;letter-spacing:0!important;}
+body app-agendamento .container .expediente .eyebrow {color:var(--dourado-escuro)!important;}
+body app-agendamento .container .expediente>div {border-color:var(--card-borda)!important;}
+body app-agendamento .container .expediente>div>span {color:var(--texto-sec)!important;}
+body app-agendamento .container .servico-opcao.selecionada strong,
+body app-agendamento .container .profissional-opcao.selecionada small,
+body app-agendamento .container .profissional-opcao.selecionada mat-icon,
+body app-agendamento .container .servico-opcao.selecionada .servico-duracao {color:var(--booking-selected-text)!important;}
+body app-agendamento .container .horarios-grid button.selecionada {background:#c8a15c!important;color:#211b10!important;border-color:#c8a15c!important;box-shadow:none!important;}
+body app-agendamento .container .mat-mdc-form-field .mdc-floating-label {color:var(--texto-sec)!important;font-family:system-ui,sans-serif!important;}
+body app-agendamento .container .mat-mdc-form-field .mdc-notched-outline__leading,
+body app-agendamento .container .mat-mdc-form-field .mdc-notched-outline__notch,
+body app-agendamento .container .mat-mdc-form-field .mdc-notched-outline__trailing {border-color:var(--card-borda)!important;}
+body app-agendamento .container .mat-mdc-form-field.mat-focused .mdc-notched-outline__leading,
+body app-agendamento .container .mat-mdc-form-field.mat-focused .mdc-notched-outline__notch,
+body app-agendamento .container .mat-mdc-form-field.mat-focused .mdc-notched-outline__trailing {border-color:var(--dourado)!important;}
