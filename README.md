@@ -198,6 +198,10 @@ A página pública e o painel compartilham a mesma animação de abertura, com i
 <tr><td><img src="docs/screenshots/tutorial-01-menu-chrome.png" width="260" alt="Abra o menu do Chrome"></td><td><img src="docs/screenshots/tutorial-02-instalar-e-criar-atalho.png" width="260" alt="Selecione Instalar e criar atalho"></td><td><img src="docs/screenshots/tutorial-03-confirmar-instalacao.png" width="260" alt="Selecione Instalar"></td></tr>
 </table>
 
+**Permissões de notificação no Android — passo a passo**
+
+![Tutorial de ativação das notificações do aplicativo Alquimista nas configurações do Android](docs/screenshots/tutorial-permissoes-android-alquimista.png)
+
 No Android, a instalação é opcional em navegadores compatíveis; no iOS 16.4 ou superior, adicione o painel à Tela de Início. Consulte o [guia Web Push](docs/WEB_PUSH.md) para configuração e manutenção.
 
 ## Feedback do estabelecimento
