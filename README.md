@@ -94,14 +94,14 @@ Seleção de serviço, profissional e horário disponível, com resumo de preço
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/agendamento-horarios-claro-1440.jpg" width="460" alt="Agendamento no desktop — tema claro"></td><td><img src="docs/screenshots/agendamento-horarios-escuro-1440.jpg" width="460" alt="Agendamento no desktop — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/agendamento-claro-desktop.png" width="460" alt="Agendamento no desktop — tema claro"></td><td><img src="docs/screenshots/agendamento-escuro-desktop.png" width="460" alt="Agendamento no desktop — tema escuro"></td></tr>
 </table>
 
 ### Celular
 
 <table>
 <tr><th>Claro</th><th>Escuro</th></tr>
-<tr><td><img src="docs/screenshots/agendamento-horarios-claro-390.jpg" width="320" alt="Seleção de horários no celular — tema claro"></td><td><img src="docs/screenshots/agendamento-horarios-escuro-390.jpg" width="320" alt="Seleção de horários no celular — tema escuro"></td></tr>
+<tr><td><img src="docs/screenshots/agendamento-claro-mobile.png" width="320" alt="Agendamento no celular — tema claro"></td><td><img src="docs/screenshots/agendamento-escuro-mobile.png" width="320" alt="Agendamento no celular — tema escuro"></td></tr>
 </table>
 
 ## Painel administrativo
@@ -110,9 +110,10 @@ A agenda e as operações da equipe em temas claro e escuro.
 
 ### Login da equipe
 
-<p align="center">
-  <img src="docs/screenshots/admin-login-mobile.jpg" width="340" alt="Tela de login do painel administrativo">
-</p>
+<table>
+<tr><th>Claro</th><th>Escuro</th></tr>
+<tr><td><img src="docs/screenshots/login-admin-claro-mobile.png" width="320" alt="Login administrativo — tema claro"></td><td><img src="docs/screenshots/login-admin-escuro-mobile.png" width="320" alt="Login administrativo — tema escuro"></td></tr>
+</table>
 
 ### Agenda
 
