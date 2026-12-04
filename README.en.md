@@ -16,11 +16,23 @@ Full-stack booking system built for a real barbershop in Teresina, Brazil, to or
 
 Booking, confirmation, individual dashboards, desktop and mobile layouts, and light/dark themes. Recorded in an isolated local environment with fictional data and Portuguese captions.
 
+## Public booking
+
+Professional, service and available time selection with availability calculated from service duration. Responsive interface in light and dark themes.
+
+<table>
+<tr><th>Desktop — dark theme</th><th>Desktop — light theme</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" width="460" alt="Desktop — dark theme"></td><td align="center" valign="top"><img src="docs/screenshots/agendamento-claro-desktop-ouro.png" width="460" alt="Desktop — light theme"></td></tr>
+</table>
+
+<table>
+<tr><th>Mobile — dark theme</th><th>Mobile — light theme</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/agendamento-escuro-mobile-ouro.png" width="260" alt="Mobile — dark theme"></td><td align="center" valign="top"><img src="docs/screenshots/agendamento-claro-mobile-ouro.png" width="260" alt="Mobile — light theme"></td></tr>
+</table>
+
 ## My contribution
 
 I defined project requirements and priorities based on the barbershop's needs, including variable service durations, per-professional schedule isolation, and the mobile booking experience. I followed the system's development, reproduced usability issues, and validated adjustments to the interface and booking flows. Development, automated testing, and documentation received substantial assistance from AI tools.
-
-**[Feedback from the establishment](docs/GALERIA.md#feedback-do-estabelecimento)**
 
 ## Engineering highlights
 
@@ -34,19 +46,44 @@ I defined project requirements and priorities based on the barbershop's needs, i
 
 Rescheduling cancels the original appointment and creates the new one atomically. Catalog changes do not retroactively alter bookings. The frontend handles transient failures without automatically resending writes.
 
-## Tests and quality
+## Staff dashboard
 
-| Evidence | Qualification recorded on December 4, 2026 |
-| --- | ---: |
-| Backend (JUnit, Mockito and PostgreSQL) | 178 passing tests |
-| Frontend (Vitest) | 67 passing tests |
-| Native image (API, persistence, authorization, Web Push and TLS) | 125 passing checks |
-| Backend line coverage including integration | 74.49% |
-| Frontend line coverage | 51.12% |
+Staff manage schedules, service catalogs and individual professional availability. The screens illustrate authentication, data management, business rules and notifications.
 
-These are recorded qualification results, not live metrics. GitHub Actions runs tests and coverage on main and pull requests, with reports attached as artifacts. Dependabot proposes dependency updates for review.
+<table>
+<tr><th>Staff login</th><th>Mobile schedule</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/login-admin-escuro-mobile-ouro.png" width="260" alt="Staff login"></td><td align="center" valign="top"><img src="docs/screenshots/admin-agendamentos-escuro-390-ouro.png" width="260" alt="Mobile schedule"></td></tr>
+</table>
 
-[Release pipeline](https://github.com/ltompson/alquimista-barbearia/actions/runs/47351085168) · [Native qualification](https://github.com/ltompson/alquimista-barbearia/actions/runs/47349549661) · [All workflows](https://github.com/ltompson/alquimista-barbearia/actions)
+<table>
+<tr><th>Staff dashboard</th><th>Service catalog</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/admin-agendamentos-escuro-1440-ouro.png" width="460" alt="Staff dashboard"></td><td align="center" valign="top"><img src="docs/screenshots/admin-servicos-escuro-1440-ouro.png" width="460" alt="Service catalog"></td></tr>
+</table>
+
+<table>
+<tr><th>Staff management</th><th>Web Push notifications</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/admin-profissionais-escuro-1440-ouro.png" width="460" alt="Staff management"></td><td align="center" valign="top"><img src="docs/screenshots/admin-notificacoes-escuro-1440-ouro.png" width="460" alt="Web Push notifications"></td></tr>
+</table>
+
+<table>
+<tr><th>Schedule blocks</th><th>Availability exceptions</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/admin-bloqueios-escuro-1440-ouro.png" width="460" alt="Schedule blocks"></td><td align="center" valign="top"><img src="docs/screenshots/admin-liberacao-escuro-1440-ouro.png" width="460" alt="Availability exceptions"></td></tr>
+</table>
+
+| Customers | Staff |
+| --- | --- |
+| Professional, service and available time selection | Individual schedules, cancellation and rescheduling |
+| Confirmation, local receipt and calendar export | Individual catalog and ADMIN team management |
+| Location, WhatsApp and smooth scrolling to customer details | Schedule blocks, exceptions and manual WhatsApp contact |
+| Responsive layout and light/dark themes | Administrative PWA, notifications and account recovery |
+
+[Full screenshot gallery, visual notification guide and establishment feedback](docs/GALERIA.md). Interface screenshots use demonstration data.
+
+## Establishment feedback
+
+A message of appreciation is available in the complementary gallery.
+
+**[Feedback from the establishment](docs/GALERIA.md#feedback-do-estabelecimento)**
 
 ## Architecture and technology
 
@@ -70,22 +107,19 @@ flowchart LR
 
 A layered monolith separates HTTP contracts, business rules and transactions from persistence. The SPA and API are deployed independently. Free hosting trades off cold starts and resource quotas against monthly cost. See the [architecture and relational model](docs/ARQUITETURA.md), [OpenAPI](docs/openapi.json) and [security notes](SECURITY.md) for details and limitations.
 
-## Interface and features
+## Tests and quality
 
-<table>
-<tr><th>Public booking</th><th>Staff dashboard</th></tr>
-<tr><td><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" width="460" alt="Desktop booking"></td><td><img src="docs/screenshots/admin-agendamentos-escuro-1440-ouro.png" width="460" alt="Desktop schedule"></td></tr>
-<tr><td align="center"><img src="docs/screenshots/agendamento-claro-mobile-ouro.png" width="260" alt="Mobile booking, light theme"></td><td align="center"><img src="docs/screenshots/admin-agendamentos-escuro-390-ouro.png" width="260" alt="Mobile schedule, dark theme"></td></tr>
-</table>
+| Evidence | Qualification recorded on December 4, 2026 |
+| --- | ---: |
+| Backend (JUnit, Mockito and PostgreSQL) | 178 passing tests |
+| Frontend (Vitest) | 67 passing tests |
+| Native image (API, persistence, authorization, Web Push and TLS) | 125 passing checks |
+| Backend line coverage including integration | 74.49% |
+| Frontend line coverage | 51.12% |
 
-| Customers | Staff |
-| --- | --- |
-| Professional, service and available time selection | Individual schedules, cancellation and rescheduling |
-| Confirmation, local receipt and calendar export | Individual catalog and ADMIN team management |
-| Location, WhatsApp and smooth scrolling to customer details | Schedule blocks, exceptions and manual WhatsApp contact |
-| Responsive layout and light/dark themes | Administrative PWA, notifications and account recovery |
+These are recorded qualification results, not live metrics. GitHub Actions runs tests and coverage on main and pull requests, with reports attached as artifacts. Dependabot proposes dependency updates for review.
 
-[Full screenshot gallery, visual notification guide and establishment feedback](docs/GALERIA.md). Interface screenshots use demonstration data.
+[Release pipeline](https://github.com/ltompson/alquimista-barbearia/actions/runs/47351085168) · [Native qualification](https://github.com/ltompson/alquimista-barbearia/actions/runs/47349549661) · [All workflows](https://github.com/ltompson/alquimista-barbearia/actions)
 
 ## Run locally
 

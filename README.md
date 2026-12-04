@@ -16,11 +16,23 @@ Sistema Full Stack desenvolvido para atender a uma necessidade real de uma barbe
 
 Reserva, confirmação, painel individual, responsividade e temas claro e escuro. O vídeo utiliza uma instância local com dados fictícios, sem interferir na agenda comercial.
 
+## Agendamento público
+
+Escolha de profissional, serviço e horário com disponibilidade calculada conforme a duração do atendimento. Interface responsiva com temas claro e escuro.
+
+<table>
+<tr><th>Desktop — tema escuro</th><th>Desktop — tema claro</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" width="460" alt="Desktop — tema escuro"></td><td align="center" valign="top"><img src="docs/screenshots/agendamento-claro-desktop-ouro.png" width="460" alt="Desktop — tema claro"></td></tr>
+</table>
+
+<table>
+<tr><th>Celular — tema escuro</th><th>Celular — tema claro</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/agendamento-escuro-mobile-ouro.png" width="260" alt="Celular — tema escuro"></td><td align="center" valign="top"><img src="docs/screenshots/agendamento-claro-mobile-ouro.png" width="260" alt="Celular — tema claro"></td></tr>
+</table>
+
 ## Minha contribuição
 
 Defini os requisitos e as prioridades do projeto a partir das necessidades da barbearia, incluindo a duração variável dos serviços, o isolamento das agendas por profissional e a experiência de agendamento no celular. Acompanhei a evolução do sistema, reproduzi problemas de uso e validei ajustes na interface e nos fluxos de agendamento. O desenvolvimento, os testes automatizados e a documentação contaram com apoio substancial de ferramentas de IA.
-
-**[Feedback do estabelecimento](docs/GALERIA.md#feedback-do-estabelecimento)**
 
 ## Diferenciais de engenharia
 
@@ -36,19 +48,44 @@ O desafio central é manter as reservas consistentes mesmo quando clientes selec
 
 Reagendamentos cancelam a reserva original e criam a nova na mesma transação. Alterações no catálogo não modificam retroativamente as reservas. A interface trata falhas transitórias sem reenviar gravações automaticamente.
 
-## Testes e qualidade
+## Painel administrativo
 
-| Evidência | Homologação registrada em 04/12/2026 |
-| --- | ---: |
-| Backend (JUnit, Mockito e PostgreSQL) | 178 testes aprovados |
-| Frontend (Vitest) | 67 testes aprovados |
-| Imagem nativa (API, persistência, autorização, Web Push e TLS) | 125 verificações aprovadas |
-| Cobertura de linhas do backend com integração | 74,49% |
-| Cobertura de linhas do frontend | 51,12% |
+A equipe administra a agenda, os serviços e a disponibilidade de cada profissional. As telas mostram autenticação, gestão de dados, regras de negócio e notificações.
 
-Os números representam a homologação registrada, não métricas em tempo real. O GitHub Actions executa testes e cobertura na main e em pull requests, com relatórios disponíveis nos artefatos das execuções. O Dependabot propõe atualizações para revisão.
+<table>
+<tr><th>Login da equipe</th><th>Agenda no celular</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/login-admin-escuro-mobile-ouro.png" width="260" alt="Login da equipe"></td><td align="center" valign="top"><img src="docs/screenshots/admin-agendamentos-escuro-390-ouro.png" width="260" alt="Agenda no celular"></td></tr>
+</table>
 
-[Pipeline da entrega](https://github.com/ltompson/alquimista-barbearia/actions/runs/47351085168) · [Homologação nativa](https://github.com/ltompson/alquimista-barbearia/actions/runs/47349549661) · [Todos os workflows](https://github.com/ltompson/alquimista-barbearia/actions)
+<table>
+<tr><th>Agenda administrativa</th><th>Catálogo de serviços</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/admin-agendamentos-escuro-1440-ouro.png" width="460" alt="Agenda administrativa"></td><td align="center" valign="top"><img src="docs/screenshots/admin-servicos-escuro-1440-ouro.png" width="460" alt="Catálogo de serviços"></td></tr>
+</table>
+
+<table>
+<tr><th>Gestão de profissionais</th><th>Notificações Web Push</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/admin-profissionais-escuro-1440-ouro.png" width="460" alt="Gestão de profissionais"></td><td align="center" valign="top"><img src="docs/screenshots/admin-notificacoes-escuro-1440-ouro.png" width="460" alt="Notificações Web Push"></td></tr>
+</table>
+
+<table>
+<tr><th>Bloqueios de horários</th><th>Liberações excepcionais</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/admin-bloqueios-escuro-1440-ouro.png" width="460" alt="Bloqueios de horários"></td><td align="center" valign="top"><img src="docs/screenshots/admin-liberacao-escuro-1440-ouro.png" width="460" alt="Liberações excepcionais"></td></tr>
+</table>
+
+| Cliente | Equipe |
+| --- | --- |
+| Escolha de profissional, serviço e horário disponível | Agenda individual, cancelamento e reagendamento |
+| Confirmação, comprovante local e exportação para calendário | Catálogo individual e gestão da equipe por ADMIN |
+| Localização, WhatsApp e rolagem suave até os dados | Bloqueios, liberações e contato manual via WhatsApp |
+| Layout responsivo e temas claro/escuro | PWA administrativa, notificações e recuperação de conta |
+
+[Ver galeria completa, guia visual de notificações e feedback do estabelecimento](docs/GALERIA.md). As capturas da interface utilizam dados de demonstração.
+
+## Feedback do estabelecimento
+
+Registro de agradecimento disponível na galeria complementar.
+
+**[Feedback do estabelecimento](docs/GALERIA.md#feedback-do-estabelecimento)**
 
 ## Arquitetura e tecnologias
 
@@ -74,22 +111,19 @@ Monólito em camadas: controllers e DTOs definem os contratos HTTP, services con
 
 Os planos gratuitos do Render e Neon evitam mensalidade, com o trade-off de retomadas após inatividade e limites de recursos. Consulte [arquitetura e modelo relacional](docs/ARQUITETURA.md), [OpenAPI](docs/openapi.json) e [segurança e privacidade](SECURITY.md) para detalhes e limitações.
 
-## Interface e funcionalidades
+## Testes e qualidade
 
-<table>
-<tr><th>Agendamento público</th><th>Painel administrativo</th></tr>
-<tr><td><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" width="460" alt="Agendamento no desktop"></td><td><img src="docs/screenshots/admin-agendamentos-escuro-1440-ouro.png" width="460" alt="Agenda no desktop"></td></tr>
-<tr><td align="center"><img src="docs/screenshots/agendamento-claro-mobile-ouro.png" width="260" alt="Agendamento no celular em tema claro"></td><td align="center"><img src="docs/screenshots/admin-agendamentos-escuro-390-ouro.png" width="260" alt="Agenda no celular em tema escuro"></td></tr>
-</table>
+| Evidência | Homologação registrada em 04/12/2026 |
+| --- | ---: |
+| Backend (JUnit, Mockito e PostgreSQL) | 178 testes aprovados |
+| Frontend (Vitest) | 67 testes aprovados |
+| Imagem nativa (API, persistência, autorização, Web Push e TLS) | 125 verificações aprovadas |
+| Cobertura de linhas do backend com integração | 74,49% |
+| Cobertura de linhas do frontend | 51,12% |
 
-| Cliente | Equipe |
-| --- | --- |
-| Escolha de profissional, serviço e horário disponível | Agenda individual, cancelamento e reagendamento |
-| Confirmação, comprovante local e exportação para calendário | Catálogo individual e gestão da equipe por ADMIN |
-| Localização, WhatsApp e rolagem suave até os dados | Bloqueios, liberações e contato manual via WhatsApp |
-| Layout responsivo e temas claro/escuro | PWA administrativa, notificações e recuperação de conta |
+Os números representam a homologação registrada, não métricas em tempo real. O GitHub Actions executa testes e cobertura na main e em pull requests, com relatórios disponíveis nos artefatos das execuções. O Dependabot propõe atualizações para revisão.
 
-[Ver galeria completa, guia visual de notificações e feedback do estabelecimento](docs/GALERIA.md). As capturas da interface utilizam dados de demonstração.
+[Pipeline da entrega](https://github.com/ltompson/alquimista-barbearia/actions/runs/47351085168) · [Homologação nativa](https://github.com/ltompson/alquimista-barbearia/actions/runs/47349549661) · [Todos os workflows](https://github.com/ltompson/alquimista-barbearia/actions)
 
 ## Executar localmente
 
