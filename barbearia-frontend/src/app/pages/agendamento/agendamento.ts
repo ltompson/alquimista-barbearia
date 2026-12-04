@@ -358,16 +358,15 @@ export class Agendamento {
       return;
 
     this.form.get("horario")?.setValue(horario);
-    if (!window.matchMedia?.("(max-width: 850px)")?.matches) return;
 
     // A seção já está renderizada: não é necessário aguardar outra renderização.
     const titulo = this.dadosClienteTitle?.nativeElement;
     if (this.activeTab !== 0 || !titulo) return;
     // Move o foco para a seção, sem abrir automaticamente o teclado.
     titulo.focus({ preventScroll: true });
-    titulo.scrollIntoView({
+    titulo.scrollIntoView?.({
       block: "start",
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
         ? "instant"
         : "smooth",
     });

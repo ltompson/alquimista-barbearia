@@ -209,7 +209,7 @@ describe('Agendamento público', () => {
     }
   });
 
-  it('rola para os dados no celular somente após seleção válida e respeita movimento reduzido', () => {
+  it('rola para os dados no desktop e celular somente após seleção válida e respeita movimento reduzido', () => {
     selecionar().flush(['09:00:00', '09:05:00']);
     fixture.detectChanges();
     const titulo = fixture.nativeElement.querySelector('.booking-dados-title') as HTMLElement;
@@ -234,7 +234,7 @@ describe('Agendamento público', () => {
       media.mockReturnValue({ matches: false });
       component.selecionarHorario('09:00:00');
       fixture.detectChanges();
-      expect(scroll).not.toHaveBeenCalled();
+      expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' });
     } finally {
       vi.unstubAllGlobals();
     }

@@ -13,7 +13,7 @@
 </tr>
 </table>
 
-Sistema de agendamento desenvolvido para uma barbearia em Teresina (PI). Os clientes consultam a disponibilidade dos profissionais e reservam um atendimento pela web. A equipe administra a agenda, o catálogo de serviços e as exceções ao horário de funcionamento em um painel restrito.
+Sistema de agendamento desenvolvido para uma barbearia em Teresina (PI). Os clientes consultam a disponibilidade dos profissionais e reservam um atendimento pela web. Cada barbeiro administra sua própria agenda, catálogo de serviços e exceções ao horário de funcionamento em um painel restrito.
 
 **[Acessar a aplicação](https://alquimista-barbearia.onrender.com/)** · [Painel administrativo](https://alquimista-barbearia.onrender.com/admin/login) (login necessário)
 
@@ -27,12 +27,12 @@ O principal desafio técnico é garantir a consistência das reservas quando vá
 
 | Cliente | Administração |
 | --- | --- |
-| Consulta de serviços, preços e profissionais | Agenda por data e profissional |
+| Escolha do profissional e consulta do catálogo individual | Agenda individual por data |
 | Disponibilidade conforme a duração do serviço | Cancelamento e reagendamento |
-| Confirmação e comprovante local da reserva | Cadastro de serviços e equipe |
+| Confirmação e comprovante local da reserva | Catálogo individual e gestão da equipe por ADMIN |
 | Exportação do comprovante para calendário | Bloqueios e liberações excepcionais |
-| Localização e contato comercial | Acompanhamento de contatos via WhatsApp |
-| | Notificações Web Push (adesão por dispositivo) |
+| Localização e botão flutuante do WhatsApp | Contato manual via WhatsApp por agendamento |
+| Rolagem suave até os dados após selecionar um horário | Notificações Web Push por profissional e dispositivo |
 | | Gestão de contas, alteração e recuperação de senha |
 
 ## Arquitetura
@@ -59,7 +59,8 @@ A API é um monólito em camadas: controllers recebem e validam os contratos HTT
 
 - **Disponibilidade e concorrência.** O backend trabalha com intervalos de tempo e locks pessimistas por profissional. A disponibilidade é revalidada na transação que grava o agendamento; uma consulta anterior do cliente não garante a reserva.
 - **Duração preservada.** A duração é copiada para o agendamento na criação. Alterar o catálogo não muda retroativamente o tempo reservado. O reagendamento cancela a reserva original e cria a nova na mesma transação.
-- **Autorização.** ADMIN gerencia a operação; FUNCIONARIO tem acesso limitado ao profissional associado. DTOs públicos omitem dados pessoais e a autenticação verifica o estado da conta.
+- **Autorização e isolamento.** ADMIN vinculado e FUNCIONARIO acessam somente os agendamentos, serviços, bloqueios e liberações do próprio profissional. ADMIN mantém a gestão da equipe; uma conta administrativa sem vínculo permite manutenção global. A API valida o vínculo autenticado, não confia nos identificadores enviados pela interface e invalida sessões anteriores quando o vínculo muda. DTOs públicos omitem dados pessoais.
+- **Catálogo individual.** Cada profissional define serviços, preços e durações. A API valida se o serviço pertence ao barbeiro escolhido. A retirada de um serviço desativa seu registro para preservar o histórico das reservas.
 - **Falhas transitórias.** A interface trata a retomada da API sem confirmar reservas prematuramente. Somente leituras são repetidas automaticamente; uma gravação não é reenviada sem confirmação do usuário.
 - **Infraestrutura.** A compilação nativa busca reduzir a latência de inicialização e o consumo de memória. O pool de conexões é dimensionado para a carga do estabelecimento.
 
@@ -96,11 +97,11 @@ sequenceDiagram
 | RFC 8291 / JCA | ECDH P-256, HKDF-SHA-256 e AES-128-GCM para criptografia por inscrição |
 | Spring Boot / PostgreSQL | Eventos após commit, preferências, escopo de acesso e revogação |
 
-O payload inclui serviço, profissional, data e intervalo; o nome do cliente é opcional, e o telefone fica restrito ao painel. A fila em memória não garante entrega em caso de reinício ou saturação. A reserva independe do resultado do push. O aviso genérico foi validado no Android e o conteúdo detalhado em homologação.
+Os avisos de agenda são enviados somente a dispositivos inscritos de contas ativas vinculadas ao profissional do atendimento, conforme as preferências individuais. O payload inclui serviço, data e intervalo; o nome do cliente é opcional, e o telefone fica restrito ao painel. A fila em memória não garante entrega em caso de reinício ou saturação. A reserva independe do resultado do push. O aviso genérico foi validado no Android e o conteúdo detalhado em homologação.
 
 ## Agendamento público
 
-Seleção de serviço, profissional e horário disponível, com resumo de preço e duração antes da confirmação.
+Seleção do profissional, serviço do catálogo individual e horário disponível, com resumo de preço e duração antes da confirmação. Ao selecionar um horário, a página rola suavemente até a seção de dados do cliente no celular e no desktop, respeitando a preferência por movimento reduzido. O WhatsApp fica acessível no canto inferior direito.
 
 ### Desktop
 
@@ -116,9 +117,18 @@ Seleção de serviço, profissional e horário disponível, com resumo de preço
 <tr><td><img src="docs/screenshots/agendamento-claro-mobile-ouro.png" width="320" alt="Agendamento no celular — tema claro"></td><td><img src="docs/screenshots/agendamento-escuro-mobile-ouro.png" width="320" alt="Agendamento no celular — tema escuro"></td></tr>
 </table>
 
+### Após selecionar o horário
+
+<table>
+<tr><th>Desktop</th><th>Celular</th></tr>
+<tr><td><img src="docs/screenshots/agendamento-dados-desktop-20261204.png" width="460" alt="Desktop após selecionar o horário, com os campos de nome e telefone visíveis"></td><td><img src="docs/screenshots/agendamento-dados-mobile-20261204.png" width="320" alt="Celular após selecionar o horário, com os campos de nome e telefone visíveis"></td></tr>
+</table>
+
+As capturas públicas demonstram a interface com profissionais e serviços fictícios.
+
 ## Painel administrativo
 
-A agenda e as operações da equipe em temas claro e escuro.
+A agenda e as operações individuais da equipe em temas claro e escuro. Cada profissional gerencia seu próprio catálogo, bloqueios, liberações e agendamentos.
 
 ### Login da equipe
 
@@ -264,6 +274,7 @@ Frontend no Render Static Sites, API no Render Free e PostgreSQL no Neon Free. A
 - [Migrations](docs/migrations-proposta)
 - [Web Push](docs/WEB_PUSH.md)
 - [Gestão de contas e recuperação de senha](docs/CONTAS_E_RECUPERACAO.md)
+- [Catálogo e agenda por barbeiro](docs/CATALOGO_E_AGENDA_POR_BARBEIRO.md)
 
 ## Licença
 
