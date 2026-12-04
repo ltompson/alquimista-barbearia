@@ -1,5 +1,9 @@
 # Alquimista Barbearia
 
+[English](README.en.md) · [Demo local](docs/DEMO_LOCAL.md) · [API (OpenAPI)](docs/API.md) · [Modelo de dados](docs/ARQUITETURA.md)
+
+[![Quality checks](https://github.com/ltompson/alquimista-barbearia/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/ltompson/alquimista-barbearia/actions/workflows/quality.yml)
+
 <table>
 <tr>
 <td align="center">
@@ -16,6 +20,18 @@
 Sistema de agendamento desenvolvido para uma barbearia em Teresina (PI). Os clientes consultam a disponibilidade dos profissionais e reservam um atendimento pela web. Cada barbeiro administra sua própria agenda, catálogo de serviços e exceções ao horário de funcionamento em um painel restrito.
 
 **[Acessar a aplicação](https://alquimista-barbearia.onrender.com/)** · [Painel administrativo](https://alquimista-barbearia.onrender.com/admin/login) (login necessário)
+
+**[Vídeo demonstrativo (1 min 15 s, dados fictícios)](docs/alquimista-demo.webm)** — reserva pública, confirmação e recebimento no painel individual.
+
+## Experimente sem usar a agenda comercial
+
+O ambiente local de demonstração inclui dois profissionais, catálogos e reservas fictícias. Não se conecta ao banco da barbearia.
+
+```bash
+docker compose -f compose.demo.yml up -d --build
+```
+
+Abra http://127.0.0.1:8090/. O [guia de demonstração](docs/DEMO_LOCAL.md) apresenta as contas fictícias e a limpeza do ambiente. Não use a produção para reservar horários de teste.
 
 ## Contexto
 
@@ -50,7 +66,7 @@ flowchart LR
 | Backend | Java 17, Spring Boot 4, Spring MVC |
 | Persistência | PostgreSQL, Spring Data JPA, Hibernate |
 | Autenticação | Spring Security, JWT, BCrypt |
-| Testes | JUnit, Mockito, Vitest, integração PostgreSQL |
+| Testes | JUnit, Mockito, JaCoCo, Vitest, integração PostgreSQL |
 | Infraestrutura | Docker, GraalVM Native Image, GitHub Actions, Render e Neon |
 
 A API é um monólito em camadas: controllers recebem e validam os contratos HTTP, services concentram as regras de negócio e repositories cuidam da persistência. A SPA é publicada separadamente da API.
@@ -59,7 +75,7 @@ A API é um monólito em camadas: controllers recebem e validam os contratos HTT
 
 - **Disponibilidade e concorrência.** O backend trabalha com intervalos de tempo e locks pessimistas por profissional. A disponibilidade é revalidada na transação que grava o agendamento; uma consulta anterior do cliente não garante a reserva.
 - **Duração preservada.** A duração é copiada para o agendamento na criação. Alterar o catálogo não muda retroativamente o tempo reservado. O reagendamento cancela a reserva original e cria a nova na mesma transação.
-- **Autorização e isolamento.** ADMIN vinculado e FUNCIONARIO acessam somente os agendamentos, serviços, bloqueios e liberações do próprio profissional. ADMIN mantém a gestão da equipe; uma conta administrativa sem vínculo permite manutenção global. A API valida o vínculo autenticado, não confia nos identificadores enviados pela interface e invalida sessões anteriores quando o vínculo muda. DTOs públicos omitem dados pessoais.
+- **Autorização e isolamento.** ADMIN vinculado e FUNCIONARIO acessam somente os agendamentos, serviços, bloqueios e liberações do próprio profissional. ADMIN mantém a gestão da equipe; uma conta administrativa sem vínculo permite manutenção global. A API valida o vínculo autenticado, não confia nos identificadores enviados pela interface e invalida sessões anteriores quando o vínculo muda. DTOs públicos omitem dados pessoais. O cadastro global de clientes é exclusivo da manutenção.
 - **Catálogo individual.** Cada profissional define serviços, preços e durações. A API valida se o serviço pertence ao barbeiro escolhido. A retirada de um serviço desativa seu registro para preservar o histórico das reservas.
 - **Falhas transitórias.** A interface trata a retomada da API sem confirmar reservas prematuramente. Somente leituras são repetidas automaticamente; uma gravação não é reenviada sem confirmação do usuário.
 - **Infraestrutura.** A compilação nativa busca reduzir a latência de inicialização e o consumo de memória. O pool de conexões é dimensionado para a carga do estabelecimento.
@@ -245,29 +261,34 @@ No Android, a instalação é opcional em navegadores compatíveis; no iOS 16.4 
 
 ## Testes e qualidade
 
-A suíte cobre regras de disponibilidade, concorrência, autenticação, autorização, persistência e componentes da interface.
+A suíte cobre regras de disponibilidade, concorrência, autenticação, autorização, persistência e componentes da interface. O workflow de qualidade executa testes e cobertura do backend e frontend na branch principal e nos pull requests, além da auditoria npm de dependências de runtime. Os relatórios são anexados às execuções; o Dependabot propõe atualizações para revisão.
 
 ```powershell
 # Backend
 cd agendamentos
-.\mvnw.cmd test
+.\mvnw.cmd -B verify
 ```
 
 ```bash
 # Frontend (a partir da raiz)
 cd barbearia-frontend
 npm ci
-npm test -- --watch=false
+npm test -- --watch=false --coverage --coverage-reporters=html --coverage-reporters=text-summary --coverage-reporters=lcov
 npm run build
 ```
 
-Os testes PostgreSQL de integração usam um banco dedicado e são opt-in. A [homologação nativa](native/README.md) utiliza PostgreSQL descartável e verifica persistência, operações HTTP e TLS.
+Os relatórios de cobertura ficam em `agendamentos/target/site/jacoco/` e `barbearia-frontend/coverage/`. Os testes PostgreSQL de integração usam um banco dedicado e são opt-in. A [homologação nativa](native/README.md) utiliza PostgreSQL descartável e verifica persistência, operações HTTP e TLS.
 
 ## Infraestrutura
 
 Frontend no Render Static Sites, API no Render Free e PostgreSQL no Neon Free. A imagem GraalVM publicada no GHCR é fixada por digest, após build e homologação. A escolha evita mensalidade, com o trade-off da latência de retomada dos serviços ociosos e das franquias dos planos gratuitos.
 
 ## Documentação
+
+- [Demonstração local e execução](docs/DEMO_LOCAL.md)
+- [Arquitetura e modelo relacional](docs/ARQUITETURA.md)
+- [API REST e especificação OpenAPI](docs/API.md)
+- [Segurança e privacidade](SECURITY.md)
 
 - [Hospedagem e operação](docs/NEON_FREE_DEPLOY.md)
 - [Build e homologação nativa](native/README.md)

@@ -1,0 +1,3665 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Alquimista Barbearia — API REST",
+    "version": "1.0.0",
+    "description": "Contrato documental. Experimente operações de escrita exclusivamente na demonstração local e com dados fictícios."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8090",
+      "description": "Demonstração descartável"
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "Operação"
+        ],
+        "summary": "Sondar processo",
+        "description": "Público.",
+        "operationId": "get_healthz",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/barbeiros": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Listar profissionais ativos",
+        "description": "Público.",
+        "operationId": "get_api_barbeiros",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BarbeiroPublico"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Cadastrar profissional",
+        "description": "Somente ADMIN.",
+        "operationId": "post_api_barbeiros",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BarbeiroRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarbeiroAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicos": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Listar serviços ativos",
+        "description": "Público.",
+        "operationId": "get_api_servicos",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServicoPublico"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Criar serviço",
+        "description": "Somente ADMIN sem vínculo (manutenção).",
+        "operationId": "post_api_servicos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicoAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agendamentos/disponiveis": {
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Consultar horários",
+        "description": "Público.",
+        "operationId": "get_api_agendamentos_disponiveis",
+        "security": [],
+        "parameters": [
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "barbeiroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "servicoId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "example": "09:00:00"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agendamentos/dia-disponivel": {
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Verificar dia",
+        "description": "Público.",
+        "operationId": "get_api_agendamentos_dia_disponivel",
+        "security": [],
+        "parameters": [
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "barbeiroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agendamentos/dias-bloqueados": {
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Consultar dias bloqueados",
+        "description": "Público.",
+        "operationId": "get_api_agendamentos_dias_bloqueados",
+        "security": [],
+        "parameters": [
+          {
+            "name": "barbeiroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agendamentos": {
+      "post": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Criar reserva",
+        "description": "Público.",
+        "operationId": "post_api_agendamentos",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaPublica"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Listar reservas permitidas",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "get_api_agendamentos",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReservaAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agendamentos/barbeiro/{barbeiroId}": {
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Listar agenda por profissional",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "get_api_agendamentos_barbeiro_barbeiroId_",
+        "parameters": [
+          {
+            "name": "barbeiroId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReservaAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agendamentos/{id}": {
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Consultar reserva",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "get_api_agendamentos_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agendamentos/{id}/cancelar": {
+      "patch": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Cancelar reserva",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "patch_api_agendamentos_id_cancelar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agendamentos/{id}/reagendar": {
+      "post": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Reagendar reserva",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "post_api_agendamentos_id_reagendar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReagendamentoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Autenticar",
+        "description": "Público.",
+        "operationId": "post_api_auth_login",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/recuperar-senha": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Recuperar senha",
+        "description": "Público.",
+        "operationId": "post_api_auth_recuperar_senha",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecuperacaoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/conta/senha": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Alterar senha",
+        "description": "Conta autenticada.",
+        "operationId": "post_api_auth_conta_senha",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SenhaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/conta/recuperacao": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Gerar código de recuperação",
+        "description": "Conta autenticada.",
+        "operationId": "post_api_auth_conta_recuperacao",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodigoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodigoResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/conta/administradores": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Criar administrador",
+        "description": "Somente ADMIN.",
+        "operationId": "post_api_auth_conta_administradores",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoAdmin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicos/todos": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Listar serviços administrativos",
+        "description": "Somente ADMIN sem vínculo (manutenção).",
+        "operationId": "get_api_servicos_todos",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServicoAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicos/{id}": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Consultar serviço",
+        "description": "Somente ADMIN sem vínculo (manutenção).",
+        "operationId": "get_api_servicos_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicoAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Atualizar serviço",
+        "description": "Somente ADMIN sem vínculo (manutenção).",
+        "operationId": "put_api_servicos_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicoAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Retirar serviço",
+        "description": "Somente ADMIN sem vínculo (manutenção).",
+        "operationId": "delete_api_servicos_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicos/{id}/toggle": {
+      "patch": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Alterar situação",
+        "description": "Somente ADMIN sem vínculo (manutenção).",
+        "operationId": "patch_api_servicos_id_toggle",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicoAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicos/meus": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Listar serviços administrativos",
+        "description": "ADMIN vinculado ou FUNCIONARIO, catálogo próprio.",
+        "operationId": "get_api_servicos_meus",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServicoAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Criar serviço",
+        "description": "ADMIN vinculado ou FUNCIONARIO, catálogo próprio.",
+        "operationId": "post_api_servicos_meus",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicoAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicos/meus/{id}": {
+      "put": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Atualizar serviço",
+        "description": "ADMIN vinculado ou FUNCIONARIO, catálogo próprio.",
+        "operationId": "put_api_servicos_meus_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicoAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Retirar serviço",
+        "description": "ADMIN vinculado ou FUNCIONARIO, catálogo próprio.",
+        "operationId": "delete_api_servicos_meus_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicos/meus/{id}/toggle": {
+      "patch": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Alterar situação",
+        "description": "ADMIN vinculado ou FUNCIONARIO, catálogo próprio.",
+        "operationId": "patch_api_servicos_meus_id_toggle",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicoAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/barbeiros/todos": {
+      "get": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Listar profissionais",
+        "description": "Somente ADMIN.",
+        "operationId": "get_api_barbeiros_todos",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BarbeiroAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/barbeiros/{id}": {
+      "get": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Consultar profissional permitido",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "get_api_barbeiros_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BarbeiroPublico"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BarbeiroAdmin"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Atualizar profissional",
+        "description": "Somente ADMIN.",
+        "operationId": "put_api_barbeiros_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BarbeiroRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarbeiroAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Retirar profissional",
+        "description": "Somente ADMIN.",
+        "operationId": "delete_api_barbeiros_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/barbeiros/{id}/toggle": {
+      "patch": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Alterar situação do profissional",
+        "description": "Somente ADMIN.",
+        "operationId": "patch_api_barbeiros_id_toggle",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarbeiroAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin": {
+      "get": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Listar contas",
+        "description": "Somente ADMIN.",
+        "operationId": "get_api_admin",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminResponse"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cadastrar": {
+      "post": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Cadastrar funcionário",
+        "description": "Somente ADMIN.",
+        "operationId": "post_api_admin_cadastrar",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FuncionarioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/{conta}": {
+      "get": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Consultar conta por usuário",
+        "description": "Somente ADMIN.",
+        "operationId": "get_api_admin_conta_",
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Atualizar funcionário por ID",
+        "description": "Somente ADMIN.",
+        "operationId": "put_api_admin_conta_",
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FuncionarioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Retirar funcionário por ID",
+        "description": "Somente ADMIN.",
+        "operationId": "delete_api_admin_conta_",
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/{id}/toggle": {
+      "patch": {
+        "tags": [
+          "Equipe"
+        ],
+        "summary": "Alterar situação do funcionário",
+        "description": "Somente ADMIN.",
+        "operationId": "patch_api_admin_id_toggle",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dias-disponiveis": {
+      "get": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Consultar exceções por data",
+        "description": "Público.",
+        "operationId": "get_api_dias_disponiveis",
+        "security": [],
+        "parameters": [
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DiaPublico"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Liberar data ou horário",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "post_api_dias_disponiveis",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dias-disponiveis/barbeiro/{barbeiroId}": {
+      "get": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Consultar exceções públicas",
+        "description": "Público.",
+        "operationId": "get_api_dias_disponiveis_barbeiro_barbeiroId_",
+        "security": [],
+        "parameters": [
+          {
+            "name": "barbeiroId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DiaPublico"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dias-disponiveis/gerenciar/barbeiro/{barbeiroId}": {
+      "get": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Consultar exceções administrativas",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "get_api_dias_disponiveis_gerenciar_barbeiro_barbeiroId_",
+        "parameters": [
+          {
+            "name": "barbeiroId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DiaAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dias-disponiveis/{id}": {
+      "delete": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Remover liberação",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "delete_api_dias_disponiveis_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bloqueios": {
+      "get": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Listar bloqueios por data",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "get_api_bloqueios",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BloqueioAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Criar bloqueio",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "post_api_bloqueios",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BloqueioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BloqueioAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bloqueios/todos": {
+      "get": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Listar bloqueios",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "get_api_bloqueios_todos",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BloqueioAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bloqueios/previa": {
+      "post": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Visualizar agendamentos afetados",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "post_api_bloqueios_previa",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BloqueioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Afetado"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bloqueios/{id}/afetados": {
+      "get": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Listar agendamentos afetados",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "get_api_bloqueios_id_afetados",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Afetado"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bloqueios/{id}/agendamentos/{agendamentoId}/contato": {
+      "patch": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Atualizar situação do contato",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "patch_api_bloqueios_id_agendamentos_agendamentoId_contato",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "agendamentoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContatoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bloqueios/{id}": {
+      "delete": {
+        "tags": [
+          "Disponibilidade"
+        ],
+        "summary": "Remover bloqueio",
+        "description": "Conta autenticada; vínculo ao profissional limita o escopo, salvo ADMIN de manutenção sem vínculo.",
+        "operationId": "delete_api_bloqueios_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes": {
+      "get": {
+        "tags": [
+          "Manutenção"
+        ],
+        "summary": "Listar cadastro global",
+        "description": "Somente ADMIN sem vínculo (manutenção).",
+        "operationId": "get_api_clientes",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClienteAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Manutenção"
+        ],
+        "summary": "Cadastrar cliente",
+        "description": "Somente ADMIN sem vínculo (manutenção).",
+        "operationId": "post_api_clientes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClienteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClienteAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes/{id}": {
+      "get": {
+        "tags": [
+          "Manutenção"
+        ],
+        "summary": "Consultar cliente",
+        "description": "Somente ADMIN sem vínculo (manutenção).",
+        "operationId": "get_api_clientes_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClienteAdmin"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificacoes/config": {
+      "get": {
+        "tags": [
+          "Web Push"
+        ],
+        "summary": "Consultar configuração",
+        "description": "Conta autenticada.",
+        "operationId": "get_api_notificacoes_config",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushConfig"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificacoes/dispositivos": {
+      "get": {
+        "tags": [
+          "Web Push"
+        ],
+        "summary": "Listar dispositivos da conta",
+        "description": "Conta autenticada.",
+        "operationId": "get_api_notificacoes_dispositivos",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Dispositivo"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Web Push"
+        ],
+        "summary": "Cadastrar inscrição",
+        "description": "Conta autenticada.",
+        "operationId": "post_api_notificacoes_dispositivos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Inscricao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificacoes/dispositivos/{id}": {
+      "delete": {
+        "tags": [
+          "Web Push"
+        ],
+        "summary": "Retirar dispositivo",
+        "description": "Conta autenticada.",
+        "operationId": "delete_api_notificacoes_dispositivos_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificacoes/desativar": {
+      "post": {
+        "tags": [
+          "Web Push"
+        ],
+        "summary": "Desativar inscrição atual",
+        "description": "Conta autenticada.",
+        "operationId": "post_api_notificacoes_desativar",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Endpoint"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificacoes/dispositivos/{id}/teste": {
+      "post": {
+        "tags": [
+          "Web Push"
+        ],
+        "summary": "Enviar aviso de teste",
+        "description": "Conta autenticada.",
+        "operationId": "post_api_notificacoes_dispositivos_id_teste",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Operação concluída."
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "BarbeiroPublico": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          }
+        }
+      },
+      "BarbeiroAdmin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "telefone": {
+            "type": "string"
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BarbeiroRequest": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "telefone": {
+            "type": "string"
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nome",
+          "telefone"
+        ]
+      },
+      "ServicoPublico": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "preco": {
+            "type": "number"
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "nullable": true
+          }
+        }
+      },
+      "ServicoAdmin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "preco": {
+            "type": "number"
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "nullable": true
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ServicoRequest": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "preco": {
+            "type": "number"
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "nullable": true
+          }
+        },
+        "required": [
+          "nome",
+          "preco",
+          "duracaoMinutos"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "usuario": {
+            "type": "string"
+          },
+          "senha": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "usuario",
+          "senha"
+        ]
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "FUNCIONARIO"
+            ]
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "nullable": true
+          }
+        }
+      },
+      "SenhaRequest": {
+        "type": "object",
+        "properties": {
+          "senhaAtual": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          },
+          "novaSenha": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "senhaAtual",
+          "novaSenha"
+        ]
+      },
+      "RecuperacaoRequest": {
+        "type": "object",
+        "properties": {
+          "usuario": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          },
+          "novaSenha": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "usuario",
+          "codigo",
+          "novaSenha"
+        ]
+      },
+      "CodigoRequest": {
+        "type": "object",
+        "properties": {
+          "senhaAtual": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "senhaAtual"
+        ]
+      },
+      "CodigoResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          }
+        }
+      },
+      "NovoAdmin": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "usuario": {
+            "type": "string"
+          },
+          "senha": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          },
+          "senhaAtual": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "nome",
+          "usuario",
+          "senha",
+          "senhaAtual"
+        ]
+      },
+      "AdminResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "nullable": true
+          },
+          "usuario": {
+            "type": "string"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "FUNCIONARIO"
+            ]
+          },
+          "criadoEm": {
+            "type": "string",
+            "example": "2026-12-07T10:00:00",
+            "description": "Data/hora local, sem offset."
+          }
+        }
+      },
+      "FuncionarioRequest": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "usuario": {
+            "type": "string"
+          },
+          "senha": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "nome",
+          "barbeiroId",
+          "usuario"
+        ]
+      },
+      "ReservaRequest": {
+        "type": "object",
+        "properties": {
+          "nomeCliente": {
+            "type": "string"
+          },
+          "telefoneCliente": {
+            "type": "string"
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "servicoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "dataHora": {
+            "type": "string",
+            "example": "2026-12-07T10:00:00",
+            "description": "Data/hora local, sem offset."
+          }
+        },
+        "required": [
+          "nomeCliente",
+          "telefoneCliente",
+          "barbeiroId",
+          "servicoId",
+          "dataHora"
+        ]
+      },
+      "ReagendamentoRequest": {
+        "type": "object",
+        "properties": {
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "servicoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "dataHora": {
+            "type": "string",
+            "example": "2026-12-07T10:00:00",
+            "description": "Data/hora local, sem offset."
+          }
+        },
+        "required": [
+          "barbeiroId",
+          "servicoId",
+          "dataHora"
+        ]
+      },
+      "ReservaPublica": {
+        "type": "object",
+        "properties": {
+          "dataHora": {
+            "type": "string",
+            "example": "2026-12-07T10:00:00",
+            "description": "Data/hora local, sem offset."
+          },
+          "status": {
+            "type": "string"
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          }
+        }
+      },
+      "ReservaAdmin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "cliente": {
+            "type": "object",
+            "properties": {
+              "nome": {
+                "type": "string"
+              },
+              "telefone": {
+                "type": "string"
+              }
+            }
+          },
+          "barbeiro": {
+            "type": "object",
+            "properties": {
+              "nome": {
+                "type": "string"
+              }
+            }
+          },
+          "servico": {
+            "type": "object",
+            "properties": {
+              "nome": {
+                "type": "string"
+              }
+            }
+          },
+          "dataHora": {
+            "type": "string",
+            "example": "2026-12-07T10:00:00",
+            "description": "Data/hora local, sem offset."
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "DiaPublico": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "horario": {
+            "type": "string",
+            "example": "09:00:00",
+            "nullable": true
+          }
+        }
+      },
+      "DiaAdmin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "horario": {
+            "type": "string",
+            "example": "09:00:00",
+            "nullable": true
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "motivo": {
+            "type": "string"
+          }
+        }
+      },
+      "DiaRequest": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "horario": {
+            "type": "string",
+            "example": "09:00:00",
+            "nullable": true
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "motivo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "barbeiroId"
+        ]
+      },
+      "BloqueioRequest": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "modalidade": {
+            "type": "string",
+            "enum": [
+              "HORARIO",
+              "TURNO",
+              "DIA_INTEIRO"
+            ]
+          },
+          "inicio": {
+            "type": "string",
+            "example": "09:00:00",
+            "nullable": true
+          },
+          "fim": {
+            "type": "string",
+            "example": "09:00:00",
+            "nullable": true
+          },
+          "turno": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "barbeiroId",
+          "modalidade"
+        ]
+      },
+      "Afetado": {
+        "type": "object",
+        "properties": {
+          "agendamentoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nomeCliente": {
+            "type": "string"
+          },
+          "telefoneCliente": {
+            "type": "string"
+          },
+          "dataHoraOriginal": {
+            "type": "string",
+            "example": "2026-12-07T10:00:00",
+            "description": "Data/hora local, sem offset."
+          },
+          "servico": {
+            "type": "string"
+          },
+          "statusContato": {
+            "type": "string"
+          }
+        }
+      },
+      "BloqueioAdmin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "horario": {
+            "type": "string",
+            "example": "09:00:00",
+            "nullable": true
+          },
+          "fimHorario": {
+            "type": "string",
+            "example": "09:00:00",
+            "nullable": true
+          },
+          "modalidade": {
+            "type": "string"
+          },
+          "turno": {
+            "type": "string"
+          },
+          "barbeiroId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "agendamentosAfetados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Afetado"
+            }
+          }
+        }
+      },
+      "ContatoRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDENTE_CONTATO",
+              "WHATSAPP_ABERTO",
+              "REAGENDADO",
+              "CANCELADO"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ClienteRequest": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "telefone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "telefone"
+        ]
+      },
+      "ClienteAdmin": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          }
+        }
+      },
+      "PushConfig": {
+        "type": "object",
+        "properties": {
+          "habilitado": {
+            "type": "boolean"
+          },
+          "chavePublica": {
+            "type": "string"
+          }
+        }
+      },
+      "Dispositivo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "novos": {
+            "type": "boolean"
+          },
+          "cancelamentos": {
+            "type": "boolean"
+          },
+          "reagendamentos": {
+            "type": "boolean"
+          },
+          "ultimoStatus": {
+            "type": "string"
+          },
+          "detalhesDisponiveis": {
+            "type": "boolean"
+          },
+          "exibirCliente": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Inscricao": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "format": "uri"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "novos": {
+            "type": "boolean"
+          },
+          "cancelamentos": {
+            "type": "boolean"
+          },
+          "reagendamentos": {
+            "type": "boolean"
+          },
+          "p256dh": {
+            "type": "string"
+          },
+          "auth": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "exibirCliente": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "endpoint",
+          "nome",
+          "novos",
+          "cancelamentos",
+          "reagendamentos"
+        ]
+      },
+      "Endpoint": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "endpoint"
+        ]
+      },
+      "Erro": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-07T10:00:00",
+            "description": "Data/hora local, sem offset."
+          },
+          "status": {
+            "type": "integer"
+          },
+          "erro": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

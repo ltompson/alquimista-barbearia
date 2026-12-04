@@ -3,6 +3,7 @@
 ## Permissões
 - ADMIN sem barbeiro vinculado: gestão global de agenda, bloqueios, liberações e catálogo (conta de manutenção). Ao cadastrar serviço, escolhe o barbeiro responsável; o proprietário do serviço não é alterado durante edição.
 - ADMIN vinculado e FUNCIONARIO: agenda, bloqueios (inclusive prévia, histórico e acompanhamento dos afetados), liberações e catálogo exclusivos do seu barbeiro vinculado. O ADMIN vinculado mantém a gestão de profissionais e contas. A API valida o vínculo autenticado e não confia no seletor enviado pela interface. Tokens emitidos antes de uma alteração de vínculo deixam de ser aceitos; realizar novo login.
+- Cadastro global de clientes (`/api/clientes`): somente ADMIN sem vínculo, para manutenção. ADMIN vinculado e FUNCIONARIO recebem os dados necessários exclusivamente nas reservas permitidas.
 - Retirada de serviço próprio: desativação lógica, sem apagar o registro nem reservas vinculadas; permite reativação.
 - Push: apenas contas ativas vinculadas ao barbeiro ativo da reserva, conforme preferências por dispositivo. Conta global sem vínculo não recebe eventos de agenda. Em mudança de profissional, apenas o destino recebe.
 

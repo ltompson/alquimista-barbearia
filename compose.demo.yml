@@ -1,0 +1,57 @@
+name: alquimista-demo
+# Somente dados fictícios. Nenhuma configuração do Render/Neon é reutilizada.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: alquimista_demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo-db-local-only
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./docs/migrations-proposta/V1__estrutura_inicial.sql:/docker-entrypoint-initdb.d/01.sql:ro
+      - ./docs/migrations-proposta/V2__adiciona_duracao_agendamentos.sql:/docker-entrypoint-initdb.d/02.sql:ro
+      - ./docs/migrations-proposta/V4_5__bloqueios_intervalo_e_afetados.sql:/docker-entrypoint-initdb.d/03.sql:ro
+      - ./docs/migrations-proposta/V6__notificacoes_push.sql:/docker-entrypoint-initdb.d/04.sql:ro
+      - ./docs/migrations-proposta/V7__push_conteudo.sql:/docker-entrypoint-initdb.d/05.sql:ro
+      - ./docs/migrations-proposta/V8__recuperacao_conta.sql:/docker-entrypoint-initdb.d/06.sql:ro
+      - ./docs/migrations-proposta/V9__catalogo_por_barbeiro.sql:/docker-entrypoint-initdb.d/07.sql:ro
+      - ./demo/seed.sql:/docker-entrypoint-initdb.d/08.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "demo", "-d", "alquimista_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [demo]
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.demo
+      target: api
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: jdbc:postgresql://db:5432/alquimista_demo?sslmode=disable
+      DB_USERNAME: demo
+      DB_PASSWORD: demo-db-local-only
+      JWT_SECRET: demo-only-not-a-production-signing-secret-0123456789
+      CORS_ORIGINS: http://localhost:8090,http://127.0.0.1:8090
+      SPRING_JPA_SHOW_SQL: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [demo]
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.demo
+      target: web
+    ports:
+      - "127.0.0.1:8090:80"
+    depends_on:
+      - api
+    networks: [demo, ingress]
+networks:
+  demo:
+    internal: true
+  ingress: {}

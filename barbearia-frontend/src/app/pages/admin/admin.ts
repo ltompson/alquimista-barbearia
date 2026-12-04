@@ -54,6 +54,8 @@ import {
 
 import { Notificacoes } from "./notificacoes";
 import { Conta } from "./conta";
+import { diasDoMes, deslocarMes, correspondeAoDia, temReservaAtiva, linkClienteWhatsApp } from "./agenda-utils";
+import { dataLocalISO } from "../../utils/datas";
 
 registerLocaleData(localePt);
 
@@ -137,76 +139,33 @@ export class Admin implements OnInit {
   }
 
   gerarCalendario() {
-    const primeiroDia = new Date(this.anoAtual, this.mesAtual, 1).getDay();
-
-    const totalDias = new Date(this.anoAtual, this.mesAtual + 1, 0).getDate();
-
-    this.diasCalendario = [];
-
-    for (let i = 0; i < primeiroDia; i++) {
-      this.diasCalendario.push(null);
-    }
-
-    for (let i = 1; i <= totalDias; i++) {
-      this.diasCalendario.push(i);
-    }
+    this.diasCalendario = diasDoMes(this.anoAtual, this.mesAtual);
   }
 
   mesAnterior() {
-    if (this.mesAtual === 0) {
-      this.mesAtual = 11;
-      this.anoAtual--;
-    } else {
-      this.mesAtual--;
-    }
-
+    const mes = deslocarMes(this.anoAtual, this.mesAtual, -1);
+    this.anoAtual = mes.ano;
+    this.mesAtual = mes.mes;
     this.gerarCalendario();
   }
 
   proximoMes() {
-    if (this.mesAtual === 11) {
-      this.mesAtual = 0;
-      this.anoAtual++;
-    } else {
-      this.mesAtual++;
-    }
-
+    const mes = deslocarMes(this.anoAtual, this.mesAtual, 1);
+    this.anoAtual = mes.ano;
+    this.mesAtual = mes.mes;
     this.gerarCalendario();
   }
 
   isHoje(dia: number): boolean {
-    const hoje = new Date();
-
-    return (
-      dia === hoje.getDate() &&
-      this.mesAtual === hoje.getMonth() &&
-      this.anoAtual === hoje.getFullYear()
-    );
+    return correspondeAoDia(new Date(), this.anoAtual, this.mesAtual, dia);
   }
 
   isSelecionado(dia: number): boolean {
-    if (!this.dataSelecionada) return false;
-
-    const d = new Date(this.dataSelecionada);
-
-    return (
-      dia === d.getDate() &&
-      this.mesAtual === d.getMonth() &&
-      this.anoAtual === d.getFullYear()
-    );
+    return !!this.dataSelecionada && correspondeAoDia(this.dataSelecionada, this.anoAtual, this.mesAtual, dia);
   }
 
   temAgendamento(dia: number): boolean {
-    return this.agendamentos.some((ag) => {
-      const d = new Date(ag.dataHora);
-
-      return (
-        d.getDate() === dia &&
-        d.getMonth() === this.mesAtual &&
-        d.getFullYear() === this.anoAtual &&
-        ag.status !== "CANCELADO"
-      );
-    });
+    return temReservaAtiva(this.agendamentos, this.anoAtual, this.mesAtual, dia);
   }
 
   selecionarDia(dia: number) {
@@ -565,16 +524,7 @@ export class Admin implements OnInit {
   }
 
   linkWhatsAppCliente(telefone: string | null | undefined): string | null {
-    // Aceita o número nacional ou o internacional brasileiro, sem inferir DDD.
-    const valor = String(telefone ?? "").trim();
-    if (!/^\+?[\d\s().-]+$/.test(valor)) return null;
-    const digits = valor.replace(/\D/g, "");
-    const numero = /^55[1-9]\d{9,10}$/.test(digits)
-      ? digits
-      : !valor.startsWith("+") && /^[1-9]\d{9,10}$/.test(digits)
-        ? "55" + digits
-        : "";
-    return numero ? "https://wa.me/" + numero : null;
+    return linkClienteWhatsApp(telefone);
   }
 
   abrirWhatsApp(ag: AgendamentoAfetado) {
@@ -670,13 +620,7 @@ export class Admin implements OnInit {
   }
 
   private formatarData(data: Date): string {
-    const d = new Date(data);
-
-    const ano = d.getFullYear();
-    const mes = String(d.getMonth() + 1).padStart(2, "0");
-    const dia = String(d.getDate()).padStart(2, "0");
-
-    return `${ano}-${mes}-${dia}`;
+    return dataLocalISO(data);
   }
 
   menuAberto = false;

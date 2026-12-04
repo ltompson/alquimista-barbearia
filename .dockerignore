@@ -1,6 +1,9 @@
 **
 !Dockerfile
 !Dockerfile.native
+!Dockerfile.demo
+!demo/
+!demo/nginx.conf
 !native/
 !native/build-native.sh
 !native/metadata/

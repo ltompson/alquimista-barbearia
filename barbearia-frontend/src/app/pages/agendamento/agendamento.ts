@@ -1,3 +1,5 @@
+import { duracaoLegivel, calcularFim, filtrarTurno } from "./agendamento-utils";
+import { dataLocalISO } from "../../utils/datas";
 import {
   Component,
   inject,
@@ -303,20 +305,11 @@ export class Agendamento {
   }
 
   formatarDuracao(minutos: number): string {
-    if (minutos < 60) return minutos + " min";
-    const horas = Math.floor(minutos / 60),
-      resto = minutos % 60;
-    return horas + "h" + (resto ? String(resto).padStart(2, "0") : "");
+    return duracaoLegivel(minutos);
   }
 
   horarioFim(horario: string, minutos: number): string {
-    const [h, m] = horario.split(":").map(Number);
-    const fim = h * 60 + m + minutos;
-    return (
-      String(Math.floor(fim / 60)).padStart(2, "0") +
-      ":" +
-      String(fim % 60).padStart(2, "0")
-    );
+    return calcularFim(horario, minutos);
   }
 
   precoInicial(servico: Servico): boolean {
@@ -324,10 +317,7 @@ export class Agendamento {
   }
 
   horariosTurno(inicio: number, fim: number): string[] {
-    return this.horariosDisponiveis.filter((h) => {
-      const hora = Number(h.split(":")[0]);
-      return hora >= inicio && hora < fim;
-    });
+    return filtrarTurno(this.horariosDisponiveis, inicio, fim);
   }
 
   get mensagemHorarios(): string {
@@ -843,11 +833,6 @@ export class Agendamento {
   }
 
   private formatarData(data: Date): string {
-    const d = new Date(data);
-    const ano = d.getFullYear();
-    const mes = String(d.getMonth() + 1).padStart(2, "0");
-    const dia = String(d.getDate()).padStart(2, "0");
-
-    return `${ano}-${mes}-${dia}`;
+    return dataLocalISO(data);
   }
 }

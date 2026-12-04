@@ -158,6 +158,11 @@ function check(name,condition){assert.ok(condition,name);count++;console.log('PA
  r=await call('/api/auth/conta/administradores','POST',dadosConta,staff);check('funcionario nao cria admin',r.status===403);
  r=await call('/api/auth/conta/administradores','POST',dadosConta,admin);check('novo admin independente',r.status===200&&r.body.role==='ADMIN'&&!('senha'in r.body)&&!('codigoRecuperacaoHash'in r.body));
  r=await call('/api/auth/login','POST',{usuario:'qa-manutencao',senha:novaSenha});check('novo admin consegue entrar',r.status===200&&r.body.role==='ADMIN');const manutencao=r.body.token;
+ r=await call('/api/clientes','GET',undefined,admin);check('admin vinculado nao consulta cadastro global',r.status===403);
+ r=await call('/api/clientes/1','GET',undefined,admin);check('admin vinculado nao consulta cliente global',r.status===403);
+ r=await call('/api/clientes','POST',{nome:'QA acesso negado',telefone:'11900000099'},admin);check('admin vinculado nao cria cliente global',r.status===403);
+ r=await call('/api/clientes','GET',undefined,staff);check('funcionario nao consulta clientes globais',r.status===403);
+ r=await call('/api/clientes','GET',undefined,manutencao);check('manutencao acessa cadastro minimizado',r.status===200&&Array.isArray(r.body)&&r.body.length>0&&r.body.every(x=>!('telefone'in x)&&!('id'in x)));
  r=await call('/api/auth/conta/recuperacao','POST',{senhaAtual:'errada'},admin);check('codigo exige senha atual',r.status===400);
  r=await call('/api/auth/conta/recuperacao','POST',{senhaAtual:'qa-fixture-pass'},admin);check('codigo gerado na imagem nativa',r.status===200&&typeof r.body.codigo==='string'&&r.body.codigo.length===43);const codigo=r.body.codigo;
  const reset={usuario:'qa-admin',codigo,novaSenha};
