@@ -1,5 +1,7 @@
 # Alquimista Barbershop — Online Booking System
 
+**Java · Spring Boot · Angular · PostgreSQL**
+
 [![Quality checks](https://github.com/ltompson/alquimista-barbearia/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/ltompson/alquimista-barbearia/actions/workflows/quality.yml)
 
 Full-stack booking system built for a real barbershop in Teresina, Brazil, to organize appointments, prevent scheduling conflicts and simplify customer service. The application is deployed to production with public booking and individual staff dashboards.
@@ -13,6 +15,12 @@ Full-stack booking system built for a real barbershop in Teresina, Brazil, to or
 **[▶ Watch on YouTube — 4K · 1 min 11 s](https://youtu.be/Fw21hxwDbWc)**
 
 Booking, confirmation, individual dashboards, desktop and mobile layouts, and light/dark themes. Recorded in an isolated local environment with fictional data and Portuguese captions.
+
+## My contribution
+
+I defined project requirements and priorities based on the barbershop's needs, including variable service durations, per-professional schedule isolation, and the mobile booking experience. I followed the system's development, reproduced usability issues, and validated adjustments to the interface and booking flows. Development, automated testing, and documentation received substantial assistance from AI tools.
+
+**[Feedback from the establishment](docs/GALERIA.md#feedback-do-estabelecimento)**
 
 ## Engineering highlights
 
@@ -81,9 +89,11 @@ A layered monolith separates HTTP contracts, business rules and transactions fro
 
 ## Run locally
 
-With Docker Compose v2:
+Prerequisites: Git and Docker with Compose v2.
 
 ```bash
+git clone https://github.com/ltompson/alquimista-barbearia.git
+cd alquimista-barbearia
 docker compose -f compose.demo.yml up -d --build
 ```
 

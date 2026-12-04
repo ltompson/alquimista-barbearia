@@ -1,5 +1,7 @@
 # Alquimista Barbearia — Sistema de agendamento online
 
+**Java · Spring Boot · Angular · PostgreSQL**
+
 [![Quality checks](https://github.com/ltompson/alquimista-barbearia/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/ltompson/alquimista-barbearia/actions/workflows/quality.yml)
 
 Sistema Full Stack desenvolvido para atender a uma necessidade real de uma barbearia em Teresina (PI): organizar a agenda, evitar conflitos de horários e facilitar o atendimento. A aplicação está publicada em produção, com agendamento público e painel individual por profissional.
@@ -13,6 +15,12 @@ Sistema Full Stack desenvolvido para atender a uma necessidade real de uma barbe
 **[▶ Assistir no YouTube — 4K · 1 min 11 s](https://youtu.be/Fw21hxwDbWc)**
 
 Reserva, confirmação, painel individual, responsividade e temas claro e escuro. O vídeo utiliza uma instância local com dados fictícios, sem interferir na agenda comercial.
+
+## Minha contribuição
+
+Defini os requisitos e as prioridades do projeto a partir das necessidades da barbearia, incluindo a duração variável dos serviços, o isolamento das agendas por profissional e a experiência de agendamento no celular. Acompanhei a evolução do sistema, reproduzi problemas de uso e validei ajustes na interface e nos fluxos de agendamento. O desenvolvimento, os testes automatizados e a documentação contaram com apoio substancial de ferramentas de IA.
+
+**[Feedback do estabelecimento](docs/GALERIA.md#feedback-do-estabelecimento)**
 
 ## Diferenciais de engenharia
 
@@ -85,9 +93,11 @@ Os planos gratuitos do Render e Neon evitam mensalidade, com o trade-off de reto
 
 ## Executar localmente
 
-Pré-requisito: Docker com Compose v2. A demonstração cria um ambiente descartável com PostgreSQL, Spring Boot e Angular, incluindo dois profissionais e reservas fictícias.
+Pré-requisitos: Git e Docker com Compose v2. A demonstração cria um ambiente descartável com PostgreSQL, Spring Boot e Angular, incluindo dois profissionais e reservas fictícias.
 
 ```bash
+git clone https://github.com/ltompson/alquimista-barbearia.git
+cd alquimista-barbearia
 docker compose -f compose.demo.yml up -d --build
 ```
 
