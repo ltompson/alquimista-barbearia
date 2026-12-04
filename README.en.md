@@ -8,7 +8,13 @@ A full-stack booking system built for a real barbershop in Teresina, Brazil. Cus
 <tr><td><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" width="460" alt="Booking interface"></td><td><img src="docs/screenshots/admin-agendamentos-escuro-1440-ouro.png" width="460" alt="Administrative dashboard"></td></tr>
 </table>
 
-**[Watch the 75-second local demo](docs/alquimista-demo.webm)** (fictional data, Portuguese captions).
+## Video demo
+
+[![Alquimista Barbershop demo — watch on YouTube](https://i.ytimg.com/vi/F7TfkO9iWEE/hqdefault.jpg)](https://youtu.be/F7TfkO9iWEE)
+
+**[▶ Watch on YouTube — 1 min 12 s](https://youtu.be/F7TfkO9iWEE)**
+
+Booking, confirmation, individual dashboard and responsive desktop/mobile layouts in light and dark themes. Local demo with fictional data and Portuguese captions.
 
 ## Key features
 

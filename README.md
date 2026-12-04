@@ -21,7 +21,13 @@ Sistema de agendamento desenvolvido para uma barbearia em Teresina (PI). Os clie
 
 **[Acessar a aplicação](https://alquimista-barbearia.onrender.com/)** · [Painel administrativo](https://alquimista-barbearia.onrender.com/admin/login) (login necessário)
 
-**[Vídeo demonstrativo (1 min 15 s, dados fictícios)](docs/alquimista-demo.webm)** — reserva pública, confirmação e recebimento no painel individual.
+## Demonstração em vídeo
+
+[![Demonstração da Alquimista Barbearia — assistir no YouTube](https://i.ytimg.com/vi/F7TfkO9iWEE/hqdefault.jpg)](https://youtu.be/F7TfkO9iWEE)
+
+**[▶ Assistir no YouTube — 1 min 12 s](https://youtu.be/F7TfkO9iWEE)**
+
+Agendamento, confirmação, painel individual e responsividade no computador e no celular, com os temas claro e escuro. Demonstração local com dados fictícios.
 
 ## Experimente sem usar a agenda comercial
 
