@@ -34,6 +34,16 @@ Escolha de profissional, serviço e horário com disponibilidade calculada confo
 
 Defini os requisitos e as prioridades do projeto a partir das necessidades da barbearia, incluindo a duração variável dos serviços, o isolamento das agendas por profissional e a experiência de agendamento no celular. Acompanhei a evolução do sistema, reproduzi problemas de uso e validei ajustes na interface e nos fluxos de agendamento. O desenvolvimento, os testes automatizados e a documentação contaram com apoio substancial de ferramentas de IA.
 
+## Feedback do estabelecimento
+
+Feedback recebido pelo WhatsApp durante a entrega do projeto ao estabelecimento.
+
+<p align="center">
+  <img src="docs/screenshots/depoimento-barbeiro.webp" width="400" alt="Feedback do estabelecimento pelo WhatsApp, com informações privadas ocultadas">
+</p>
+
+[Ver galeria completa](docs/GALERIA.md#feedback-do-estabelecimento).
+
 ## Diferenciais de engenharia
 
 O desafio central é manter as reservas consistentes mesmo quando clientes selecionam horários simultaneamente, sem comprometer a independência dos profissionais.
@@ -80,12 +90,6 @@ A equipe administra a agenda, os serviços e a disponibilidade de cada profissio
 | Layout responsivo e temas claro/escuro | PWA administrativa, notificações e recuperação de conta |
 
 [Ver galeria completa, guia visual de notificações e feedback do estabelecimento](docs/GALERIA.md). As capturas da interface utilizam dados de demonstração.
-
-## Feedback do estabelecimento
-
-Registro de agradecimento disponível na galeria complementar.
-
-**[Feedback do estabelecimento](docs/GALERIA.md#feedback-do-estabelecimento)**
 
 ## Arquitetura e tecnologias
 

@@ -34,6 +34,16 @@ Professional, service and available time selection with availability calculated 
 
 I defined project requirements and priorities based on the barbershop's needs, including variable service durations, per-professional schedule isolation, and the mobile booking experience. I followed the system's development, reproduced usability issues, and validated adjustments to the interface and booking flows. Development, automated testing, and documentation received substantial assistance from AI tools.
 
+## Establishment feedback
+
+Feedback received via WhatsApp during the project handover to the barbershop.
+
+<p align="center">
+  <img src="docs/screenshots/depoimento-barbeiro.webp" width="400" alt="Barbershop feedback via WhatsApp, with private information redacted">
+</p>
+
+[View the full gallery](docs/GALERIA.md#feedback-do-estabelecimento).
+
 ## Engineering highlights
 
 | Challenge | Implemented solution |
@@ -78,12 +88,6 @@ Staff manage schedules, service catalogs and individual professional availabilit
 | Responsive layout and light/dark themes | Administrative PWA, notifications and account recovery |
 
 [Full screenshot gallery, visual notification guide and establishment feedback](docs/GALERIA.md). Interface screenshots use demonstration data.
-
-## Establishment feedback
-
-A message of appreciation is available in the complementary gallery.
-
-**[Feedback from the establishment](docs/GALERIA.md#feedback-do-estabelecimento)**
 
 ## Architecture and technology
 
