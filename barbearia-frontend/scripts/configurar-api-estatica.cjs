@@ -78,7 +78,8 @@ if (whatsapp) {
   if (!marcador.test(resultado)) throw new Error('Marcador de WhatsApp não encontrado.');
   resultado = resultado.replace(marcador, '<meta name="alquimista-whatsapp-url" content="' + destino.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">');
 }
-fs.writeFileSync(file, resultado);
+// O agendamento público abre como página web, sem associar seu link ao app do painel.
+fs.writeFileSync(file, resultado.replace(/<link\s+rel="manifest"[^>]*>/gi, ''));
 // Compartilhadores de links leem o HTML inicial, sem executar Angular.
 const tituloAdmin = 'Alquimista Barbearia | Painel Administrativo';
 const descricaoAdmin = 'Acesso ao painel administrativo da Alquimista Barbearia.';

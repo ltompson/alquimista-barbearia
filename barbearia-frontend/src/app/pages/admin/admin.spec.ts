@@ -173,6 +173,77 @@ describe('Reagendamento administrativo', () => {
     expect(component.reservaReagendada).toBeNull();
   });
 
+  it('ADMIN vinculado consulta somente sua agenda e catálogo, preservando gestão de profissionais', () => {
+    administrador = true;
+    barbeiroVinculado = 27;
+    fixture.detectChanges();
+    http.expectOne(api + '/agendamentos/barbeiro/27').flush([reserva]);
+    http.expectOne(api + '/barbeiros/todos').flush([{id:27,nome:'A',ativo:true},{id:28,nome:'B',ativo:true}]);
+    http.expectOne(api + '/dias-disponiveis/gerenciar/barbeiro/27').flush([]);
+    http.expectOne(api + '/bloqueios/todos').flush([]);
+    http.expectOne(api + '/servicos/meus').flush([]);
+    http.expectOne(api + '/admin').flush([]);
+    expect(component.agendaGlobal()).toBe(false);
+    expect(component.isAdmin()).toBe(true);
+    expect(component.barbeiros.map(b => b.id)).toEqual([27]);
+    expect(component.barbeirosAdmin.map(b => b.id)).toEqual([27,28]);
+    http.expectNone(api + '/agendamentos');
+    http.expectNone(api + '/servicos/todos');
+  });
+
+  it('mostra ao barbeiro vinculado Serviços, Bloquear e Liberar, sem gestão global', () => {
+    administrador = false;
+    barbeiroVinculado = 27;
+    vi.spyOn(component, 'isMobile').mockReturnValue(false);
+    fixture.detectChanges();
+    http.expectOne(api + '/agendamentos/barbeiro/27').flush([]);
+    http.expectOne(api + '/barbeiros/27').flush({ id: 27, nome: 'Profissional A', ativo: true });
+    http.expectOne(api + '/dias-disponiveis/gerenciar/barbeiro/27').flush([]);
+    http.expectOne(api + '/bloqueios/todos').flush([]);
+    http.expectOne(api + '/servicos/meus').flush([]);
+    fixture.detectChanges();
+    const menu = Array.from(fixture.nativeElement.querySelectorAll('.menu-item span:last-child')) as HTMLElement[];
+    expect(menu.map(item => item.textContent?.trim())).toEqual(['Agendamentos', 'Serviços', 'Bloquear', 'Liberar', 'Notificações', 'Minha conta']);
+    expect(component.bloqueioForm.barbeiroId).toBe(27);
+    expect(component.diaDisponivelForm.barbeiroId).toBe(27);
+    http.expectNone(api + '/barbeiros/todos');
+    http.expectNone(api + '/servicos/todos');
+    http.expectNone(api + '/admin');
+  });
+
+  it('envia liberação e bloqueio com o vínculo autenticado, ignorando id editado no formulário', () => {
+    administrador = false;
+    barbeiroVinculado = 27;
+    component.diaDisponivelForm.barbeiroId = 28;
+    component.diaDisponivelForm.data = dataFutura();
+    component.criarDiaDisponivel();
+    const liberacao = http.expectOne(api + '/dias-disponiveis');
+    expect(liberacao.request.body.barbeiroId).toBe(27);
+    liberacao.flush({});
+    http.expectOne(api + '/dias-disponiveis/gerenciar/barbeiro/27').flush([]);
+    component.bloqueioForm.barbeiroId = 28;
+    component.bloqueioForm.data = dataFutura();
+    component.visualizarAfetados();
+    const previa = http.expectOne(api + '/bloqueios/previa');
+    expect(previa.request.body.barbeiroId).toBe(27);
+    previa.flush([]);
+    expect(component.previaConfirmada).toBe(true);
+  });
+
+  it('barbeiro cadastra serviço somente pelo endpoint próprio', () => {
+    administrador = false;
+    barbeiroVinculado = 27;
+    vi.spyOn(component, 'mostrarNotificacao').mockImplementation(() => {});
+    component.servicoForm = { barbeiroId: 28, nome: 'Corte QA', preco: 45, duracaoMinutos: 30 };
+    component.salvarServico();
+    const req = http.expectOne(api + '/servicos/meus');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body.barbeiroId).toBe(27);
+    req.flush({ id: 7, ...req.request.body });
+    http.expectOne(api + '/servicos/meus').flush([]);
+    http.expectNone(api + '/servicos');
+  });
+
   it('funcionário sem vínculo não consulta toda a agenda nem altera liberações', () => {
     administrador = false;
     barbeiroVinculado = null;

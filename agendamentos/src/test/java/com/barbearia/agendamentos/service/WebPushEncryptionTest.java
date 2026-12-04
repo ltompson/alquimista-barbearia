@@ -22,7 +22,9 @@ class WebPushEncryptionTest {
     @Test void mensagemComHorarioEPrivacidade(){
         var e=new WebPushService.AgendaAlterada(1,1,"NOVO","Cliente fictício","Corte social","Profissional A",LocalDateTime.of(2026,12,4,10,0),45);
         var m=WebPushService.mensagem(e,false);
-        assertEquals("Novo agendamento\nCorte social\n04/12/2026 · 10:00–10:45 (45 min)\nProfissional A",m);
+        assertEquals("Novo agendamento\nCorte social\n04/12/2026 · 10:00–10:45 (45 min)",m);
+        assertFalse(m.contains("Profissional A"));
+        assertFalse(WebPushService.mensagem(e,true).contains("Profissional A"));
         assertFalse(m.contains("Cliente fictício"));
         assertTrue(WebPushService.mensagem(e,true).contains("Cliente fictício"));
     }

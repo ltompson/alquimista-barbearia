@@ -200,9 +200,16 @@ export class Agendamento {
       ?.trim() || null;
   catalogoExpandido = false;
   readonly limiteCatalogo = 4;
+  get catalogoProfissional(): Servico[] {
+    const id = this.form?.get("barbeiroId")?.value;
+    if (!id && this.barbeiros.length > 1) return [];
+    const escolhido = id || this.barbeiros[0]?.id;
+    return this.servicos.filter(s => s.barbeiroId == null || s.barbeiroId === escolhido);
+  }
+
   get servicosVisiveis(): Servico[] {
-    if (this.catalogoExpandido) return this.servicos;
-    const iniciais = this.servicos.slice(0, this.limiteCatalogo);
+    if (this.catalogoExpandido) return this.catalogoProfissional;
+    const iniciais = this.catalogoProfissional.slice(0, this.limiteCatalogo);
     const selecionado = this.servicoSelecionado;
     return selecionado && !iniciais.includes(selecionado)
       ? [...iniciais.slice(0, this.limiteCatalogo - 1), selecionado]
@@ -250,13 +257,39 @@ export class Agendamento {
 
   @ViewChild("bookingTitle") private bookingTitle?: ElementRef<HTMLElement>;
   @ViewChild("dadosClienteTitle") private dadosClienteTitle?: ElementRef<HTMLElement>;
+  @ViewChild("horariosTitle") private horariosTitle?: ElementRef<HTMLElement>;
+  private dataEscolhidaParaRolagem: string | null = null;
+
+  registrarEscolhaData(data: Date | null) {
+    this.dataEscolhidaParaRolagem = data && this.filtroDataFn(data)
+      && this.form.get("servicoId")?.value && this.form.get("barbeiroId")?.value
+      ? this.formatarData(data) : null;
+  }
+
+  rolarParaHorariosAposCalendario() {
+    const dataEscolhida = this.dataEscolhidaParaRolagem;
+    this.dataEscolhidaParaRolagem = null;
+    if (!dataEscolhida) return;
+    // Aguarde o fechamento do overlay e a restauração de foco do calendário.
+    requestAnimationFrame(() => {
+      if (this.destroyRef.destroyed || this.activeTab !== 0 || this.enviando) return;
+      const data = this.form.get("data")?.value;
+      const alvo = this.horariosTitle?.nativeElement;
+      if (!data || this.formatarData(data) !== dataEscolhida || !this.filtroDataFn(data) || !alvo) return;
+      alvo.focus({ preventScroll: true });
+      alvo.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "instant" : "smooth",
+      });
+    });
+  }
 
   selecionarServico(id: number | undefined) {
     if (
       !id ||
       this.enviando ||
       this.carregandoCatalogo ||
-      !this.servicos.some((s) => s.id === id)
+      !this.catalogoProfissional.some((s) => s.id === id)
     )
       return;
     if (
@@ -548,6 +581,9 @@ export class Agendamento {
       .get("barbeiroId")
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((barbeiroId) => {
+        if (!this.catalogoProfissional.some(s => s.id === this.form.get("servicoId")?.value))
+          this.form.patchValue({ servicoId: "" }, { emitEvent: false });
+        this.catalogoExpandido = false;
         this.consultaCalendario?.unsubscribe();
         this.diasExcecao.clear();
         this.diasBloqueados.clear();
@@ -622,7 +658,7 @@ export class Agendamento {
   }
 
   get servicoSelecionado(): Servico | undefined {
-    return this.servicos.find(
+    return this.catalogoProfissional.find(
       (s) => s.id === this.form.get("servicoId")?.value,
     );
   }
@@ -640,6 +676,7 @@ export class Agendamento {
       !this.erroCatalogo &&
       !this.carregandoHorarios &&
       this.form.valid &&
+      !!this.servicoSelecionado &&
       this.horariosDisponiveis.includes(this.form.get("horario")?.value)
     );
   }
@@ -673,7 +710,7 @@ export class Agendamento {
     this.form.patchValue({ horario: "" }, { emitEvent: false });
     const { data, barbeiroId, servicoId } = this.form.getRawValue();
 
-    if (!barbeiroId || !data || !servicoId || !this.filtroDataFn(data)) return;
+    if (!barbeiroId || !data || !servicoId || !this.servicoSelecionado || !this.filtroDataFn(data)) return;
 
     this.carregandoHorarios = true;
     this.consultaHorarios = this.agendamentoService

@@ -191,6 +191,7 @@ public class AgendamentoService {
         }
 
         Servico servico = servicoService.buscarPorId(servicoId);
+        ServicoService.validarOferta(servico, barbeiroId);
 
         int duracaoMinutos =
                 validarServicoEObterDuracaoAgendamento(servico);
@@ -560,6 +561,7 @@ public class AgendamentoService {
         }
 
         Servico servico = servicoService.buscarPorId(servicoId);
+        ServicoService.validarOferta(servico, barbeiroId);
         Cliente cliente = clienteService.buscarPorId(clienteId);
 
         int duracaoMinutos =
@@ -654,11 +656,11 @@ public class AgendamentoService {
             throw new AccessDeniedException("Conta inativa.");
         }
 
-        if ("ADMIN".equalsIgnoreCase(admin.getRole())) {
+        if ("ADMIN".equalsIgnoreCase(admin.getRole()) && admin.getBarbeiroId() == null) {
             return listarTodos();
         }
 
-        if ("FUNCIONARIO".equalsIgnoreCase(admin.getRole())) {
+        if ("FUNCIONARIO".equalsIgnoreCase(admin.getRole()) || "ADMIN".equalsIgnoreCase(admin.getRole())) {
 
             if (admin.getBarbeiroId() == null) {
                 throw new AccessDeniedException(
@@ -797,11 +799,11 @@ public class AgendamentoService {
             throw new AccessDeniedException("Conta inativa.");
         }
 
-        if ("ADMIN".equalsIgnoreCase(admin.getRole())) {
+        if ("ADMIN".equalsIgnoreCase(admin.getRole()) && admin.getBarbeiroId() == null) {
             return;
         }
 
-        if ("FUNCIONARIO".equalsIgnoreCase(admin.getRole())) {
+        if ("FUNCIONARIO".equalsIgnoreCase(admin.getRole()) || "ADMIN".equalsIgnoreCase(admin.getRole())) {
 
             if (admin.getBarbeiroId() == null
                     || !admin.getBarbeiroId().equals(barbeiroId)) {

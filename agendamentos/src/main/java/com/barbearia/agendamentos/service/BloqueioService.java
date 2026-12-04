@@ -39,6 +39,46 @@ public class BloqueioService {
         this.afetadosRepository = afetadosRepository;
     }
 
+    // Os endpoints usam estes métodos com escopo verificado a partir da autenticação.
+    @Transactional(readOnly = true)
+    public List<BloqueioAdminResponseDTO> listarPorData(LocalDate data, Long escopo) {
+        if (escopo == null) return listarPorData(data);
+        return repository.findByDataAndBarbeiroId(data, escopo).stream()
+                .map(BloqueioAdminResponseDTO::fromEntity).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BloqueioAdminResponseDTO> listarTodos(Long escopo) {
+        if (escopo == null) return listarTodos();
+        return repository.findByBarbeiroIdOrderByDataDescHorarioAsc(escopo).stream()
+                .map(BloqueioAdminResponseDTO::fromEntity).toList();
+    }
+
+    private void exigirEscopoBloqueio(Long id, Long escopo) {
+        if (escopo == null) return;
+        // Não revela existência de registros alheios.
+        if (repository.findById(id).filter(b -> escopo.equals(b.getBarbeiroId())).isEmpty())
+            throw new org.springframework.security.access.AccessDeniedException("Bloqueio fora da sua agenda.");
+    }
+
+    @Transactional
+    public void deletar(Long id, Long escopo) {
+        exigirEscopoBloqueio(id, escopo);
+        deletar(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AgendamentoAfetadoDTO> listarAfetados(Long id, Long escopo) {
+        exigirEscopoBloqueio(id, escopo);
+        return listarAfetados(id);
+    }
+
+    @Transactional
+    public void atualizarContato(Long id, Long agendamentoId, BloqueioContatoStatus status, Long escopo) {
+        exigirEscopoBloqueio(id, escopo);
+        atualizarContato(id, agendamentoId, status);
+    }
+
     @Transactional
     public List<AgendamentoAfetadoDTO> visualizarAfetados(
             BloqueioRequestDTO request

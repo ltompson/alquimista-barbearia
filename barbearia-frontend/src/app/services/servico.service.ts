@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 export interface Servico {
   id?: number;
+  barbeiroId?: number | null;
   nome: string;
   preco: number;
   duracaoMinutos: number;
@@ -27,16 +28,20 @@ export class ServicoService {
     return this.http.get<Servico[]>(`${this.apiUrl}/todos`);
   }
 
-  criar(servico: Servico): Observable<Servico> {
-    return this.http.post<Servico>(this.apiUrl, servico);
+  listarMeus(): Observable<Servico[]> {
+    return this.http.get<Servico[]>(this.apiUrl + '/meus');
   }
 
-  atualizar(id: number, servico: Servico): Observable<Servico> {
-    return this.http.put<Servico>(`${this.apiUrl}/${id}`, servico);
+  criar(servico: Servico, proprio = false): Observable<Servico> {
+    return this.http.post<Servico>(this.apiUrl + (proprio ? '/meus' : ''), servico);
   }
 
-  toggleAtivo(id: number): Observable<Servico> {
-    return this.http.patch<Servico>(`${this.apiUrl}/${id}/toggle`, {});
+  atualizar(id: number, servico: Servico, proprio = false): Observable<Servico> {
+    return this.http.put<Servico>(`${this.apiUrl}${proprio ? '/meus' : ''}/${id}`, servico);
+  }
+
+  toggleAtivo(id: number, proprio = false): Observable<Servico> {
+    return this.http.patch<Servico>(`${this.apiUrl}${proprio ? '/meus' : ''}/${id}/toggle`, {});
   }
 
   deletar(id: number): Observable<void> {

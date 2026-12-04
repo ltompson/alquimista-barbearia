@@ -43,10 +43,10 @@ for i in $(seq 1 60); do
   sleep 1
 done
 docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d bench >/dev/null
-for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql V7__push_conteudo.sql V8__recuperacao_conta.sql; do
+for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql V7__push_conteudo.sql V8__recuperacao_conta.sql V9__catalogo_por_barbeiro.sql; do
   docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < "docs/migrations-proposta/$f" >/dev/null
 done
-docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "CREATE EXTENSION pgcrypto; INSERT INTO barbeiros(nome,telefone) VALUES ('QA Barbeiro','11900000001'),('QA Outro','11900000002'); INSERT INTO admins(nome,usuario,senha,role,barbeiro_id) VALUES ('QA Admin','qa-admin',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',NULL),('QA Staff','qa-staff',crypt('qa-fixture-pass',gen_salt('bf',10)),'FUNCIONARIO',1);" >/dev/null
+docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "CREATE EXTENSION pgcrypto; INSERT INTO barbeiros(nome,telefone) VALUES ('QA Barbeiro','11900000001'),('QA Outro','11900000002'); INSERT INTO admins(nome,usuario,senha,role,barbeiro_id) VALUES ('QA Admin','qa-admin',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',2),('QA Staff','qa-staff',crypt('qa-fixture-pass',gen_salt('bf',10)),'FUNCIONARIO',1),('QA Global','qa-global',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',NULL);" >/dev/null
 docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < native/qa/catalogo-fixture.sql >/dev/null
 docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < docs/migrations-proposta/V5__duracao_real_servicos.sql >/dev/null
 # Idempotência e conferência do catálogo completo (apenas banco descartável).
@@ -54,6 +54,10 @@ docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < docs/migrati
 durations=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT string_agg(duracao_minutos::text, ',' ORDER BY id) FROM servicos;")
 [[ "$durations" == '45,30,15,50,50,55,80,90,120,120,20,25,30,25' ]]
 echo PASS_CATALOGO_V5
+# Catalogo original pertence ao barbeiro 1; servico equivalente do barbeiro 2.
+docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "UPDATE servicos SET barbeiro_id=1; INSERT INTO servicos(nome,preco,duracao_minutos,ativo,barbeiro_id) SELECT nome,preco,duracao_minutos,ativo,2 FROM servicos WHERE id=1;" >/dev/null
+docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < docs/migrations-proposta/V9__catalogo_por_barbeiro.sql >/dev/null
+echo PASS_MIGRATION_V9
 # Chaves efêmeras de teste, nunca utilizadas em produção.
 read -r push_public push_private <<< "$(node -e 'const c=require("node:crypto");const {publicKey,privateKey}=c.generateKeyPairSync("ec",{namedCurve:"prime256v1"});const j=publicKey.export({format:"jwk"});console.log(Buffer.concat([Buffer.from([4]),Buffer.from(j.x,"base64url"),Buffer.from(j.y,"base64url")]).toString("base64url")+" "+privateKey.export({format:"der",type:"pkcs8"}).toString("base64url"));')"
 [[ -n "$push_public" && -n "$push_private" ]]
@@ -103,7 +107,10 @@ mocklogs="$(docker logs "$push" 2>&1)"
 if grep -q MOCK_VAPID_FAIL <<< "$mocklogs"; then echo FAIL_MOCK_VAPID; exit 1; fi
 grep -q "MOCK_VAPID_PASS" <<< "$mocklogs"
 grep -q "MOCK_ENCRYPTED_PASS" <<< "$mocklogs"
-grep -q "MOCK_STAFF_REASSIGN_GENERIC_PASS" <<< "$mocklogs"
+# O barbeiro anterior nao recebe notificacao do reagendamento.
+if grep -q "MOCK_VAPID_PASS /fcm/send/staff-reag" <<< "$mocklogs"; then echo FAIL_PUSH_WRONG_RECIPIENT; exit 1; fi
+grep -q "MOCK_VAPID_PASS /fcm/send/admin-reag" <<< "$mocklogs"
+echo PASS_PUSH_RECIPIENT_SCOPE
 echo PASS_MOCK_ENCRYPTED
 echo PASS_MOCK_VAPID
 tls_count=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT count(*) FROM pg_stat_ssl s JOIN pg_stat_activity a ON s.pid=a.pid WHERE s.ssl AND a.datname='bench';")

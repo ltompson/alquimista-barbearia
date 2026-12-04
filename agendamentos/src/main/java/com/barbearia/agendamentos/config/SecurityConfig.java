@@ -109,6 +109,8 @@ public class SecurityConfig {
                                 "/api/servicos/todos"
                         ).hasRole("ADMIN")
 
+                        .requestMatchers("/api/servicos/meus", "/api/servicos/meus/**")
+                        .hasAnyRole("ADMIN", "FUNCIONARIO")
                         .requestMatchers("/api/servicos/**")
                         .hasRole("ADMIN")
 
@@ -142,21 +144,13 @@ public class SecurityConfig {
                                 "/api/barbeiros/**"
                         ).hasRole("ADMIN")
 
-                        // Disponibilidades: somente ADMIN pode cadastrar
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/dias-disponiveis"
-                        ).hasRole("ADMIN")
-
-                        // Disponibilidades: somente ADMIN pode excluir
-                        .requestMatchers(
-                                HttpMethod.DELETE,
-                                "/api/dias-disponiveis/**"
-                        ).hasRole("ADMIN")
-
-                        // Bloqueios: somente ADMIN
+                        // Agenda: ADMIN global; FUNCIONARIO somente seu barbeiro (validado no service).
+                        .requestMatchers(HttpMethod.POST, "/api/dias-disponiveis")
+                        .hasAnyRole("ADMIN", "FUNCIONARIO")
+                        .requestMatchers(HttpMethod.DELETE, "/api/dias-disponiveis/**")
+                        .hasAnyRole("ADMIN", "FUNCIONARIO")
                         .requestMatchers("/api/bloqueios/**")
-                        .hasRole("ADMIN")
+                        .hasAnyRole("ADMIN", "FUNCIONARIO")
 
                         // Dados de clientes: usuarios autenticados
                         .requestMatchers("/api/clientes/**")

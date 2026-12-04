@@ -223,12 +223,19 @@ export class Admin implements OnInit {
     this.carregarAgendamentos();
     this.gerarCalendario();
     this.carregarBarbeiros();
+    if (!this.agendaGlobal()) {
+      const id = this.authService.getBarbeiroId();
+      this.bloqueioForm.barbeiroId = id;
+      this.diaDisponivelForm.barbeiroId = id;
+    }
     this.carregarDiasDisponiveis();
+    if (this.podeGerenciarAgenda()) {
+      this.carregarHistoricoBloqueios();
+      this.carregarServicos();
+    }
 
     if (this.isAdmin()) {
-      this.carregarServicos();
       this.carregarFuncionarios();
-      this.carregarHistoricoBloqueios();
     }
   }
 
@@ -238,14 +245,14 @@ export class Admin implements OnInit {
 
     const barbeiroId = this.authService.getBarbeiroId();
 
-    if (!this.isAdmin() && !barbeiroId) {
+    if (!this.agendaGlobal() && !barbeiroId) {
       this.agendamentos = [];
       this.agendamentosFiltrados = [];
       this.erroAgenda = "Seu usuário não possui profissional vinculado.";
       this.carregando = false;
       return;
     }
-    const obs = this.isAdmin()
+    const obs = this.agendaGlobal()
       ? this.agendamentoService.listar()
       : this.agendamentoService.listarPorBarbeiro(barbeiroId!);
 
@@ -415,7 +422,7 @@ export class Admin implements OnInit {
   }
 
   visualizarAfetados() {
-    if (!this.isAdmin() || this.ocupacaoBloqueio) return;
+    if (!this.podeGerenciarAgenda() || this.ocupacaoBloqueio) return;
     this.invalidarPreviaBloqueio();
     const request = this.montarBloqueioRequest();
     if (!request) {
@@ -451,7 +458,7 @@ export class Admin implements OnInit {
   }
 
   criarBloqueio() {
-    if (!this.isAdmin() || this.ocupacaoBloqueio) return;
+    if (!this.podeGerenciarAgenda() || this.ocupacaoBloqueio) return;
     const request = this.montarBloqueioRequest();
     if (
       !request ||
@@ -500,7 +507,7 @@ export class Admin implements OnInit {
   }
 
   consultarContatosBloqueio(id: number) {
-    if (!this.isAdmin() || this.ocupacaoBloqueio) return;
+    if (!this.podeGerenciarAgenda() || this.ocupacaoBloqueio) return;
     this.invalidarPreviaBloqueio();
     this.consultaContatosBloqueio?.unsubscribe();
     this.bloqueioCriadoId = id;
@@ -525,8 +532,8 @@ export class Admin implements OnInit {
   }
 
   private montarBloqueioRequest(): BloqueioRequest | null {
-    const { barbeiroId, data, modalidade, inicio, fim, turno, motivo } =
-      this.bloqueioForm;
+    const { data, modalidade, inicio, fim, turno, motivo } = this.bloqueioForm;
+    const barbeiroId = this.agendaGlobal() ? this.bloqueioForm.barbeiroId : this.authService.getBarbeiroId();
 
     if (
       !barbeiroId ||
@@ -699,6 +706,14 @@ export class Admin implements OnInit {
     return this.authService.isAdmin();
   }
 
+  agendaGlobal(): boolean {
+    return this.isAdmin() && !this.authService.getBarbeiroId();
+  }
+
+  podeGerenciarAgenda(): boolean {
+    return this.isAdmin() || !!this.authService.getBarbeiroId();
+  }
+
   // Identifica o barbeiro vinculado ao funcionário.
   get barbeiroDoFuncionario(): Barbeiro | undefined {
     const id = this.authService.getBarbeiroId();
@@ -708,11 +723,13 @@ export class Admin implements OnInit {
 
   // Retorna o nome do barbeiro pelo ID.
   nomeBarbeiro(id: number): string {
-    return this.barbeiros.find((b) => b.id === id)?.nome ?? "Barbeiro";
+    return (this.isAdmin() ? this.barbeirosAdmin : this.barbeiros).find((b) => b.id === id)?.nome ?? "Barbeiro";
   }
 
   navegarPara(secao: string): void {
     if (this.enviandoReagendamento) return;
+    if (["bloqueios", "liberacao", "servicos"].includes(secao) && !this.podeGerenciarAgenda()) return;
+    if (secao === "profissionais" && !this.isAdmin()) return;
     if (secao !== "agendamentos") this.fecharReagendamento();
     this.secaoAtiva = secao;
     this.hojeOperacional = new Date();
@@ -726,7 +743,7 @@ export class Admin implements OnInit {
   // Dias e horários disponíveis.
 
   carregarDiasDisponiveis() {
-    const barbeiroId = this.isAdmin()
+    const barbeiroId = this.agendaGlobal()
       ? this.diaDisponivelForm.barbeiroId
       : this.authService.getBarbeiroId();
 
@@ -768,8 +785,9 @@ export class Admin implements OnInit {
   };
 
   criarDiaDisponivel() {
-    if (!this.isAdmin() || this.salvandoLiberacao) return;
-    const { data, motivo, horario, barbeiroId } = this.diaDisponivelForm;
+    if (!this.podeGerenciarAgenda() || this.salvandoLiberacao) return;
+    const { data, motivo, horario } = this.diaDisponivelForm;
+    const barbeiroId = this.agendaGlobal() ? this.diaDisponivelForm.barbeiroId : this.authService.getBarbeiroId();
     if (
       !barbeiroId ||
       !data ||
@@ -808,7 +826,7 @@ export class Admin implements OnInit {
   }
 
   deletarDiaDisponivel(id: number) {
-    if (!this.isAdmin()) return;
+    if (!this.podeGerenciarAgenda()) return;
     if (!confirm("Remover este dia liberado?")) return;
 
     this.diaDisponivelService.deletar(id).subscribe({
@@ -823,6 +841,7 @@ export class Admin implements OnInit {
   servicoEditando: Servico | null = null;
 
   servicoForm = {
+    barbeiroId: null as number | null,
     nome: "",
     preco: 0,
     duracaoMinutos: 30,
@@ -831,7 +850,8 @@ export class Admin implements OnInit {
   notificacao: string = "";
 
   carregarServicos() {
-    this.servicoService.listarTodos().subscribe({
+    if (!this.podeGerenciarAgenda()) return;
+    (this.agendaGlobal() ? this.servicoService.listarTodos() : this.servicoService.listarMeus()).subscribe({
       next: (dados) => {
         this.servicos = dados;
         this.cdr.detectChanges();
@@ -841,6 +861,12 @@ export class Admin implements OnInit {
   }
 
   salvarServico() {
+    if (!this.podeGerenciarAgenda()) return;
+    const barbeiroId = this.agendaGlobal() ? this.servicoForm.barbeiroId : this.authService.getBarbeiroId();
+    if (!barbeiroId) {
+      this.mostrarNotificacao("Selecione o barbeiro do serviço.");
+      return;
+    }
     if (
       !this.servicoForm.nome ||
       !this.servicoForm.preco ||
@@ -853,6 +879,7 @@ export class Admin implements OnInit {
     }
 
     const servico: Servico = {
+      barbeiroId,
       nome: this.servicoForm.nome,
       preco: this.servicoForm.preco,
       duracaoMinutos: this.servicoForm.duracaoMinutos,
@@ -861,7 +888,7 @@ export class Admin implements OnInit {
 
     if (this.servicoEditando?.id) {
       this.servicoService
-        .atualizar(this.servicoEditando.id, servico)
+        .atualizar(this.servicoEditando.id, servico, !this.agendaGlobal())
         .subscribe({
           next: () => {
             this.cancelarEdicao();
@@ -871,7 +898,7 @@ export class Admin implements OnInit {
           error: (err) => console.error(err),
         });
     } else {
-      this.servicoService.criar(servico).subscribe({
+      this.servicoService.criar(servico, !this.agendaGlobal()).subscribe({
         next: () => {
           this.cancelarEdicao();
           this.carregarServicos();
@@ -896,6 +923,7 @@ export class Admin implements OnInit {
     this.servicoEditando = s;
 
     this.servicoForm = {
+      barbeiroId: s.barbeiroId ?? this.authService.getBarbeiroId(),
       nome: s.nome,
       preco: s.preco,
       duracaoMinutos: s.duracaoMinutos,
@@ -908,6 +936,7 @@ export class Admin implements OnInit {
     this.servicoEditando = null;
 
     this.servicoForm = {
+      barbeiroId: this.agendaGlobal() ? this.servicoForm.barbeiroId : this.authService.getBarbeiroId(),
       nome: "",
       preco: 0,
       duracaoMinutos: 30,
@@ -915,13 +944,14 @@ export class Admin implements OnInit {
   }
 
   toggleServico(s: Servico) {
-    const acao = s.ativo ? "desativar" : "ativar";
+    const acao = s.ativo ? "retirar do catálogo (reservas existentes serão preservadas)" : "reativar";
 
     if (!confirm(`Deseja ${acao} o serviço "${s.nome}"?`)) {
       return;
     }
 
-    this.servicoService.toggleAtivo(s.id!).subscribe({
+    if (!this.podeGerenciarAgenda()) return;
+    this.servicoService.toggleAtivo(s.id!, !this.agendaGlobal()).subscribe({
       next: () => this.carregarServicos(),
       error: (err) => console.error(err),
     });
@@ -990,6 +1020,16 @@ export class Admin implements OnInit {
   }
   profissionaisReagendamento: Barbeiro[] = [];
   servicosReagendamento: Servico[] = [];
+  get servicosDestino(): Servico[] {
+    const id = this.reagendamentoForm.barbeiroId;
+    return this.servicosReagendamento.filter(s => id && (s.barbeiroId == null || s.barbeiroId === id));
+  }
+
+  alterarProfissionalReagendamento() {
+    if (!this.servicosDestino.some(s => s.id === this.reagendamentoForm.servicoId))
+      this.reagendamentoForm.servicoId = null;
+    this.consultarReagendamento();
+  }
   horariosReagendamento: string[] = [];
   reagendamentoForm = {
     barbeiroId: null as number | null,
@@ -1033,7 +1073,7 @@ export class Admin implements OnInit {
       .subscribe({
         next: ({ barbeiros, servicos }) => {
           const proprio = this.authService.getBarbeiroId();
-          this.profissionaisReagendamento = this.isAdmin()
+          this.profissionaisReagendamento = this.agendaGlobal()
             ? barbeiros
             : barbeiros.filter((b) => b.id === proprio);
           this.servicosReagendamento = servicos;
@@ -1061,7 +1101,7 @@ export class Admin implements OnInit {
     this.erroReagendamento = "";
     this.consultandoReagendamento = false;
     const { barbeiroId, servicoId, data } = this.reagendamentoForm;
-    if (!barbeiroId || !servicoId || !data || Number.isNaN(data.getTime()))
+    if (!barbeiroId || !servicoId || !this.servicosDestino.some(s => s.id === servicoId) || !data || Number.isNaN(data.getTime()))
       return;
     if (this.formatarData(data) < this.formatarData(this.hojeReagendamento)) {
       this.erroReagendamento = "Escolha uma data atual ou futura.";
@@ -1098,7 +1138,7 @@ export class Admin implements OnInit {
       !data ||
       !this.horariosReagendamento.includes(horario) ||
       !this.profissionaisReagendamento.some((b) => b.id === barbeiroId) ||
-      !this.servicosReagendamento.some((s) => s.id === servicoId)
+      !this.servicosDestino.some((s) => s.id === servicoId)
     )
       return;
     this.enviandoReagendamento = true;
@@ -1192,7 +1232,10 @@ export class Admin implements OnInit {
       this.barbeiroService.listarTodos().subscribe({
         next: (dados) => {
           this.barbeirosAdmin = dados;
-          this.barbeiros = dados;
+          this.barbeiros = this.agendaGlobal() ? dados : dados.filter(b => b.id === this.authService.getBarbeiroId());
+          const ativos = dados.filter(b => b.ativo !== false);
+          if (ativos.length === 1 && !this.servicoForm.barbeiroId)
+            this.servicoForm.barbeiroId = ativos[0].id ?? null;
           this.cdr.detectChanges();
         },
         error: (err) => {

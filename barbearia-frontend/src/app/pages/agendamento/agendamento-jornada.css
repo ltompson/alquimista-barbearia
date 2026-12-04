@@ -109,7 +109,8 @@
 .catalogo-expandir{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--borda);border-radius:8px;background:transparent;color:var(--texto);font:600 .85rem/1.35 Roboto,Arial,sans-serif;cursor:pointer}
 .catalogo-expandir:focus-visible{outline:2px solid var(--dourado);outline-offset:3px}
 .booking-form mat-form-field:has([formcontrolname="data"]){grid-column:1/-1}
-.horarios-opcoes{grid-column:1/-1;min-width:0;display:grid;gap:10px}
+.horarios-opcoes{grid-column:1/-1;min-width:0;display:grid;gap:10px;scroll-margin-top:20px}
+.horarios-opcoes:focus-visible{outline:2px solid var(--dourado);outline-offset:4px;border-radius:4px}
 .horario-turno h5{margin:0 0 6px;font-size:.78rem;color:var(--texto-sec)}
 .horarios-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .horarios-grid button{font:inherit;cursor:pointer;border:1px solid var(--borda);background:var(--fundo-campo);color:var(--texto);border-radius:9px;text-align:center;min-height:44px;padding:7px 2px;font-size:.83rem;font-variant-numeric:tabular-nums;min-width:0;transition:border-color .15s,background .15s}

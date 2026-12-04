@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 
@@ -19,6 +21,12 @@ import java.util.List;
 public class ServicoController {
 
     private final ServicoService servicoService;
+
+    private void exigirGestaoGlobal(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated() || auth.getDetails() != null
+                || auth.getAuthorities().stream().noneMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())))
+            throw new AccessDeniedException("Utilize o catálogo do seu barbeiro.");
+    }
 
     // Lista somente serviços ativos para a tela pública.
     @GetMapping
@@ -31,7 +39,8 @@ public class ServicoController {
 
     // Lista todos os serviços para o painel administrativo.
     @GetMapping("/todos")
-    public ResponseEntity<List<ServicoAdminResponseDTO>> listarTodos() {
+    public ResponseEntity<List<ServicoAdminResponseDTO>> listarTodos(Authentication auth) {
+        exigirGestaoGlobal(auth);
         return ResponseEntity.ok(
                 servicoService.listarTodos().stream()
                         .map(ServicoAdminResponseDTO::fromEntity).toList()
@@ -41,17 +50,20 @@ public class ServicoController {
     // Busca um serviço específico.
     @GetMapping("/{id}")
     public ResponseEntity<ServicoAdminResponseDTO> buscarPorId(
-            @PathVariable Long id
+            @PathVariable Long id, Authentication auth
     ) {
+        exigirGestaoGlobal(auth);
         return ResponseEntity.ok(ServicoAdminResponseDTO.fromEntity(servicoService.buscarPorId(id)));
     }
 
     // Cadastra um serviço.
     @PostMapping
     public ResponseEntity<ServicoAdminResponseDTO> salvar(
-            @RequestBody Servico servico
+            @RequestBody Servico servico, Authentication auth
     ) {
-        Servico salvo = servicoService.salvar(servico);
+        exigirGestaoGlobal(auth);
+        if (servico.getBarbeiroId() == null) throw new IllegalArgumentException("Selecione o barbeiro do serviço.");
+        Servico salvo = servicoService.criarProprio(servico, servico.getBarbeiroId());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -62,24 +74,27 @@ public class ServicoController {
     @PutMapping("/{id}")
     public ResponseEntity<ServicoAdminResponseDTO> atualizar(
             @PathVariable Long id,
-            @RequestBody Servico servico
+            @RequestBody Servico servico, Authentication auth
     ) {
+        exigirGestaoGlobal(auth);
         return ResponseEntity.ok(ServicoAdminResponseDTO.fromEntity(servicoService.atualizar(id, servico)));
     }
 
     // Ativa ou desativa um serviço.
     @PatchMapping("/{id}/toggle")
     public ResponseEntity<ServicoAdminResponseDTO> toggle(
-            @PathVariable Long id
+            @PathVariable Long id, Authentication auth
     ) {
+        exigirGestaoGlobal(auth);
         return ResponseEntity.ok(ServicoAdminResponseDTO.fromEntity(servicoService.toggleAtivo(id)));
     }
 
     // Exclui um serviço.
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletar(
-            @PathVariable Long id
+            @PathVariable Long id, Authentication auth
     ) {
+        exigirGestaoGlobal(auth);
         servicoService.deletar(id);
 
         return ResponseEntity.noContent().build();

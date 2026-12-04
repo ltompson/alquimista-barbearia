@@ -11,4 +11,5 @@ public interface BloqueioRepository extends JpaRepository<Bloqueio, Long> {
     List<Bloqueio> findByDataAndBarbeiroId(LocalDate data, Long barbeiroId);
     List<Bloqueio> findByBarbeiroIdAndDataGreaterThanEqual(Long barbeiroId, LocalDate data);
     List<Bloqueio> findAllByOrderByDataDescHorarioAsc();
+    List<Bloqueio> findByBarbeiroIdOrderByDataDescHorarioAsc(Long barbeiroId);
 }

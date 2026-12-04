@@ -101,24 +101,25 @@ class DiaDisponivelControllerAcessoTest {
     }
 
     @Test
-    void funcionarioNaoPodeCadastrarDisponibilidade() throws Exception {
+    void funcionarioEncaminhaCadastroAoServiceComIdentidade() throws Exception {
+        when(diaDisponivelService.criar(any(DiaDisponivel.class), eq("funcionario"))).thenReturn(criarDisponibilidade());
         mockMvc.perform(post("/api/dias-disponiveis")
                         .header("Authorization", "Bearer token-funcionario")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonDisponibilidade()))
-                .andExpect(status().isForbidden());
-
-        verifyNoInteractions(diaDisponivelService);
+                .andExpect(status().isOk());
+        verify(diaDisponivelService).criar(any(DiaDisponivel.class), eq("funcionario"));
     }
+
 
     @Test
-    void funcionarioNaoPodeExcluirDisponibilidade() throws Exception {
+    void funcionarioEncaminhaExclusaoAoServiceComIdentidade() throws Exception {
         mockMvc.perform(delete("/api/dias-disponiveis/1")
                         .header("Authorization", "Bearer token-funcionario"))
-                .andExpect(status().isForbidden());
-
-        verifyNoInteractions(diaDisponivelService);
+                .andExpect(status().isOk());
+        verify(diaDisponivelService).deletar(1L, "funcionario");
     }
+
 
     @Test
     void usuarioNaoAutenticadoNaoPodeCadastrarDisponibilidade()

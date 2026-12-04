@@ -9,12 +9,13 @@ public record ServicoAdminResponseDTO(
         String nome,
         BigDecimal preco,
         Integer duracaoMinutos,
-        Boolean ativo
+        Boolean ativo,
+        Long barbeiroId
 ) {
 
     public static ServicoAdminResponseDTO fromEntity(Servico servico) {
         return new ServicoAdminResponseDTO(
                 servico.getId(), servico.getNome(), servico.getPreco(),
-                servico.getDuracaoMinutos(), servico.getAtivo());
+                servico.getDuracaoMinutos(), servico.getAtivo(), servico.getBarbeiroId());
     }
 }

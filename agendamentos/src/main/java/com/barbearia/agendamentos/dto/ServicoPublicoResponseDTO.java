@@ -8,11 +8,12 @@ public record ServicoPublicoResponseDTO(
         Long id,
         String nome,
         BigDecimal preco,
-        Integer duracaoMinutos
+        Integer duracaoMinutos,
+        Long barbeiroId
 ) {
 
     public static ServicoPublicoResponseDTO fromEntity(Servico servico) {
         return new ServicoPublicoResponseDTO(
-                servico.getId(), servico.getNome(), servico.getPreco(), servico.getDuracaoMinutos());
+                servico.getId(), servico.getNome(), servico.getPreco(), servico.getDuracaoMinutos(), servico.getBarbeiroId());
     }
 }

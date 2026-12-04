@@ -1179,19 +1179,18 @@ class PostgreSqlAgendamentoIntegracaoTest {
                         .getStatus()
         );
 
-        assertEquals(
-                403,
-                requisitar(
-                        HttpMethod.GET,
-                        "/api/bloqueios/" + bloqueioId + "/afetados",
-                        null,
-                        emitirToken(
-                                "func-bloqueios-afetados",
-                                "FUNCIONARIO",
-                                barbeiroA.getId()
-                        )
-                ).statusCode()
-        );
+        String proprio = emitirToken("func-bloqueios-afetados", "FUNCIONARIO", barbeiroA.getId());
+        String alheio = emitirToken("func-bloqueios-alheios", "FUNCIONARIO", barbeiroB.getId());
+        String path = "/api/bloqueios/" + bloqueioId;
+        HttpResult consultaPropria = requisitar(HttpMethod.GET, path + "/afetados", null, proprio);
+        assertEquals(200, consultaPropria.statusCode(), consultaPropria.body());
+        assertEquals(1, json(consultaPropria).size());
+        assertEquals(403, requisitar(HttpMethod.GET, path + "/afetados", null, alheio).statusCode());
+        assertEquals(403, requisitar(HttpMethod.DELETE, path, null, alheio).statusCode());
+        assertEquals(403, requisitar(HttpMethod.PATCH, path + "/agendamentos/" + reserva.getId() + "/contato",
+                objectMapper.writeValueAsString(Map.of("status", "REAGENDADO")), alheio).statusCode());
+        assertEquals(200, requisitar(HttpMethod.PATCH, path + "/agendamentos/" + reserva.getId() + "/contato",
+                objectMapper.writeValueAsString(Map.of("status", "REAGENDADO")), proprio).statusCode());
     }
 
     @Test
@@ -2811,6 +2810,37 @@ class PostgreSqlAgendamentoIntegracaoTest {
                         tokenAntigo
                 ).statusCode()
         );
+    }
+
+    @Test
+    void administradorVinculadoVeSomenteAgendaPropriaEManutencaoMantemAcessoGlobal() throws Exception {
+        Agendamento propria = criarReservaDireta(clienteA, barbeiroA, servico45, DATA_TESTE.atTime(9, 0));
+        Agendamento alheia = criarReservaDireta(clienteB, barbeiroB, servico30, DATA_TESTE.atTime(9, 0));
+        String geral = emitirToken("qa-manutencao-global", "ADMIN", null);
+        String vinculado = emitirToken("qa-admin-vinculado", "ADMIN", barbeiroA.getId());
+        String outro = emitirToken("qa-outro-barbeiro", "FUNCIONARIO", barbeiroB.getId());
+        HttpResult lista = requisitar(HttpMethod.GET, "/api/agendamentos", null, vinculado);
+        assertEquals(200, lista.statusCode(), lista.body());
+        assertEquals(1, json(lista).size());
+        assertEquals(propria.getId().longValue(), json(lista).get(0).path("id").asLong());
+        HttpResult listaOutro = requisitar(HttpMethod.GET, "/api/agendamentos", null, outro);
+        assertEquals(200, listaOutro.statusCode());
+        assertEquals(1, json(listaOutro).size());
+        assertEquals(alheia.getId().longValue(), json(listaOutro).get(0).path("id").asLong());
+        assertEquals(2, json(requisitar(HttpMethod.GET, "/api/agendamentos", null, geral)).size());
+        assertEquals(403, requisitar(HttpMethod.GET, "/api/agendamentos/barbeiro/" + barbeiroB.getId(), null, vinculado).statusCode());
+        assertEquals(403, requisitar(HttpMethod.GET, "/api/agendamentos/" + alheia.getId(), null, vinculado).statusCode());
+        assertEquals(403, requisitar(HttpMethod.PATCH, "/api/agendamentos/" + alheia.getId() + "/cancelar", null, vinculado).statusCode());
+        assertEquals(403, requisitar(HttpMethod.POST, "/api/agendamentos/" + alheia.getId() + "/reagendar",
+                objectMapper.writeValueAsString(Map.of("barbeiroId", barbeiroA.getId(), "servicoId", servico45.getId(), "dataHora", DATA_TESTE.atTime(11, 0).toString())), vinculado).statusCode());
+        assertEquals(403, requisitar(HttpMethod.GET, "/api/dias-disponiveis/gerenciar/barbeiro/" + barbeiroB.getId(), null, vinculado).statusCode());
+        assertEquals(403, requisitar(HttpMethod.GET, "/api/servicos/todos", null, vinculado).statusCode());
+        assertEquals(200, requisitar(HttpMethod.GET, "/api/servicos/meus", null, vinculado).statusCode());
+        assertEquals("AGENDADO", agendamentoRepository.findById(alheia.getId()).orElseThrow().getStatus());
+        Admin conta = adminRepository.findByUsuario("qa-manutencao-global").orElseThrow();
+        conta.setBarbeiroId(barbeiroA.getId());
+        adminRepository.saveAndFlush(conta);
+        assertEquals(403, requisitar(HttpMethod.GET, "/api/agendamentos", null, geral).statusCode());
     }
 
     @Test

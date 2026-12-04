@@ -68,7 +68,19 @@
             <div class="booking-status" role="alert" *ngIf="erroCatalogo">A agenda demorou para responder. Seus dados permanecem no formulário; tente novamente. <button type="button" mat-button (click)="carregarCatalogo()">Tentar novamente</button></div>
             <p class="booking-status" *ngIf="!carregandoCatalogo && !erroCatalogo && (!barbeiros.length || !servicos.length)">Não há profissionais ou serviços disponíveis no momento.</p>
 
+            <ng-container *ngIf="barbeiros.length > 1">
+              <h4 class="booking-step">Barbeiro</h4>
+              <div class="profissionais-opcoes" role="group" aria-label="Escolher barbeiro">
+                <button type="button" class="profissional-opcao" *ngFor="let b of barbeiros"
+                  [class.selecionada]="form.get('barbeiroId')?.value === b.id" [attr.aria-pressed]="form.get('barbeiroId')?.value === b.id"
+                  [disabled]="enviando || carregandoCatalogo" (click)="form.get('barbeiroId')?.setValue(b.id)">
+                  <mat-icon aria-hidden="true">person</mat-icon><span><strong>{{ b.nome }}</strong><small>Barbeiro</small></span>
+                </button>
+              </div>
+              <p *ngIf="!form.get('barbeiroId')?.value" class="nota-label">Escolha um barbeiro para visualizar seus serviços.</p>
+            </ng-container>
             <h4 class="booking-step">Escolha seu serviço</h4>
+            <p *ngIf="!carregandoCatalogo && form.get('barbeiroId')?.value && !catalogoProfissional.length" class="nota-label">Este barbeiro ainda não possui serviços disponíveis.</p>
             <div class="catalogo-servicos" role="group" aria-label="Serviços e preços">
               <button *ngFor="let s of servicosVisiveis" type="button" class="servico-opcao"
                 [class.selecionada]="form.get('servicoId')?.value === s.id"
@@ -76,11 +88,11 @@
                 <span>{{ nomeExibicao(s) }} <small class="servico-duracao">{{ formatarDuracao(s.duracaoMinutos) }}</small></span><strong>{{ precoInicial(s) ? 'A partir de ' : '' }}{{ s.preco | currency:'BRL' }}</strong>
               </button>
             </div>
-            <button *ngIf="servicos.length > limiteCatalogo" class="catalogo-expandir" type="button" [attr.aria-expanded]="catalogoExpandido" (click)="catalogoExpandido = !catalogoExpandido">
-              {{ catalogoExpandido ? 'Mostrar menos serviços' : 'Ver todos os ' + servicos.length + ' serviços' }} <mat-icon aria-hidden="true">{{ catalogoExpandido ? 'expand_less' : 'expand_more' }}</mat-icon>
+            <button *ngIf="catalogoProfissional.length > limiteCatalogo" class="catalogo-expandir" type="button" [attr.aria-expanded]="catalogoExpandido" (click)="catalogoExpandido = !catalogoExpandido">
+              {{ catalogoExpandido ? 'Mostrar menos serviços' : 'Ver todos os ' + catalogoProfissional.length + ' serviços' }} <mat-icon aria-hidden="true">{{ catalogoExpandido ? 'expand_less' : 'expand_more' }}</mat-icon>
             </button>
-            <h4 class="booking-step">Barbeiro</h4>
-            <div class="profissionais-opcoes" role="group" aria-label="Escolher barbeiro">
+            <h4 *ngIf="barbeiros.length <= 1" class="booking-step">Barbeiro</h4>
+            <div *ngIf="barbeiros.length <= 1" class="profissionais-opcoes" role="group" aria-label="Escolher barbeiro">
               <button type="button" class="profissional-opcao" *ngFor="let b of barbeiros"
                 [class.selecionada]="form.get('barbeiroId')?.value === b.id" [attr.aria-pressed]="form.get('barbeiroId')?.value === b.id"
                 [disabled]="enviando || carregandoCatalogo" (click)="form.get('barbeiroId')?.setValue(b.id)">
@@ -90,14 +102,14 @@
             <h4 class="booking-step">Data e horário</h4>
             <mat-form-field appearance="outline" class="full-width" style="cursor:pointer">
               <mat-label>Data</mat-label>
-              <input matInput [matDatepicker]="picker" formControlName="data" (click)="picker.open()" readonly
+              <input matInput [matDatepicker]="picker" formControlName="data" (click)="picker.open()" (dateChange)="registrarEscolhaData($event.value)" readonly
                 style="cursor:pointer" [matDatepickerFilter]="filtroDataFn" [min]="hoje">
               <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-              <mat-datepicker #picker [disabled]="!calendarioPronto || enviando"></mat-datepicker>
+              <mat-datepicker #picker [disabled]="!calendarioPronto || enviando" (closed)="rolarParaHorariosAposCalendario()"></mat-datepicker>
             </mat-form-field>
 
 
-            <div class="horarios-opcoes" role="group" aria-label="Horários disponíveis">
+            <div #horariosTitle tabindex="-1" class="horarios-opcoes" role="group" aria-label="Horários disponíveis">
               <p class="nota-label" role="status" aria-live="polite" *ngIf="mensagemHorarios">{{ mensagemHorarios }}</p>
               <ng-container *ngFor="let turno of turnos">
                 <section *ngIf="horariosTurno(turno.inicio, turno.fim).length" class="horario-turno">
@@ -114,14 +126,14 @@
               <mat-label>Seu nome</mat-label>
               <input matInput type="text" formControlName="nomeCliente" placeholder="Ex: João Silva"
                 autocomplete="name" maxlength="100">
-              <mat-error>Informe seu nome (até 100 caracteres).</mat-error>
+              <mat-error>Informe seu nome.</mat-error>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Seu telefone</mat-label>
               <input matInput type="tel" formControlName="telefoneCliente" placeholder="Ex: (86) 99999-9999"
                 autocomplete="tel" inputmode="tel">
-              <mat-error>Informe um telefone brasileiro com DDD.</mat-error>
+              <mat-error>Informe seu número com DDD.</mat-error>
             </mat-form-field>
 
 

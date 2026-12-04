@@ -22,7 +22,7 @@ public class WebPushService {
     public record AgendaAlterada(long barbeiroId, long barbeiroAnteriorId, String tipo, String cliente, String servico, String profissional, java.time.LocalDateTime dataHora, int duracao) {}
     public record Dispositivo(long id, String nome, boolean novos, boolean cancelamentos, boolean reagendamentos, String ultimoStatus, boolean detalhesDisponiveis, boolean exibirCliente) {}
     public record Config(boolean habilitado, String chavePublica) {}
-    private record Destino(long id, String endpoint, String p256dh, String auth, boolean exibirCliente, boolean detalhesPermitidos) {}
+    private record Destino(long id, String endpoint, String p256dh, String auth, boolean exibirCliente) {}
     private final org.slf4j.Logger log = LoggerFactory.getLogger(WebPushService.class);
 
     public WebPushService(JdbcTemplate jdbc, AdminRepository admins, WebPushSender sender) {
@@ -73,8 +73,8 @@ public class WebPushService {
         int updated = jdbc.update("UPDATE push_dispositivos SET ultimo_teste=now(),ultimo_status='PENDENTE' WHERE id=? AND admin_id=? AND (ultimo_teste IS NULL OR ultimo_teste<now()-interval '30 seconds')",id,adminId);
         if (updated == 0) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Dispositivo indisponível ou teste recente.");
         if (!enfileirar(() -> {
-            var destinos = jdbc.query("SELECT id,endpoint,p256dh,auth_secret,exibir_cliente FROM push_dispositivos WHERE id=? AND admin_id=?", (rs,n)->new Destino(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getBoolean(5),true),id,adminId);
-            destinos.forEach(d -> enviar(d,"Notificação de teste\nExemplo: Corte social · 04/12 às 10:00–10:45 (45 min) · Profissional A"));
+            var destinos = jdbc.query("SELECT id,endpoint,p256dh,auth_secret,exibir_cliente FROM push_dispositivos WHERE id=? AND admin_id=?", (rs,n)->new Destino(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getBoolean(5)),id,adminId);
+            destinos.forEach(d -> enviar(d,"Notificação de teste\nExemplo: Corte social · 04/12 às 10:00–10:45 (45 min)"));
         })) {
             jdbc.update("UPDATE push_dispositivos SET ultimo_status='FALHA' WHERE id=? AND admin_id=?",id,adminId);
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
@@ -91,10 +91,12 @@ public class WebPushService {
         };
         if (campo == null) return;
         enfileirar(() -> {
-            var destinos = jdbc.query("SELECT p.id,p.endpoint,p.p256dh,p.auth_secret,p.exibir_cliente,(a.role='ADMIN' OR a.barbeiro_id=?) FROM push_dispositivos p JOIN admins a ON a.id=p.admin_id "
-                    + "WHERE a.ativo=true AND (a.role='ADMIN' OR (a.role='FUNCIONARIO' AND a.barbeiro_id IN (?,?))) AND p."+campo+"=true",
-                    (rs,n)->new Destino(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getBoolean(5),rs.getBoolean(6)),e.barbeiroId(),e.barbeiroId(),e.barbeiroAnteriorId());
-            destinos.forEach(d -> enviar(d, d.detalhesPermitidos() ? mensagem(e,d.exibirCliente()) : null));
+            // ADMIN mantém acesso gerencial, mas não recebe push de outros profissionais.
+            var destinos = jdbc.query("SELECT p.id,p.endpoint,p.p256dh,p.auth_secret,p.exibir_cliente FROM push_dispositivos p JOIN admins a ON a.id=p.admin_id "
+                    + "JOIN barbeiros b ON b.id=a.barbeiro_id "
+                    + "WHERE a.ativo=true AND b.ativo=true AND a.role IN ('ADMIN','FUNCIONARIO') AND a.barbeiro_id=? AND p."+campo+"=true",
+                    (rs,n)->new Destino(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getBoolean(5)),e.barbeiroId());
+            destinos.forEach(d -> enviar(d, mensagem(e,d.exibirCliente())));
         });
     }
     private boolean enfileirar(Runnable task) {
@@ -109,7 +111,7 @@ public class WebPushService {
         String titulo = switch(e.tipo()) {case "NOVO" -> "Novo agendamento"; case "CANCELADO" -> "Agendamento cancelado"; default -> "Agendamento reagendado";};
         var dia=java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
         var hora=java.time.format.DateTimeFormatter.ofPattern("HH:mm");
-        return titulo+"\n"+(nome ? limpar(e.cliente())+" · " : "")+limpar(e.servico())+"\n"+e.dataHora().format(dia)+" · "+e.dataHora().format(hora)+"–"+e.dataHora().plusMinutes(e.duracao()).format(hora)+" ("+e.duracao()+" min)\n"+limpar(e.profissional());
+        return titulo+"\n"+(nome ? limpar(e.cliente())+" · " : "")+limpar(e.servico())+"\n"+e.dataHora().format(dia)+" · "+e.dataHora().format(hora)+"–"+e.dataHora().plusMinutes(e.duracao()).format(hora)+" ("+e.duracao()+" min)";
     }
     private void enviar(Destino destino, String mensagem) {
         try {

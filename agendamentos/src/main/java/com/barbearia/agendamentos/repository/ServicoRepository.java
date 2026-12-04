@@ -12,4 +12,5 @@ public interface ServicoRepository extends JpaRepository<Servico, Long> {
 
     // Busca somente serviços ativos.
     List<Servico> findByAtivoTrue();
+    List<Servico> findByBarbeiroIdOrderByIdAsc(Long barbeiroId);
 }

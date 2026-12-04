@@ -84,6 +84,7 @@ class ServicoControllerAcessoTest {
                     "nome": "Corte de cabelo",
                     "preco": 35.00,
                     "duracaoMinutos": 30,
+                    "barbeiroId": 5,
                     "ativo": true
                 }
                 """;
@@ -151,7 +152,7 @@ class ServicoControllerAcessoTest {
 
     @Test
     void administradorPodeCadastrarServico() throws Exception {
-        when(servicoService.salvar(any(Servico.class)))
+        when(servicoService.criarProprio(any(Servico.class), eq(5L)))
                 .thenAnswer(invocacao -> invocacao.getArgument(0));
 
         mockMvc.perform(post("/api/servicos")
@@ -160,7 +161,7 @@ class ServicoControllerAcessoTest {
                         .content(jsonServico()))
                 .andExpect(status().isCreated());
 
-        verify(servicoService).salvar(any(Servico.class));
+        verify(servicoService).criarProprio(any(Servico.class), eq(5L));
     }
 
     @Test

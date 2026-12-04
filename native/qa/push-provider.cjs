@@ -20,7 +20,7 @@ function decrypt(buf){
  if(p[p.length-1]!==2)throw Error('delimiter');
  return p.subarray(0,-1).toString('utf8');
 }
-let attempts=0, staffEncrypted=0, staffGeneric=0;
+let attempts=0;
 https.createServer({key:fs.readFileSync('/certs/server.key'),cert:fs.readFileSync('/certs/server.crt')},(req,res)=>{
  const chunks=[];req.on('data',b=>chunks.push(b));req.on('end',()=>{
   try{
@@ -31,22 +31,19 @@ https.createServer({key:fs.readFileSync('/certs/server.key'),cert:fs.readFileSyn
    if(claims.aud!=='https://fcm.googleapis.com'||claims.exp<=Date.now()/1000||claims.exp>Date.now()/1000+86400)throw Error('claims');
    if(req.method!=='POST'||req.headers.ttl!=='3600')throw Error('payload');
    const body=Buffer.concat(chunks);
-   if(req.url.endsWith('/staff') && body.length===0){
-     if(staffEncrypted<1 || ++staffGeneric!==1)throw Error('unexpected generic staff push');
-     console.log('MOCK_STAFF_REASSIGN_GENERIC_PASS');
-   }else if(req.url.endsWith('/admin')||req.url.endsWith('/staff')){
+   if(req.url.endsWith('/admin')||req.url.endsWith('/staff')){
      if(req.headers['content-encoding']!=='aes128gcm')throw Error('encrypted content encoding missing');
      const plain=decrypt(body);
      if(plain.startsWith('Notificação de teste\n')){
-       if(!plain.includes('Exemplo:')||!plain.includes('10:00–10:45'))throw Error('test content');
+       if(!plain.includes('Exemplo:')||!plain.includes('10:00–10:45')||plain.includes('Profissional A'))throw Error('test content');
      }else{
        if(!plain.startsWith('Novo agendamento\n')&&!plain.startsWith('Agendamento reagendado\n')&&!plain.startsWith('Agendamento cancelado\n'))throw Error('event title');
-       if(!plain.includes('Corte social ou degradê')||!plain.includes('(45 min)')||!/\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}–\d{2}:\d{2}/.test(plain)||!plain.includes('QA '))throw Error('booking details');
+       if(!plain.includes('Corte social ou degradê')||!plain.includes('(45 min)')||!/\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}–\d{2}:\d{2}/.test(plain)||plain.split('\n').length!==3||plain.includes('QA Barbeiro')||plain.includes('QA Outro'))throw Error('booking details');
        if(req.url.endsWith('/admin')&&!plain.includes('Cliente QA'))throw Error('missing opted-in customer');
-       if(req.url.endsWith('/staff')&&plain.includes('Cliente QA'))throw Error('customer not opted in');
+       if(req.url.endsWith('/staff')&&(plain.includes('Cliente QA')||!plain.startsWith('Novo agendamento\n')||!plain.includes('09:00–09:45')))throw Error('staff recebeu evento fora do esperado');
+       if(req.url.endsWith('/admin')&&plain.startsWith('Novo agendamento\n')&&!plain.includes('09:00–09:45'))throw Error('admin recebeu evento alheio');
        if(plain.includes('119000'))throw Error('phone exposed');
      }
-     if(req.url.endsWith('/staff'))staffEncrypted++;
      console.log('MOCK_ENCRYPTED_PASS '+req.url);
    }else if(body.length)throw Error('legacy subscription payload');
    if(req.url.endsWith('/gone'))res.writeHead(410);

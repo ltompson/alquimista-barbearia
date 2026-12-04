@@ -16,6 +16,59 @@ import java.util.List;
 public class ServicoService {
 
     private final ServicoRepository servicoRepository;
+    private final com.barbearia.agendamentos.repository.BarbeiroRepository barbeiros;
+
+    // Serviços legados sem proprietário permanecem compatíveis até a migração.
+    public static void validarOferta(Servico servico, Long barbeiroId) {
+        if (servico != null && servico.getBarbeiroId() != null && !servico.getBarbeiroId().equals(barbeiroId))
+            throw new IllegalArgumentException("Este serviço não pertence ao catálogo do barbeiro selecionado.");
+    }
+
+    @Transactional(readOnly = true)
+    public List<Servico> listarProprios(Long barbeiroId) {
+        exigirVinculo(barbeiroId);
+        return servicoRepository.findByBarbeiroIdOrderByIdAsc(barbeiroId);
+    }
+
+    public Servico criarProprio(Servico dados, Long barbeiroId) {
+        exigirVinculo(barbeiroId);
+        if (dados == null || (dados.getBarbeiroId() != null && !barbeiroId.equals(dados.getBarbeiroId())))
+            throw new org.springframework.security.access.AccessDeniedException("Catálogo fora do seu vínculo.");
+        var barbeiro = barbeiros.findByIdForUpdate(barbeiroId).orElseThrow(() -> new IllegalArgumentException("Barbeiro não encontrado."));
+        if (!Boolean.TRUE.equals(barbeiro.getAtivo())) throw new IllegalArgumentException("Barbeiro inativo.");
+        dados.setId(null);
+        dados.setBarbeiroId(barbeiroId);
+        return salvar(dados);
+    }
+
+    public Servico atualizarProprio(Long id, Servico dados, Long barbeiroId) {
+        exigirProprietario(id, barbeiroId);
+        if (dados != null && dados.getBarbeiroId() != null && !barbeiroId.equals(dados.getBarbeiroId()))
+            throw new org.springframework.security.access.AccessDeniedException("Catálogo fora do seu vínculo.");
+        return atualizar(id, dados);
+    }
+
+    public Servico toggleProprio(Long id, Long barbeiroId) {
+        exigirProprietario(id, barbeiroId);
+        return toggleAtivo(id);
+    }
+
+    public void retirarProprio(Long id, Long barbeiroId) {
+        Servico servico = exigirProprietario(id, barbeiroId);
+        servico.setAtivo(false);
+        servicoRepository.save(servico);
+    }
+
+    private Servico exigirProprietario(Long id, Long barbeiroId) {
+        exigirVinculo(barbeiroId);
+        return servicoRepository.findById(id).filter(s -> barbeiroId.equals(s.getBarbeiroId()))
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Serviço fora do seu catálogo."));
+    }
+
+    private void exigirVinculo(Long barbeiroId) {
+        if (barbeiroId == null || barbeiroId <= 0)
+            throw new org.springframework.security.access.AccessDeniedException("Conta sem barbeiro vinculado.");
+    }
 
     // Lista somente serviços ativos para a tela pública.
     @Transactional(readOnly = true)

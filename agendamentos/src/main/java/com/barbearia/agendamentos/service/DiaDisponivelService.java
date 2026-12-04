@@ -61,9 +61,8 @@ public class DiaDisponivelService {
         }
 
         Admin admin = validarUsuario(usuario);
-        validarAdmin(admin);
-
         Long barbeiroId = dia.getBarbeiroId();
+        validarEscopo(admin, barbeiroId);
 
         Barbeiro barbeiro = barbeiroService.buscarPorIdParaAgendamento(barbeiroId);
 
@@ -127,6 +126,8 @@ public class DiaDisponivelService {
             }
         }
 
+        // POST sempre cria; não permite substituir um registro alheio por ID fornecido.
+        dia.setId(null);
         return repository.save(dia);
     }
 
@@ -171,8 +172,6 @@ public class DiaDisponivelService {
         }
 
         Admin admin = validarUsuario(usuario);
-        validarAdmin(admin);
-
         // Primeira leitura: identifica o barbeiro da disponibilidade.
         DiaDisponivel disponibilidadeInicial = repository.findById(id)
                 .orElseThrow(() ->
@@ -188,6 +187,8 @@ public class DiaDisponivelService {
                     "A disponibilidade não possui um barbeiro válido."
             );
         }
+
+        validarEscopo(admin, barbeiroId);
 
         // Adquire o mesmo lock utilizado pelas operações de agendamento.
         // O lock permanece ativo até o encerramento desta transação.
@@ -251,21 +252,7 @@ public class DiaDisponivelService {
 
         Admin admin = validarUsuario(usuario);
 
-        if ("FUNCIONARIO".equalsIgnoreCase(admin.getRole())) {
-
-            if (admin.getBarbeiroId() == null
-                    || !admin.getBarbeiroId().equals(barbeiroId)) {
-                throw new AccessDeniedException(
-                        "Você não pode consultar a disponibilidade de outro barbeiro."
-                );
-            }
-
-        } else if (!"ADMIN".equalsIgnoreCase(admin.getRole())) {
-
-            throw new AccessDeniedException(
-                    "Perfil sem permissão."
-            );
-        }
+        validarEscopo(admin, barbeiroId);
 
         return repository.findByBarbeiroId(barbeiroId);
     }
@@ -305,12 +292,10 @@ public class DiaDisponivelService {
         return admin;
     }
 
-    private void validarAdmin(Admin admin) {
-
-        if (!"ADMIN".equalsIgnoreCase(admin.getRole())) {
-            throw new AccessDeniedException(
-                    "Apenas administradores podem realizar esta operação."
-            );
-        }
+    private void validarEscopo(Admin admin, Long barbeiroId) {
+        if ("ADMIN".equals(admin.getRole()) && admin.getBarbeiroId() == null) return;
+        if (("FUNCIONARIO".equals(admin.getRole()) || "ADMIN".equals(admin.getRole())) && barbeiroId != null
+                && barbeiroId.equals(admin.getBarbeiroId())) return;
+        throw new AccessDeniedException("Você só pode gerenciar a agenda do seu barbeiro.");
     }
 }

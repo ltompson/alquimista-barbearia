@@ -135,7 +135,7 @@
           [attr.aria-current]="secaoAtiva === 'servicos' ? 'page' : null"
           (keydown.enter)="navegarPara('servicos')"
           (keydown.space)="$event.preventDefault(); navegarPara('servicos')"
-          *ngIf="isAdmin()"
+          *ngIf="podeGerenciarAgenda()"
         >
           <svg
             class="menu-icon"
@@ -192,7 +192,7 @@
           [attr.aria-current]="secaoAtiva === 'bloqueios' ? 'page' : null"
           (keydown.enter)="navegarPara('bloqueios')"
           (keydown.space)="$event.preventDefault(); navegarPara('bloqueios')"
-          *ngIf="isAdmin()"
+          *ngIf="podeGerenciarAgenda()"
         >
           <svg
             class="menu-icon"
@@ -219,6 +219,7 @@
           [attr.aria-current]="secaoAtiva === 'liberacao' ? 'page' : null"
           (keydown.enter)="navegarPara('liberacao')"
           (keydown.space)="$event.preventDefault(); navegarPara('liberacao')"
+          *ngIf="podeGerenciarAgenda()"
         >
           <svg
             class="menu-icon"
@@ -401,8 +402,8 @@
             <mat-label>Profissional de destino</mat-label>
             <mat-select
               [(ngModel)]="reagendamentoForm.barbeiroId"
-              (selectionChange)="consultarReagendamento()"
-              [disabled]="carregandoReagendamento || enviandoReagendamento || !isAdmin()"
+              (selectionChange)="alterarProfissionalReagendamento()"
+              [disabled]="carregandoReagendamento || enviandoReagendamento || !agendaGlobal()"
             >
               <mat-option
                 *ngFor="let b of profissionaisReagendamento"
@@ -418,7 +419,7 @@
               (selectionChange)="consultarReagendamento()"
               [disabled]="carregandoReagendamento || enviandoReagendamento"
             >
-              <mat-option *ngFor="let s of servicosReagendamento" [value]="s.id"
+              <mat-option *ngFor="let s of servicosDestino" [value]="s.id"
                 >{{ s.nome }} · {{ s.duracaoMinutos }} min · R$ {{ s.preco |
                 number:'1.2-2' }}</mat-option
               >
@@ -794,7 +795,7 @@
               <mat-label>Barbeiro associado</mat-label>
               <mat-select [(ngModel)]="funcionarioForm.barbeiroId">
                 <mat-option
-                  *ngFor="let barbeiro of barbeiros"
+                  *ngFor="let barbeiro of barbeirosAdmin"
                   [value]="barbeiro.id"
                   [disabled]="barbeiro.ativo === false"
                 >
@@ -928,7 +929,7 @@
               <mat-select
                 [(ngModel)]="bloqueioForm.barbeiroId"
                 (selectionChange)="invalidarPreviaBloqueio()"
-                [disabled]="ocupacaoBloqueio"
+                [disabled]="ocupacaoBloqueio || !agendaGlobal()"
               >
                 <mat-option
                   *ngFor="let barbeiro of barbeiros"
@@ -1224,16 +1225,9 @@
         </div>
         <div class="linha-dec"></div>
       </div>
-      <p *ngIf="!isAdmin()" class="agenda-mensagem">
-        Você pode consultar as liberações do seu profissional, mas somente
-        administradores podem criar ou remover exceções.
-      </p>
-      <div
-        class="admin-workspace"
-        [class.admin-workspace-consulta]="!isAdmin()"
-      >
-        <div class="admin-editor" *ngIf="isAdmin()">
-          <div class="form-card admin-form-grid" *ngIf="isAdmin()">
+      <div class="admin-workspace" [class.admin-workspace-consulta]="!podeGerenciarAgenda()">
+        <div class="admin-editor" *ngIf="podeGerenciarAgenda()">
+          <div class="form-card admin-form-grid">
             <h3 class="form-titulo">Nova liberação</h3>
             <p class="admin-form-intro">
               Cadastre uma exceção ao expediente regular.
@@ -1242,6 +1236,7 @@
               <mat-label>Barbeiro</mat-label>
               <mat-select
                 [(ngModel)]="diaDisponivelForm.barbeiroId"
+                [disabled]="!agendaGlobal()"
                 (selectionChange)="carregarDiasDisponiveis()"
               >
                 <mat-option
@@ -1252,12 +1247,6 @@
                 </mat-option>
               </mat-select>
             </mat-form-field>
-            <div *ngIf="!isAdmin()" class="full-width">
-              <p>
-                <strong>Barbeiro:</strong>
-                {{ barbeiroDoFuncionario?.nome || 'Carregando...' }}
-              </p>
-            </div>
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Data</mat-label>
               <input
@@ -1327,7 +1316,7 @@
               </div>
               <div class="ag-acoes">
                 <button
-                  *ngIf="isAdmin()"
+                  *ngIf="podeGerenciarAgenda()"
                   class="btn-acao btn-remover"
                   (click)="deletarDiaDisponivel(d.id)"
                 >
@@ -1337,7 +1326,7 @@
             </div>
           </div>
           <p
-            *ngIf="diasDisponiveis.length === 0 && (!isAdmin() || diaDisponivelForm.barbeiroId)"
+            *ngIf="diasDisponiveis.length === 0 && (!agendaGlobal() || diaDisponivelForm.barbeiroId)"
             class="empty-msg"
           >
             Nenhuma liberação especial cadastrada.
@@ -1364,6 +1353,13 @@
             <h3 class="form-titulo">
               {{ servicoEditando ? 'Editar Serviço' : 'Novo Serviço' }}
             </h3>
+            <mat-form-field *ngIf="agendaGlobal()" appearance="outline" class="full-width admin-span-all">
+              <mat-label>Barbeiro responsável</mat-label>
+              <mat-select [(ngModel)]="servicoForm.barbeiroId" [disabled]="!!servicoEditando">
+                <mat-option *ngFor="let b of barbeiros" [value]="b.id" [disabled]="b.ativo === false">{{ b.nome }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <p *ngIf="!agendaGlobal()" class="admin-form-intro">Os serviços deste catálogo pertencem apenas ao seu profissional.</p>
             <mat-form-field
               appearance="outline"
               class="full-width admin-span-all"
@@ -1432,7 +1428,7 @@
               </div>
               <div class="ag-info">
                 <p class="ag-cliente">{{ s.nome }}</p>
-                <p class="ag-detalhe">{{ s.duracaoMinutos }} min</p>
+                <p class="ag-detalhe">{{ s.duracaoMinutos }} min<span *ngIf="agendaGlobal() && s.barbeiroId"> · {{ nomeBarbeiro(s.barbeiroId) }}</span></p>
               </div>
               <div class="ag-acoes">
                 <span class="ag-status" [class.cancelado]="!s.ativo">
@@ -1451,7 +1447,7 @@
                     [class.btn-desativar]="s.ativo"
                     (click)="toggleServico(s)"
                   >
-                    {{ s.ativo ? 'Desativar' : 'Ativar' }}
+                    {{ s.ativo ? 'Retirar do catálogo' : 'Reativar' }}
                   </button>
                 </div>
               </div>

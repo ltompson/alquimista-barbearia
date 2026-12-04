@@ -3,7 +3,7 @@
   "name": "Alquimista Barbearia – Painel",
   "short_name": "Alquimista",
   "start_url": "/admin/painel",
-  "scope": "/",
+  "scope": "/admin/",
   "display": "standalone",
   "background_color": "#151515",
   "theme_color": "#151515",

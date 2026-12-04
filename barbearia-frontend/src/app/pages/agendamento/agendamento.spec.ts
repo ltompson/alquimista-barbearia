@@ -92,6 +92,57 @@ describe('Agendamento público', () => {
     expect(component.horariosTurno(18,24)).toEqual(['18:15:00']);
   });
 
+  it('separa serviços por profissional e limpa horário e serviço quando troca o barbeiro', () => {
+    http.expectOne(api + '/barbeiros').flush([{ id: 27, nome: 'A' }, { id: 28, nome: 'B' }]);
+    http.expectOne(api + '/servicos').flush([
+      { id: 7, barbeiroId: 27, nome: 'Corte A', preco: 40, duracaoMinutos: 45 },
+      { id: 8, barbeiroId: 28, nome: 'Corte B', preco: 50, duracaoMinutos: 30 }
+    ]);
+    expect(component.servicosVisiveis).toEqual([]);
+    component.form.get('barbeiroId')!.setValue(27);
+    http.expectOne(api + '/dias-disponiveis/barbeiro/27').flush([]);
+    http.expectOne(api + '/agendamentos/dias-bloqueados?barbeiroId=27').flush([]);
+    expect(component.servicosVisiveis.map(s => s.id)).toEqual([7]);
+    component.selecionarServico(8);
+    expect(component.form.get('servicoId')!.value).toBe('');
+    component.selecionarServico(7);
+    component.form.get('data')!.setValue(segunda());
+    http.expectOne(r => r.url === api + '/agendamentos/disponiveis').flush(['09:00:00']);
+    component.form.get('horario')!.setValue('09:00:00');
+    component.form.get('barbeiroId')!.setValue(28);
+    http.expectOne(api + '/dias-disponiveis/barbeiro/28').flush([]);
+    http.expectOne(api + '/agendamentos/dias-bloqueados?barbeiroId=28').flush([]);
+    expect(component.servicosVisiveis.map(s => s.id)).toEqual([8]);
+    expect(component.form.get('servicoId')!.value).toBe('');
+    expect(component.form.get('data')!.value).toBeNull();
+    expect(component.form.get('horario')!.value).toBe('');
+    expect(component.horariosDisponiveis).toEqual([]);
+  });
+
+  it('rola para os horários somente após escolha explícita de data e fechamento do calendário', () => {
+    selecionar().flush(['09:00:00']);
+    fixture.detectChanges();
+    const alvo = fixture.nativeElement.querySelector('.horarios-opcoes') as HTMLElement;
+    const scroll = vi.fn();
+    Object.defineProperty(alvo, 'scrollIntoView', { value: scroll });
+    const focus = vi.spyOn(alvo, 'focus');
+    let cb: FrameRequestCallback | undefined;
+    vi.stubGlobal('requestAnimationFrame', (next: FrameRequestCallback) => { cb = next; return 1; });
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    try {
+      component.rolarParaHorariosAposCalendario();
+      expect(cb).toBeUndefined();
+      component.registrarEscolhaData(segunda());
+      expect(scroll).not.toHaveBeenCalled();
+      component.rolarParaHorariosAposCalendario();
+      cb?.(0);
+      expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' });
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('mantém a escolha visível no catálogo compacto e exibe todos os serviços ao expandir', () => {
     catalogo();
     component.servicos = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, nome: 'Serviço ' + (i + 1), preco: 35, duracaoMinutos: 30, ativo: true }));

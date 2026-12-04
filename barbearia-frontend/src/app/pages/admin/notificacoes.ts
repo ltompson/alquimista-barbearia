@@ -34,9 +34,10 @@ type Config = { habilitado: boolean; chavePublica: string };
         navegador.
       </p>
       <p class="push-info">
-        O aviso mostra serviço, profissional, data e horário. O nome do cliente
-        é opcional; habilite somente em aparelho particular. O telefone
-        permanece no painel.
+        O aviso mostra serviço, data e horário dos agendamentos do barbeiro
+        vinculado à sua conta. Contas sem vínculo não recebem avisos de agenda.
+        O nome do cliente é opcional; habilite somente em aparelho particular.
+        O telefone permanece no painel.
       </p>
       <p *ngIf="!suportado">
         Este navegador não suporta Web Push ou não está em HTTPS.

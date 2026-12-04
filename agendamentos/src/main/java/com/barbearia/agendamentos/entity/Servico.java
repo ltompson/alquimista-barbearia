@@ -18,6 +18,9 @@ public class Servico {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "barbeiro_id")
+    private Long barbeiroId;
+
     @Column(nullable = false, length = 100)
     private String nome;
 

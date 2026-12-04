@@ -75,8 +75,7 @@ public class JwtFilter extends OncePerRequestFilter {
                                             && admin.getRole() != null
                                             && roleNormalizada.equals(admin.getRole().trim()
                                                     .toUpperCase(Locale.ROOT))
-                                            && ("ADMIN".equals(roleNormalizada)
-                                                    || Objects.equals(admin.getBarbeiroId(), barbeiroId)))
+                                            && Objects.equals(admin.getBarbeiroId(), barbeiroId))
                                     .isPresent();
 
                             if (contaValida
