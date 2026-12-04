@@ -4,13 +4,13 @@
 
 Full-stack booking system built for a real barbershop in Teresina, Brazil, to organize appointments, prevent scheduling conflicts and simplify customer service. The application is deployed to production with public booking and individual staff dashboards.
 
-**[Live application](https://alquimista-barbearia.onrender.com/)** · **[Watch the demo](https://youtu.be/F7TfkO9iWEE)** · [Português](README.md) · [API reference](docs/API.md) · [Run locally](#run-locally)
+**[Live application](https://alquimista-barbearia.onrender.com/)** · **[Watch the demo](https://youtu.be/Fw21hxwDbWc)** · [Português](README.md) · [API reference](docs/API.md) · [Run locally](#run-locally)
 
 ## Video demo
 
-<a href="https://youtu.be/F7TfkO9iWEE"><img src="https://i.ytimg.com/vi/F7TfkO9iWEE/hqdefault.jpg" width="560" alt="Watch the Alquimista Barbershop demo on YouTube"></a>
+<a href="https://youtu.be/Fw21hxwDbWc"><img src="https://i.ytimg.com/vi/Fw21hxwDbWc/hqdefault.jpg" width="560" alt="Watch the Alquimista Barbershop demo on YouTube"></a>
 
-**[▶ Watch on YouTube — 1 min 12 s](https://youtu.be/F7TfkO9iWEE)**
+**[▶ Watch on YouTube — 4K · 1 min 11 s](https://youtu.be/Fw21hxwDbWc)**
 
 Booking, confirmation, individual dashboards, desktop and mobile layouts, and light/dark themes. Recorded in an isolated local environment with fictional data and Portuguese captions.
 

@@ -1,6 +1,6 @@
 # Alquimista Barbearia — Galeria e demonstração visual
 
-[Voltar ao README](../README.md) · [Vídeo demonstrativo](https://youtu.be/F7TfkO9iWEE) · [Demo local](DEMO_LOCAL.md)
+[Voltar ao README](../README.md) · [Vídeo demonstrativo](https://youtu.be/Fw21hxwDbWc) · [Demo local](DEMO_LOCAL.md)
 
 Capturas e tutoriais da interface, com dados de demonstração. O feedback do estabelecimento é um registro separado, não uma métrica de adoção comercial.
 

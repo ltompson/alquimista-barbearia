@@ -4,13 +4,13 @@
 
 Sistema Full Stack desenvolvido para atender a uma necessidade real de uma barbearia em Teresina (PI): organizar a agenda, evitar conflitos de horários e facilitar o atendimento. A aplicação está publicada em produção, com agendamento público e painel individual por profissional.
 
-**[Aplicação em produção](https://alquimista-barbearia.onrender.com/)** · **[Vídeo demonstrativo](https://youtu.be/F7TfkO9iWEE)** · [English](README.en.md) · [API REST](docs/API.md) · [Executar localmente](#executar-localmente)
+**[Aplicação em produção](https://alquimista-barbearia.onrender.com/)** · **[Vídeo demonstrativo](https://youtu.be/Fw21hxwDbWc)** · [English](README.en.md) · [API REST](docs/API.md) · [Executar localmente](#executar-localmente)
 
 ## Demonstração
 
-<a href="https://youtu.be/F7TfkO9iWEE"><img src="https://i.ytimg.com/vi/F7TfkO9iWEE/hqdefault.jpg" width="560" alt="Assistir à demonstração da Alquimista Barbearia no YouTube"></a>
+<a href="https://youtu.be/Fw21hxwDbWc"><img src="https://i.ytimg.com/vi/Fw21hxwDbWc/hqdefault.jpg" width="560" alt="Assistir à demonstração da Alquimista Barbearia no YouTube"></a>
 
-**[▶ Assistir no YouTube — 1 min 12 s](https://youtu.be/F7TfkO9iWEE)**
+**[▶ Assistir no YouTube — 4K · 1 min 11 s](https://youtu.be/Fw21hxwDbWc)**
 
 Reserva, confirmação, painel individual, responsividade e temas claro e escuro. O vídeo utiliza uma instância local com dados fictícios, sem interferir na agenda comercial.
 
