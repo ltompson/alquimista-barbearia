@@ -36,11 +36,12 @@ Defini os requisitos e as prioridades do projeto a partir das necessidades da ba
 
 ## Feedback do estabelecimento
 
-Feedback recebido pelo WhatsApp durante a entrega do projeto ao estabelecimento.
+Confirmação da adoção do sistema, feedback recebido e anúncio do lançamento pelo estabelecimento. Imagens tratadas com IA a partir dos registros originais, com informações privadas ocultadas.
 
-<p align="center">
-  <img src="docs/screenshots/depoimento-barbeiro.webp" width="400" alt="Feedback do estabelecimento pelo WhatsApp, com informações privadas ocultadas">
-</p>
+<table>
+<tr><th>Confirmação de uso</th><th>Feedback e identidade visual</th><th>Anúncio do lançamento</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/01-confirmacao-uso.png" width="260" alt="Conversa sobre confirmação de uso do sistema"></td><td align="center" valign="top"><img src="docs/screenshots/02-feedback-logo.png" width="260" alt="Feedback sobre o sistema e solicitação da logo"></td><td align="center" valign="top"><img src="docs/screenshots/03-anuncio-lancamento.png" width="260" alt="Anúncio do lançamento do agendamento online"></td></tr>
+</table>
 
 [Ver galeria completa](docs/GALERIA.md#feedback-do-estabelecimento).
 
