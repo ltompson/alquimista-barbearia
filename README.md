@@ -40,7 +40,7 @@ Confirmação da adoção do sistema, feedback recebido e anúncio do lançament
 
 <table>
 <tr><th>Confirmação de uso</th><th>Feedback e identidade visual</th><th>Anúncio do lançamento</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/01-confirmacao-uso.png" width="260" alt="Conversa sobre confirmação de uso do sistema"></td><td align="center" valign="top"><img src="docs/screenshots/02-feedback-logo-quadro.png" width="260" alt="Feedback sobre o sistema e solicitação da logo"></td><td align="center" valign="top"><img src="docs/screenshots/03-anuncio-lancamento.png" width="260" alt="Anúncio do lançamento do agendamento online"></td></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/01-confirmacao-uso-padronizado.png" width="260" alt="Conversa sobre confirmação de uso do sistema"></td><td align="center" valign="top"><img src="docs/screenshots/02-feedback-logo.png" width="260" alt="Feedback sobre o sistema e solicitação da logo"></td><td align="center" valign="top"><img src="docs/screenshots/03-anuncio-lancamento-padronizado.png" width="260" alt="Anúncio do lançamento do agendamento online"></td></tr>
 </table>
 
 [Ver galeria completa](docs/GALERIA.md#feedback-do-estabelecimento).
