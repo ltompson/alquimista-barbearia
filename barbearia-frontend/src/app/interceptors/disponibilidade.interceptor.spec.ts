@@ -47,9 +47,11 @@ describe('Disponibilidade da API', () => {
   it('recupera catálogo após sucessivos erros de inicialização', async () => {
     const recebido = vi.fn();
     http.get('/api/barbeiros').subscribe(recebido);
-    for (const atraso of [1000, 2000, 4000]) {
+    for (const atraso of [1000, 2000, 2000, 3000, 5000, 20000]) {
       controle.expectOne('/api/barbeiros').flush({}, { status: 503, statusText: 'Unavailable' });
-      await vi.advanceTimersByTimeAsync(atraso);
+      await vi.advanceTimersByTimeAsync(atraso - 1);
+      controle.expectNone('/api/barbeiros');
+      await vi.advanceTimersByTimeAsync(1);
     }
     controle.expectOne('/api/barbeiros').flush([{ id: 1 }]);
     expect(recebido).toHaveBeenCalledWith([{ id: 1 }]);

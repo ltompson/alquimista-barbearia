@@ -235,7 +235,9 @@ export class Admin implements OnInit {
 
   filtrarPorData() {
     if (!this.dataSelecionada) {
-      this.agendamentosFiltrados = this.agendamentos;
+      this.agendamentosFiltrados = [...this.agendamentos].sort(
+        (a, b) => new Date(a.dataHora).getTime() - new Date(b.dataHora).getTime(),
+      );
       return;
     }
 
@@ -249,7 +251,9 @@ export class Admin implements OnInit {
         dataAg.getMonth() === dataSel.getMonth() &&
         dataAg.getDate() === dataSel.getDate()
       );
-    });
+    }).sort(
+      (a, b) => new Date(a.dataHora).getTime() - new Date(b.dataHora).getTime(),
+    );
 
     this.cdr.detectChanges();
   }

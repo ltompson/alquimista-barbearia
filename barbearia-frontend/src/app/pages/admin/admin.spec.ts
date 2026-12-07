@@ -82,6 +82,21 @@ describe('Reagendamento administrativo', () => {
     expect(cards[2].querySelector('.ag-whatsapp-cliente')).toBeNull();
   });
 
+  it('ordena a agenda sem modificar os registros originais', () => {
+    const registros = [
+      { ...reserva, id: 1, dataHora: '2026-12-07T14:00:00' },
+      { ...reserva, id: 2, dataHora: '2026-12-07T09:05:00' },
+      { ...reserva, id: 3, dataHora: '2026-12-07T08:00:00', status: 'CANCELADO' },
+      { ...reserva, id: 4, dataHora: '2026-12-06T18:00:00' },
+    ];
+    component.agendamentos = registros;
+    component.dataSelecionada = new Date(2026, 11, 7);
+    component.filtrarPorData();
+    expect(component.agendamentosFiltrados).toEqual([registros[2], registros[1], registros[0]]);
+    expect(registros.map(r => r.id)).toEqual([1, 2, 3, 4]);
+    expect(component.agendamentos).toBe(registros);
+  });
+
   function abrirCatalogo() {
     component.reagendar(reserva);
     http.expectOne(api + '/barbeiros').flush([{ id: 27, nome: 'Profissional A' }, { id: 28, nome: 'Profissional B' }]);

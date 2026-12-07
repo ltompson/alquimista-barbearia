@@ -16,7 +16,7 @@ export const disponibilidadeInterceptor: HttpInterceptorFn = (req, next) => {
       const transitorio = erro instanceof HttpErrorResponse &&
         ([0, 502, 503, 504].includes(erro.status) || (catalogo && erro.status === 200));
       return transitorio
-        ? timer(catalogo ? Math.min(1000 * 2 ** (tentativa - 1), 20000) : 1000)
+        ? timer(catalogo ? ([1000, 2000, 2000, 3000, 5000][tentativa - 1] ?? 20000) : 1000)
         : throwError(() => erro);
     }
   }));
