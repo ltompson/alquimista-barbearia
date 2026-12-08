@@ -17,6 +17,7 @@ services:
       - ./docs/migrations-proposta/V7__push_conteudo.sql:/docker-entrypoint-initdb.d/05.sql:ro
       - ./docs/migrations-proposta/V8__recuperacao_conta.sql:/docker-entrypoint-initdb.d/06.sql:ro
       - ./docs/migrations-proposta/V9__catalogo_por_barbeiro.sql:/docker-entrypoint-initdb.d/07.sql:ro
+      - ./docs/migrations-proposta/V10__lembretes_retorno.sql:/docker-entrypoint-initdb.d/07a.sql:ro
       - ./demo/seed.sql:/docker-entrypoint-initdb.d/08.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "demo", "-d", "alquimista_demo"]

@@ -148,6 +148,14 @@ No Android, a instalação é opcional em navegadores compatíveis; no iOS 16.4 
   <img src="screenshots/depoimento-barbeiro.webp" width="320" alt="Mensagem de agradecimento do estabelecimento, com trechos anteriores ocultados">
 </p>
 
+### Solicitação de lembretes de retorno
+
+<p align="center">
+  <img src="screenshots/feedback-lembrete-retorno.webp" width="420" alt="Sugestão de lembretes de retorno a cada 15, 20 ou 30 dias">
+</p>
+
+Recorte da conversa original, preservando as mensagens relevantes e omitindo a identificação do contato.
+
 ## Notificações: arquitetura e entrega
 
 Notificações de criação, cancelamento e reagendamento podem chegar ao dispositivo mesmo com o painel fechado. O envio ocorre após a confirmação da reserva, sem depender de polling ou serviço de mensageria pago.

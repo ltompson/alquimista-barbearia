@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
 export interface AgendamentoRequest {
   nomeCliente: string;
   telefoneCliente: string;
+  frequenciaRetornoDias?: number;
   barbeiroId: number;
   servicoId: number;
   dataHora: string;

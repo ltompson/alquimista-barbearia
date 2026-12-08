@@ -427,17 +427,15 @@ public class AgendamentoService {
             LocalDateTime dataHora
     ) {
 
-        Cliente cliente = clienteService.buscarOuCriarPorTelefone(
-                nomeCliente,
-                telefoneCliente
-        );
+        return agendarParaCliente(nomeCliente, telefoneCliente, barbeiroId, servicoId, dataHora, null);
+    }
 
-        return agendar(
-                cliente.getId(),
-                barbeiroId,
-                servicoId,
-                dataHora
-        );
+    @Transactional
+    public Agendamento agendarParaCliente(String nomeCliente, String telefoneCliente,
+            Long barbeiroId, Long servicoId, LocalDateTime dataHora, Integer frequenciaRetornoDias) {
+        validarFrequenciaRetorno(frequenciaRetornoDias);
+        Cliente cliente = clienteService.buscarOuCriarPorTelefone(nomeCliente, telefoneCliente);
+        return agendar(cliente.getId(), barbeiroId, servicoId, dataHora, frequenciaRetornoDias);
     }
 
     @Transactional
@@ -447,6 +445,14 @@ public class AgendamentoService {
             Long servicoId,
             LocalDateTime dataHora
     ) {
+
+        return agendar(clienteId, barbeiroId, servicoId, dataHora, null);
+    }
+
+    @Transactional
+    public Agendamento agendar(Long clienteId, Long barbeiroId, Long servicoId,
+            LocalDateTime dataHora, Integer frequenciaRetornoDias) {
+        validarFrequenciaRetorno(frequenciaRetornoDias);
 
         if (clienteId == null || clienteId <= 0) {
             throw new IllegalArgumentException(
@@ -490,8 +496,15 @@ public class AgendamentoService {
         agendamento.setDataHora(dataHora);
         agendamento.setDuracaoMinutos(duracaoMinutos);
         agendamento.setStatus("AGENDADO");
+        agendamento.setFrequenciaRetornoDias(frequenciaRetornoDias);
 
         return agendamentoRepository.save(agendamento);
+    }
+
+    static void validarFrequenciaRetorno(Integer dias) {
+        if (dias != null && dias != 15 && dias != 20 && dias != 30) {
+            throw new IllegalArgumentException("Frequência de retorno deve ser 15, 20 ou 30 dias.");
+        }
     }
 
     // =========================================================
@@ -636,7 +649,8 @@ public class AgendamentoService {
                 antigo.getCliente().getId(),
                 barbeiroId,
                 servicoId,
-                novaDataHora
+                novaDataHora,
+                antigo.getFrequenciaRetornoDias()
         );
     }
 

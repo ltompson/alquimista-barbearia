@@ -24,6 +24,18 @@ public class WebPushService {
     public record Config(boolean habilitado, String chavePublica) {}
     private record Destino(long id, String endpoint, String p256dh, String auth, boolean exibirCliente) {}
     private final org.slf4j.Logger log = LoggerFactory.getLogger(WebPushService.class);
+    // Sem polling/keep-alive: limitar consultas à atividade real e ao próprio barbeiro.
+    private final ConcurrentMap<Long, Long> ultimaVerificacaoRetorno = new ConcurrentHashMap<>();
+    private record Retorno(long id, String cliente, int dias) {}
+    private static final String RETORNO_ELEGIVEL = """
+            a.status = 'AGENDADO' AND a.frequencia_retorno_dias IS NOT NULL
+            AND (a.retorno_tentativa_em IS NULL OR a.retorno_tentativa_em <= (now() AT TIME ZONE 'America/Fortaleza') - interval '24 hours')
+            AND COALESCE(a.retorno_notificado_em::date, a.data_hora::date) + a.frequencia_retorno_dias <= ?
+            AND NOT EXISTS (SELECT 1 FROM agendamentos posterior
+                WHERE posterior.cliente_id = a.cliente_id
+                  AND posterior.barbeiro_id = a.barbeiro_id
+                  AND posterior.data_hora > a.data_hora AND posterior.status <> 'CANCELADO')
+            """;
 
     public WebPushService(JdbcTemplate jdbc, AdminRepository admins, WebPushSender sender) {
         this.jdbc = jdbc; this.admins = admins; this.sender = sender;
@@ -97,8 +109,55 @@ public class WebPushService {
                     + "WHERE a.ativo=true AND b.ativo=true AND a.role IN ('ADMIN','FUNCIONARIO') AND a.barbeiro_id=? AND p."+campo+"=true",
                     (rs,n)->new Destino(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getBoolean(5)),e.barbeiroId());
             destinos.forEach(d -> enviar(d, mensagem(e,d.exibirCliente())));
+            processarRetornos(e.barbeiroId());
         });
     }
+    public void verificarRetornosDoUsuario(String usuario) {
+        if (!sender.enabled()) return;
+        enfileirar(() -> {
+            // Não processa agenda de terceiros, mesmo quando ADMIN pode visualizá-la.
+            var ids = jdbc.query("SELECT a.barbeiro_id FROM admins a JOIN barbeiros b ON b.id=a.barbeiro_id "
+                    + "WHERE a.usuario=? AND a.ativo=true AND b.ativo=true AND a.role IN ('ADMIN','FUNCIONARIO')",
+                    (rs,n) -> rs.getLong(1), usuario);
+            ids.forEach(this::processarRetornos);
+        });
+    }
+
+    void processarRetornos(long barbeiroId) {
+        long agora = System.currentTimeMillis();
+        Long anterior = ultimaVerificacaoRetorno.get(barbeiroId);
+        if (anterior != null && agora - anterior < TimeUnit.MINUTES.toMillis(15)) return;
+        ultimaVerificacaoRetorno.put(barbeiroId, agora);
+        var destinos = jdbc.query("SELECT p.id,p.endpoint,p.p256dh,p.auth_secret,p.exibir_cliente FROM push_dispositivos p "
+                + "JOIN admins a ON a.id=p.admin_id JOIN barbeiros b ON b.id=a.barbeiro_id "
+                + "WHERE a.barbeiro_id=? AND a.ativo=true AND b.ativo=true AND a.role IN ('ADMIN','FUNCIONARIO')",
+                (rs,n)->new Destino(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getBoolean(5)),barbeiroId);
+        if (destinos.isEmpty()) return;
+        var hoje = java.time.LocalDate.now(java.time.ZoneId.of("America/Fortaleza"));
+        var retornos = jdbc.query("SELECT a.id,c.nome,a.frequencia_retorno_dias FROM agendamentos a "
+                + "JOIN clientes c ON c.id=a.cliente_id WHERE a.barbeiro_id=? AND "
+                + RETORNO_ELEGIVEL + " ORDER BY COALESCE(a.retorno_notificado_em::date, a.data_hora::date) + a.frequencia_retorno_dias, a.id LIMIT 20",
+                (rs,n)->new Retorno(rs.getLong(1),rs.getString(2),rs.getInt(3)),barbeiroId,hoje);
+        for (Retorno retorno : retornos) {
+            // Claim persistente evita envio concorrente e limita nova tentativa em caso de falha.
+            int claimed = jdbc.update("UPDATE agendamentos a SET retorno_tentativa_em=(now() AT TIME ZONE 'America/Fortaleza') "
+                    + "WHERE a.id=? AND a.barbeiro_id=? AND " + RETORNO_ELEGIVEL,
+                    retorno.id(),barbeiroId,hoje);
+            if (claimed != 1) continue;
+            boolean aceito = false;
+            for (Destino destino : destinos) {
+                aceito |= enviar(destino, mensagemRetorno(retorno.cliente(), retorno.dias(), destino.exibirCliente()));
+            }
+            if (aceito) jdbc.update("UPDATE agendamentos SET retorno_notificado_em=(now() AT TIME ZONE 'America/Fortaleza') WHERE id=? AND barbeiro_id=?",
+                    retorno.id(),barbeiroId);
+        }
+    }
+
+    static String mensagemRetorno(String cliente, int dias, boolean nome) {
+        return "Lembrete de retorno\n" + (nome ? limpar(cliente) + " · " : "")
+                + "Frequência de corte: " + dias + " dias. Verifique a possibilidade de um novo agendamento.";
+    }
+
     private boolean enfileirar(Runnable task) {
         try { executor.execute(() -> { try { task.run(); } catch (Exception e) { log.warn("Falha ao processar notificação push."); } }); return true; }
         catch (RejectedExecutionException e) { log.warn("Fila de push indisponível; agenda preservada."); return false; }
@@ -113,16 +172,18 @@ public class WebPushService {
         var hora=java.time.format.DateTimeFormatter.ofPattern("HH:mm");
         return titulo+"\n"+(nome ? limpar(e.cliente())+" · " : "")+limpar(e.servico())+"\n"+e.dataHora().format(dia)+" · "+e.dataHora().format(hora)+"–"+e.dataHora().plusMinutes(e.duracao()).format(hora)+" ("+e.duracao()+" min)";
     }
-    private void enviar(Destino destino, String mensagem) {
+    private boolean enviar(Destino destino, String mensagem) {
         try {
             int status = sender.send(destino.endpoint(), destino.p256dh(), destino.auth(), mensagem);
             if (status >= 500 && status <= 599) status = sender.send(destino.endpoint(), destino.p256dh(), destino.auth(), mensagem);
             if (status == 404 || status == 410) jdbc.update("DELETE FROM push_dispositivos WHERE id=?",destino.id());
             else jdbc.update("UPDATE push_dispositivos SET ultimo_status=? WHERE id=?",status>=200 && status<300?"ACEITO_PELO_PROVEDOR":"FALHA",destino.id());
+            return status >= 200 && status < 300;
         } catch (Exception e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             jdbc.update("UPDATE push_dispositivos SET ultimo_status='FALHA' WHERE id=?",destino.id());
             log.warn("Falha de entrega push.");
+            return false;
         }
     }
     @PreDestroy public void close() { executor.shutdownNow(); }

@@ -27,6 +27,7 @@ public class AgendamentoController {
     private final AgendamentoService agendamentoService;
     private final DiaDisponivelService diaDisponivelService;
     private final ApplicationEventPublisher events;
+    private final com.barbearia.agendamentos.service.WebPushService webPushService;
 
     // O service transacional já retornou: a reserva foi confirmada antes do push.
     private void notificar(Agendamento agendamento, String tipo) {
@@ -50,8 +51,10 @@ public class AgendamentoController {
 
         String usuario = authentication.getName();
 
-        return ResponseEntity.ok(agendamentoService.listarPermitidos(usuario).stream()
-                .map(AgendamentoAdminResponseDTO::fromEntity).toList());
+        var resultado = agendamentoService.listarPermitidos(usuario).stream()
+                .map(AgendamentoAdminResponseDTO::fromEntity).toList();
+        webPushService.verificarRetornosDoUsuario(usuario);
+        return ResponseEntity.ok(resultado);
     }
 
     // =========================================================
@@ -70,8 +73,10 @@ public class AgendamentoController {
                 barbeiroId
         );
 
-        return ResponseEntity.ok(agendamentoService.listarPorBarbeiro(barbeiroId).stream()
-                .map(AgendamentoAdminResponseDTO::fromEntity).toList());
+        var resultado = agendamentoService.listarPorBarbeiro(barbeiroId).stream()
+                .map(AgendamentoAdminResponseDTO::fromEntity).toList();
+        webPushService.verificarRetornosDoUsuario(usuario);
+        return ResponseEntity.ok(resultado);
     }
 
     // =========================================================
@@ -187,7 +192,8 @@ public class AgendamentoController {
                         request.telefoneCliente(),
                         request.barbeiroId(),
                         request.servicoId(),
-                        request.dataHora());
+                        request.dataHora(),
+                        request.frequenciaRetornoDias());
         notificar(agendamento, "NOVO");
         return ResponseEntity.ok(AgendamentoPublicoResponseDTO.fromEntity(agendamento));
     }
@@ -215,7 +221,12 @@ public class AgendamentoController {
             String telefoneCliente,
             Long barbeiroId,
             Long servicoId,
-            LocalDateTime dataHora
+            LocalDateTime dataHora,
+            Integer frequenciaRetornoDias
     ) {
+        public AgendamentoRequest(String nomeCliente, String telefoneCliente, Long barbeiroId,
+                Long servicoId, LocalDateTime dataHora) {
+            this(nomeCliente, telefoneCliente, barbeiroId, servicoId, dataHora, null);
+        }
     }
 }

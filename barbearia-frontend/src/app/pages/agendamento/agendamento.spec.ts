@@ -323,6 +323,7 @@ describe('Agendamento público', () => {
     component.confirmar();
     const req = http.expectOne(r => r.url === api + '/agendamentos' && r.method === 'POST');
     expect(req.request.body.barbeiroId).toBe(27);
+    expect(req.request.body).not.toHaveProperty('frequenciaRetornoDias');
     expect(component.enviando).toBe(true);
     expect(component.ultimaReserva).toBeNull();
     expect(component.prontoParaReservar).toBe(false);
@@ -331,6 +332,16 @@ describe('Agendamento público', () => {
     expect(component.ultimaReserva).toEqual({ profissional: 'Profissional fictício', servico: 'Corte', data: segunda(), horario: '09:00', duracaoMinutos: 45 });
     expect(component.form.get('horario')!.value).toBeNull();
     expect(component.horariosDisponiveis).toEqual([]);
+  });
+
+  it('envia a frequência de corte opcional escolhida e limpa a opção após sucesso', () => {
+    selecionar().flush(['09:00:00']);
+    component.form.patchValue({ nomeCliente: 'Cliente fictício', telefoneCliente: '(86) 99999-0000', horario: '09:00:00', frequenciaRetornoDias: 20 });
+    component.confirmar();
+    const req = http.expectOne(r => r.url === api + '/agendamentos' && r.method === 'POST');
+    expect(req.request.body.frequenciaRetornoDias).toBe(20);
+    req.flush({ status: 'AGENDADO', duracaoMinutos: 45 });
+    expect(component.form.get('frequenciaRetornoDias')!.value).toBeNull();
   });
 
   it('recupera comprovante após recriar a página e não armazena nome nem telefone do cliente', () => {

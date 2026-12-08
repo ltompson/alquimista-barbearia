@@ -6,7 +6,7 @@
 
 Full-stack booking system built for a real barbershop in Teresina, Brazil, to organize appointments, prevent scheduling conflicts and simplify customer service. The application is deployed to production with public booking and individual staff dashboards.
 
-**[Live application](https://alquimista-barbearia.onrender.com/)** · **[Watch the demo](https://youtu.be/Fw21hxwDbWc)** · [Português](README.md) · [API reference](docs/API.md) · [Run locally](#run-locally)
+**[Live application](https://alquimista-barbearia.onrender.com/)** · **[Watch the demo](https://youtu.be/Fw21hxwDbWc)** · [Português](README.md) · [API reference](docs/API.md) · [Customer retention](#customer-retention--return-reminders) · [Run locally](#run-locally)
 
 ## Video demo
 
@@ -42,7 +42,34 @@ Feedback received via WhatsApp during the project handover to the barbershop.
   <img src="docs/screenshots/depoimento-barbeiro.webp" width="400" alt="Barbershop feedback via WhatsApp, with private information redacted">
 </p>
 
+**Enhancement requested after the system was adopted:** return reminders based on the customer's preferred haircut frequency (15, 20 or 30 days).
+
+<p align="center">
+  <img src="docs/screenshots/feedback-lembrete-retorno.webp" width="420" alt="Barbershop feedback requesting return reminders based on haircut frequency">
+</p>
+
+The release candidate lets customers select their preferred frequency and sends recurring reminders to the assigned professional during normal API activity until a subsequent valid booking with the same professional. No automatic customer messages or keep-alive requests are used. Production release and physical-device validation remain pending.
+
 [View the full gallery](docs/GALERIA.md#feedback-do-estabelecimento).
+
+## Customer retention — return reminders
+
+**Business differentiator (release candidate):** an enhancement requested by the barbershop to encourage timely repeat visits, rather than sending generic periodic alarms.
+
+Customers can select a **15-, 20- or 30-day** haircut frequency. The system tracks each customer chronologically per professional and considers only the most recent valid booking. A new booking, made before or after a reminder, makes the previous cycle ineligible. If a frequency is selected for the new booking, its scheduled date becomes the starting point for the next cycle. A new booking without a frequency does not start another cycle.
+
+| Example (fictional data, 15-day frequency) | Result |
+| --- | --- |
+| Appointment scheduled for December 1 | First reminder eligible on December 16. |
+| Customer books a new December 12 appointment on December 10 | The December 16 reminder is invalidated. |
+| December 12 booking with a 15-day frequency | Next reminder eligible on December 27. |
+| Customer does not book again | Reminders follow the selected interval without accumulating missed notifications. |
+
+The cycle is individual: a new booking does not reset other customers' reminders. Canceled bookings are excluded; the assigned professional receives Web Push and decides whether to contact the customer. Booking history is not erased or rewritten.
+
+Delivery depends on normal API activity and provider acceptance and may be delayed while free hosting is suspended. No automatic customer messages are sent. The additive migration leaves legacy bookings without retroactive reminders.
+
+[Business rules, tests and release conditions](docs/LEMBRETES_RETORNO.md). This feature is being qualified and is not yet available in the live application.
 
 ## Engineering highlights
 
@@ -52,6 +79,7 @@ Feedback received via WhatsApp during the project handover to the barbershop.
 | Variable service durations | Five-minute start grid, interval-based availability and duration snapshots to preserve history. |
 | Data isolation | Server-side role and professional-scope checks; individual schedules, catalogs, blocks and exceptions. Global customer records are restricted to maintenance. |
 | Staff communication | Asynchronous Web Push after commit, authorized recipients, VAPID and encrypted per-subscription payloads. Booking success does not depend on push delivery. |
+| Customer retention (release candidate) | Optional 15-, 20- or 30-day haircut frequency; recurring return reminders for the assigned professional until a subsequent valid booking, with persistent attempt tracking. |
 | Resource-constrained hosting | Qualified GraalVM Native Image pinned by digest; connection pool sized for the establishment's workload. |
 
 Rescheduling cancels the original appointment and creates the new one atomically. Catalog changes do not retroactively alter bookings. The frontend handles transient failures without automatically resending writes.
@@ -146,7 +174,7 @@ docker compose -f compose.demo.yml down
 - [Architecture and data model](docs/ARQUITETURA.md) · [API reference](docs/API.md) · [OpenAPI](docs/openapi.json)
 - [Per-professional schedules and catalogs](docs/CATALOGO_E_AGENDA_POR_BARBEIRO.md)
 - [Security and privacy](SECURITY.md) · [Account management](docs/CONTAS_E_RECUPERACAO.md)
-- [Web Push](docs/WEB_PUSH.md) · [Visual gallery](docs/GALERIA.md)
+- [Web Push](docs/WEB_PUSH.md) · [Return reminders](docs/LEMBRETES_RETORNO.md) · [Visual gallery](docs/GALERIA.md)
 - [Local demo and tests](docs/DEMO_LOCAL.md) · [Native qualification](native/README.md) · [Deployment](docs/NEON_FREE_DEPLOY.md) · [Migrations](docs/migrations-proposta)
 
 [License](LICENSE) · [Third-party notices](barbearia-frontend/public/THIRD-PARTY-NOTICES.txt)

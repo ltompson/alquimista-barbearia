@@ -6,7 +6,7 @@
 
 Sistema Full Stack desenvolvido para atender a uma necessidade real de uma barbearia em Teresina (PI): organizar a agenda, evitar conflitos de horários e facilitar o atendimento. A aplicação está publicada em produção, com agendamento público e painel individual por profissional.
 
-**[Aplicação em produção](https://alquimista-barbearia.onrender.com/)** · **[Vídeo demonstrativo](https://youtu.be/Fw21hxwDbWc)** · [English](README.en.md) · [API REST](docs/API.md) · [Executar localmente](#executar-localmente)
+**[Aplicação em produção](https://alquimista-barbearia.onrender.com/)** · **[Vídeo demonstrativo](https://youtu.be/Fw21hxwDbWc)** · [English](README.en.md) · [API REST](docs/API.md) · [Fidelização de clientes](#fidelização-de-clientes--lembretes-de-retorno) · [Executar localmente](#executar-localmente)
 
 ## Demonstração
 
@@ -43,7 +43,34 @@ Confirmação da adoção do sistema, feedback recebido e anúncio do lançament
 <tr><td align="center" valign="top"><img src="docs/screenshots/02-feedback-logo-aprovado-final.png" width="260" alt="Feedback sobre o sistema e solicitação da logo"></td><td align="center" valign="top"><img src="docs/screenshots/01-confirmacao-uso-aprovado-final.png" width="260" alt="Conversa sobre confirmação de uso do sistema"></td><td align="center" valign="top"><img src="docs/screenshots/03-anuncio-lancamento-aprovado-final.png" width="260" alt="Anúncio do lançamento do agendamento online"></td></tr>
 </table>
 
+**Sugestão de melhoria recebida após a adoção do sistema:** lembretes de retorno conforme a frequência de corte escolhida pelo cliente (15, 20 ou 30 dias).
+
+<p align="center">
+  <img src="docs/screenshots/feedback-lembrete-retorno.webp" width="420" alt="Feedback do estabelecimento solicitando lembretes de retorno conforme a frequência de corte">
+</p>
+
+A versão candidata permite informar a frequência desejada e emitir lembretes recorrentes ao barbeiro, durante a atividade normal da API, até uma nova reserva válida com o mesmo profissional. Não há envio automático ao cliente nem keep-alive. A publicação e a validação em aparelho físico ainda estão pendentes.
+
 [Ver galeria completa](docs/GALERIA.md#feedback-do-estabelecimento).
+
+## Fidelização de clientes — lembretes de retorno
+
+**Diferencial comercial (versão candidata):** evolução solicitada pelo estabelecimento para incentivar o retorno de clientes no momento adequado, sem transformar a agenda em um alarme genérico.
+
+O cliente pode escolher uma frequência de corte de **15, 20 ou 30 dias**. O sistema acompanha cada cliente em ordem cronológica, por profissional, e considera somente o agendamento válido mais recente. Ao registrar uma nova reserva, antes ou depois de um lembrete, o ciclo anterior deixa de ser elegível; se a nova reserva tiver frequência definida, o próximo prazo é calculado a partir da nova data agendada. Sem frequência na nova reserva, não há novo ciclo.
+
+| Exemplo (dados fictícios, frequência de 15 dias) | Resultado |
+| --- | --- |
+| Atendimento agendado para 01/12 | Primeiro lembrete elegível em 16/12. |
+| Cliente reserva em 10/12 um novo horário para 12/12 | O lembrete de 16/12 é invalidado. |
+| Nova reserva para 12/12 com frequência de 15 dias | Próximo lembrete elegível em 27/12. |
+| Cliente não agenda novamente | Novos lembretes respeitam o intervalo, sem acumular avisos antigos. |
+
+O controle é individual: um novo agendamento não reinicia o ciclo de outros clientes. Reservas canceladas são desconsideradas; o profissional responsável recebe o Web Push e decide se entra em contato com o cliente. O histórico da agenda não é apagado nem reescrito.
+
+A entrega depende da atividade normal da API e da aceitação pelo provedor Web Push, podendo atrasar durante a suspensão da hospedagem gratuita. Não há mensagens automáticas ao cliente. A migração é aditiva e os agendamentos legados não recebem lembretes retroativos.
+
+[Regras, testes e condições de publicação](docs/LEMBRETES_RETORNO.md). Funcionalidade em homologação, ainda não disponível na aplicação comercial.
 
 ## Diferenciais de engenharia
 
@@ -55,6 +82,7 @@ O desafio central é manter as reservas consistentes mesmo quando clientes selec
 | Duração variável | Grade de cinco minutos, cálculo por intervalos e duração registrada na reserva, preservando o histórico. |
 | Isolamento de dados | Validação de papel e vínculo na API; agendas, catálogos, bloqueios e liberações individuais. Cadastro global de clientes restrito à manutenção. |
 | Comunicação com a equipe | Web Push após commit, com destinatários autorizados, VAPID e payload criptografado por inscrição. A reserva não depende da entrega do aviso. |
+| Retenção de clientes (versão candidata) | Frequência opcional de 15, 20 ou 30 dias; lembretes recorrentes ao barbeiro responsável até nova reserva válida, com controle persistente de tentativas. |
 | Hospedagem com recursos limitados | GraalVM Native Image homologada e fixada por digest, com pool de conexões dimensionado para a carga do estabelecimento. |
 
 Reagendamentos cancelam a reserva original e criam a nova na mesma transação. Alterações no catálogo não modificam retroativamente as reservas. A interface trata falhas transitórias sem reenviar gravações automaticamente.
@@ -156,7 +184,7 @@ docker compose -f compose.demo.yml down
 | API REST | [Referência](docs/API.md) · [OpenAPI](docs/openapi.json) |
 | Agenda e catálogo individual | [Regras por barbeiro](docs/CATALOGO_E_AGENDA_POR_BARBEIRO.md) |
 | Segurança e contas | [Segurança e privacidade](SECURITY.md) · [Contas](docs/CONTAS_E_RECUPERACAO.md) |
-| Notificações | [Web Push](docs/WEB_PUSH.md) · [Galeria](docs/GALERIA.md) |
+| Notificações | [Web Push](docs/WEB_PUSH.md) · [Lembretes de retorno](docs/LEMBRETES_RETORNO.md) · [Galeria](docs/GALERIA.md) |
 | Desenvolvimento, testes e deploy | [Demo local](docs/DEMO_LOCAL.md) · [Homologação nativa](native/README.md) · [Infraestrutura](docs/NEON_FREE_DEPLOY.md) · [Migrations](docs/migrations-proposta) |
 
 [Licença](LICENSE) · [Avisos de terceiros](barbearia-frontend/public/THIRD-PARTY-NOTICES.txt)
