@@ -43,7 +43,7 @@ for i in $(seq 1 60); do
   sleep 1
 done
 docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d bench >/dev/null
-for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql V7__push_conteudo.sql V8__recuperacao_conta.sql V9__catalogo_por_barbeiro.sql; do
+for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql V7__push_conteudo.sql V8__recuperacao_conta.sql V9__catalogo_por_barbeiro.sql V10__lembretes_retorno.sql; do
   docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < "docs/migrations-proposta/$f" >/dev/null
 done
 docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "CREATE EXTENSION pgcrypto; INSERT INTO barbeiros(nome,telefone) VALUES ('QA Barbeiro','11900000001'),('QA Outro','11900000002'); INSERT INTO admins(nome,usuario,senha,role,barbeiro_id) VALUES ('QA Admin','qa-admin',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',2),('QA Staff','qa-staff',crypt('qa-fixture-pass',gen_salt('bf',10)),'FUNCIONARIO',1),('QA Global','qa-global',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',NULL);" >/dev/null
@@ -103,6 +103,49 @@ fi
 snapshots=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT count(*) FROM agendamentos WHERE duracao_minutos IS DISTINCT FROM 45;")
 [[ "$snapshots" == 0 ]]
 echo PASS_DURACAO_PERSISTIDA
+# Modo explícito de rollback: somente a regressão compatível com a versão anterior.
+if [[ "${QA_ROLLBACK_ONLY:-0}" != 1 ]]; then
+# Reiniciar somente o contêiner descartável de QA: zera o rate limit da suíte anterior.
+docker rm -f "$app" >/dev/null
+docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < native/qa/retorno-fixture.sql >/dev/null
+run_app "$app" db
+ready=false
+for i in $(seq 1 120); do
+  if [[ "$(docker inspect --format '{{.State.Status}}' "$app")" != running ]]; then docker logs --tail 30 "$app"; exit 1; fi
+  if docker logs "$app" 2>&1 | grep -q 'Started AgendamentosApplication in'; then ready=true; break; fi
+  sleep 1
+done
+[[ "$ready" == true ]] || { echo STARTUP_RETORNO_TIMEOUT; exit 1; }
+docker run --rm -i --network "container:$app" --entrypoint node node:24-bookworm-slim - < native/qa/retorno-native.cjs
+sent=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT string_agg(c.nome, ',' ORDER BY c.nome) FROM agendamentos a JOIN clientes c ON c.id=a.cliente_id WHERE a.retorno_notificado_em IS NOT NULL;")
+[[ "$sent" == 'Cliente Retorno A,Cliente Retorno B' ]]
+echo PASS_RETORNO_ELEGIBILIDADE_PERSISTIDA
+freq=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT string_agg(a.status || ':' || a.frequencia_retorno_dias, ',' ORDER BY a.status) FROM agendamentos a JOIN clientes c ON c.id=a.cliente_id WHERE c.nome='Cliente QA Frequencia';")
+[[ "$freq" == 'AGENDADO:20,CANCELADO:20' ]]
+echo PASS_RETORNO_FREQUENCIA_PERSISTIDA
+mocklogs="$(docker logs "$push" 2>&1)"
+[[ "$(grep -c 'MOCK_RETORNO_PASS /fcm/send/retorno-a' <<< "$mocklogs")" == 1 ]]
+[[ "$(grep -c 'MOCK_RETORNO_PASS /fcm/send/retorno-b' <<< "$mocklogs")" == 1 ]]
+echo PASS_RETORNO_PUSH_CRIPTOGRAFADO
+# Simular o próximo vencimento exclusivamente nas marcas de controle da fixture.
+docker rm -f "$app" >/dev/null
+docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "UPDATE agendamentos SET retorno_notificado_em=(now() AT TIME ZONE 'America/Fortaleza') - frequencia_retorno_dias * interval '1 day', retorno_tentativa_em=NULL WHERE retorno_notificado_em IS NOT NULL; UPDATE push_dispositivos SET ultimo_status=NULL WHERE endpoint LIKE '%/retorno-a' OR endpoint LIKE '%/retorno-b';" >/dev/null
+run_app "$app" db
+ready=false
+for i in $(seq 1 120); do
+  if [[ "$(docker inspect --format '{{.State.Status}}' "$app")" != running ]]; then docker logs --tail 30 "$app"; exit 1; fi
+  if docker logs "$app" 2>&1 | grep -q 'Started AgendamentosApplication in'; then ready=true; break; fi
+  sleep 1
+done
+[[ "$ready" == true ]] || { echo STARTUP_RECORRENCIA_TIMEOUT; exit 1; }
+docker run --rm -i --network "container:$app" --entrypoint node node:24-bookworm-slim - --recorrencia < native/qa/retorno-native.cjs
+mocklogs="$(docker logs "$push" 2>&1)"
+[[ "$(grep -c 'MOCK_RETORNO_PASS /fcm/send/retorno-a' <<< "$mocklogs")" == 2 ]]
+[[ "$(grep -c 'MOCK_RETORNO_PASS /fcm/send/retorno-b' <<< "$mocklogs")" == 2 ]]
+echo PASS_RECORRENCIA_PUSH_CRIPTOGRAFADO
+else
+  echo QA_ROLLBACK_ONLY: cenarios exclusivos da nova funcionalidade nao se aplicam
+fi
 mocklogs="$(docker logs "$push" 2>&1)"
 if grep -q MOCK_VAPID_FAIL <<< "$mocklogs"; then echo FAIL_MOCK_VAPID; exit 1; fi
 grep -q "MOCK_VAPID_PASS" <<< "$mocklogs"

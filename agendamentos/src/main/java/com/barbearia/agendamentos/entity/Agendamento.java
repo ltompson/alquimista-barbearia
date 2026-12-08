@@ -35,6 +35,15 @@ public class Agendamento {
     @Column(name = "duracao_minutos", nullable = false)
     private Integer duracaoMinutos;
 
+    @Column(name = "frequencia_retorno_dias")
+    private Integer frequenciaRetornoDias;
+
+    @Column(name = "retorno_tentativa_em", insertable = false, updatable = false)
+    private LocalDateTime retornoTentativaEm;
+
+    @Column(name = "retorno_notificado_em", insertable = false, updatable = false)
+    private LocalDateTime retornoNotificadoEm;
+
     @Column(nullable = false, length = 20)
     private String status = "PENDENTE";
 

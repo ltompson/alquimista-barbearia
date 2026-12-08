@@ -137,6 +137,17 @@
             </mat-form-field>
 
 
+            <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+              <mat-label>Frequência de corte (opcional)</mat-label>
+              <mat-select formControlName="frequenciaRetornoDias" placeholder="Selecione sua frequência">
+                <mat-option [value]="null">Não quero lembrete</mat-option>
+                <mat-option [value]="15">A cada 15 dias</mat-option>
+                <mat-option [value]="20">A cada 20 dias</mat-option>
+                <mat-option [value]="30">A cada 30 dias</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <p class="booking-footnote">Se desejar, seu barbeiro será lembrado de entrar em contato para um novo agendamento.</p>
+
             <div class="booking-resumo" *ngIf="servicoSelecionado as servico">
               <div><span class="resumo-label">SERVIÇO SELECIONADO</span><strong>{{ servico.nome }}</strong><small>{{ formatarDuracao(servico.duracaoMinutos) }} · {{ profissionalSelecionado?.nome || "Escolha um profissional" }}<ng-container *ngIf="form.value.data"> · {{ form.value.data | date:"dd/MM/yyyy" }}</ng-container><ng-container *ngIf="form.value.horario">  · {{ form.value.horario.substring(0,5) }}–{{ horarioFim(form.value.horario, servico.duracaoMinutos) }}</ng-container></small></div>
               <div class="resumo-preco"><span class="resumo-label">{{ precoInicial(servico) ? "A PARTIR DE" : "VALOR DO SERVIÇO" }}</span><strong>{{ servico.preco | currency:'BRL' }}</strong></div>

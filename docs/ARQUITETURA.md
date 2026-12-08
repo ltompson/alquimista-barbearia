@@ -51,6 +51,9 @@ erDiagram
     datetime data_hora
     int duracao_minutos
     string status
+    int frequencia_retorno_dias
+    datetime retorno_tentativa_em
+    datetime retorno_notificado_em
   }
   CLIENTES {
     bigint id PK
@@ -93,5 +96,7 @@ erDiagram
 ```
 
 A duração é um snapshot no agendamento. O cálculo trabalha com intervalos semiabertos: reservas adjacentes não conflitam; uma duração legada inválida é tratada de forma conservadora. Locks por barbeiro, em ordem crescente nos reagendamentos cruzados, serializam a validação e gravação.
+
+Na versão candidata, a migration V10 acrescenta três campos opcionais à reserva para frequência, última tentativa e aceitação do lembrete pelo provedor. O processamento ocorre durante a atividade normal da API, sem agendador permanente. Veja [lembretes de retorno](LEMBRETES_RETORNO.md).
 
 O módulo `RegrasDisponibilidade` concentra as funções puras de grade, cobertura de liberações e conflitos. No Angular, funções de calendário, datas, formatação e contatos estão separadas dos componentes, com testes dedicados. O serviço de reserva continua responsável pelos limites transacionais.

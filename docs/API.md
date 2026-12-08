@@ -18,4 +18,6 @@ Os endpoints públicos não requerem JWT. Para operações autenticadas, use o t
 
 Horários são locais à barbearia. A consulta de disponibilidade não garante reserva; a API revalida no momento da gravação. Não faça chamadas de escrita contra o ambiente comercial para demonstrar o sistema.
 
+Na versão candidata de lembretes, `POST /api/agendamentos` aceita `frequenciaRetornoDias` opcional: `15`, `20`, `30` ou `null` (também pode ser omitido). Outros valores inteiros são rejeitados com HTTP 400. O reagendamento preserva a frequência original; o campo não é necessário na requisição de reagendamento. Consulte [lembretes de retorno](LEMBRETES_RETORNO.md) para as condições de entrega e publicação.
+
 A validação estrutural do contrato não substitui testes HTTP de comportamento. O lint sinaliza sobreposições textuais em rotas com segmentos parametrizados (`/barbeiro/{barbeiroId}` e `/{id}/cancelar`, por exemplo); os verbos e tipos de identificadores distinguem as operações implementadas.

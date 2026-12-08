@@ -3235,6 +3235,12 @@
             "type": "string",
             "example": "2026-12-07T10:00:00",
             "description": "Data/hora local, sem offset."
+          },
+          "frequenciaRetornoDias": {
+            "type": "integer",
+            "nullable": true,
+            "enum": [15, 20, 30, null],
+            "description": "Opcional. Frequência de corte em dias; omitido ou null desativa o lembrete de retorno."
           }
         },
         "required": [

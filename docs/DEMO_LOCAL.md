@@ -29,7 +29,7 @@ docker compose -f compose.demo.yml down
 
 ## Esquema e evolução
 
-O Compose inicializa um banco vazio com a cadeia V1, V2, V4.5, V6, V7, V8 e V9 e a massa fictícia `demo/seed.sql`. V5 é uma atualização de catálogo comercial, não uma alteração estrutural; não é necessária para a massa demo, que já tem durações. O Flyway continua desativado no ambiente comercial para evitar alterações automáticas não autorizadas. Não execute estes seeds na produção.
+O Compose inicializa um banco vazio com a cadeia V1, V2, V4.5, V6, V7, V8, V9 e V10 e a massa fictícia `demo/seed.sql`. V5 é uma atualização de catálogo comercial, não uma alteração estrutural; não é necessária para a massa demo, que já tem durações. O Flyway continua desativado no ambiente comercial para evitar alterações automáticas não autorizadas. Não execute estes seeds na produção.
 
 ## Testes e cobertura
 

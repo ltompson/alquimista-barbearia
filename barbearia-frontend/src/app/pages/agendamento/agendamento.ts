@@ -549,6 +549,7 @@ export class Agendamento {
           },
         ],
       ],
+      frequenciaRetornoDias: [null],
       barbeiroId: ["", Validators.required],
       servicoId: ["", Validators.required],
       data: ["", Validators.required],
@@ -757,6 +758,7 @@ export class Agendamento {
     const {
       nomeCliente,
       telefoneCliente,
+      frequenciaRetornoDias,
       barbeiroId,
       servicoId,
       data,
@@ -768,6 +770,7 @@ export class Agendamento {
     const payload = {
       nomeCliente: nomeCliente.trim(),
       telefoneCliente: telefoneCliente.trim(),
+      ...(frequenciaRetornoDias == null ? {} : { frequenciaRetornoDias }),
       barbeiroId,
       servicoId,
       dataHora,

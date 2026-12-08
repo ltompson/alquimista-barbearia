@@ -2,6 +2,10 @@
 
 O painel pode ser instalado como aplicativo web e receber avisos mesmo fechado. O envio não exige polling, serviço pago adicional, servidor permanentemente ligado nem API do WhatsApp. Inscrições atualizadas recebem detalhes da reserva criptografados conforme RFC 8291, sem telefone; o nome do cliente é opcional e desativado por padrão. Inscrições antigas recebem aviso genérico até salvar novamente. O aviso abre a área administrativa protegida por login. Cada conta recebe eventos somente do barbeiro vinculado a ela, independentemente do perfil. Um ADMIN sem vínculo (manutenção, por exemplo) não recebe eventos de agenda, mas pode testar seu próprio dispositivo. O acesso administrativo global à agenda é preservado. As preferências de novos agendamentos, cancelamentos e reagendamentos são individuais por dispositivo.
 
+## Lembretes de retorno (versão candidata)
+
+O formulário permite informar uma frequência opcional de 15, 20 ou 30 dias. O lembrete é recorrente nesse intervalo enquanto não houver nova reserva válida com o mesmo barbeiro: primeiro a partir da data agendada, depois a partir da data local do último aviso aceito pelo provedor, sem rajadas de avisos atrasados. É destinado ao barbeiro responsável, com a mesma política de privacidade do dispositivo. A frequência é preservada no reagendamento; reservas canceladas e clientes com reserva posterior não cancelada com o mesmo barbeiro são excluídos. Os lembretes são avaliados na atividade normal da API e podem atrasar durante suspensão. A migration V10 é aditiva e não preenche reservas legadas. Consulte [homologação e publicação](LEMBRETES_RETORNO.md).
+
 ## Preparação e ativação
 
 1. Homologue uma nova imagem GraalVM a partir desta branch. O Dockerfile de produção continua fixado ao digest previamente homologado; não o altere antes dos testes nativos.
