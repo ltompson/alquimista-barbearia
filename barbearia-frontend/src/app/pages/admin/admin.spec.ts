@@ -57,10 +57,20 @@ describe('Reagendamento administrativo', () => {
     fixture.detectChanges();
     const req = http.expectOne(api + '/agendamentos/fidelizacao');
     expect(req.request.method).toBe('GET');
-    req.flush([{id: 1, cliente: {nome: 'Cliente de QA', telefone: '(86) 99999-0000'}, barbeiro: {nome: 'Profissional A'}, ultimoAgendamento: '2026-12-01', frequenciaRetornoDias: 15, proximoLembrete: '2026-12-16'}]);
+    req.flush([{id: 1, cliente: {nome: 'Cliente de QA', telefone: '(86) 99999-0000'}, barbeiro: {nome: 'Profissional A'}, ultimoAgendamento: '2026-12-01', frequenciaRetornoDias: 15, proximoLembrete: '2026-12-16'},
+      {id: 2, cliente: {nome: 'Cliente antigo de QA'}, barbeiro: {nome: 'Profissional A'}, ultimoAgendamento: '2026-01-01', ultimoAgendamentoDecorrido: '2026-01-01', frequenciaRetornoDias: null, proximoLembrete: null}]);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Cliente de QA');
     expect(fixture.nativeElement.querySelector('app-fidelizacao a').getAttribute('href')).toBe('https://wa.me/5586999990000');
+    expect(fixture.nativeElement.textContent).toContain('Cliente antigo de QA');
+    expect(fixture.nativeElement.textContent).toContain('Sem lembrete automático');
+    const filtros = Array.from(fixture.nativeElement.querySelectorAll('app-fidelizacao .resumo button')) as HTMLButtonElement[];
+    expect(filtros[0].querySelector('strong')?.textContent).toBe('2');
+    const sem = filtros.find(b => b.textContent?.includes('Sem frequência'))!;
+    expect(sem.querySelector('strong')?.textContent).toBe('1');
+    sem.click(); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('app-fidelizacao .cliente').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('app-fidelizacao .cliente').textContent).toContain('Cliente antigo de QA');
     http.expectNone(r => r.method !== 'GET');
   });
 

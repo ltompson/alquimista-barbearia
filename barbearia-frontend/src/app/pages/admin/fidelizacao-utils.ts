@@ -2,14 +2,17 @@ import { linkClienteWhatsApp } from './agenda-utils';
 
 import type { ReservaFidelizacao } from '../../services/agendamento';
 export type { ReservaFidelizacao } from '../../services/agendamento';
-export type StatusRetorno = 'ATRASADO' | 'HOJE' | 'PROXIMO' | 'PREVISTO';
+export type StatusRetorno = 'ATRASADO' | 'HOJE' | 'PROXIMO' | 'PREVISTO' | 'SEM_FREQUENCIA';
 export interface CicloRetorno {
   id: number;
   cliente: string;
   profissional: string;
   ultimo: string;
-  frequencia: number;
-  proximo: string;
+  ultimoDecorrido: string | null;
+  diasDesdeUltimo: number | null;
+  agendamentoFuturo: boolean;
+  frequencia: number | null;
+  proximo: string | null;
   ultimoAviso: string | null;
   status: StatusRetorno;
   whatsapp: string | null;
@@ -41,15 +44,25 @@ export function ciclosRetorno(reservas: readonly ReservaFidelizacao[], hoje = ho
     const frequencia = reserva.frequenciaRetornoDias;
     const ultimo = diaISO(reserva.ultimoAgendamento);
     const proximo = diaISO(reserva.proximoLembrete);
-    if (!ultimo || !proximo || ![15, 20, 30].includes(frequencia)) return [];
-    const ultimoAviso = diaISO(reserva.ultimoAvisoAceito);
-    const status: StatusRetorno = proximo < hoje ? 'ATRASADO' : proximo === hoje ? 'HOJE' : proximo <= limite ? 'PROXIMO' : 'PREVISTO';
+    if (!ultimo) return [];
+    // Compatível com o DTO anterior durante publicação coordenada.
+    const decorrido = reserva.ultimoAgendamentoDecorrido === undefined
+      ? (ultimo <= hoje ? ultimo : null) : diaISO(reserva.ultimoAgendamentoDecorrido);
+    const ultimoDecorrido = decorrido && decorrido <= hoje ? decorrido : null;
+    const diasDesdeUltimo = ultimoDecorrido === null ? null :
+      Math.round((Date.parse(hoje + 'T00:00:00Z') - Date.parse(ultimoDecorrido + 'T00:00:00Z')) / 86400000);
+    if (frequencia !== null && (![15, 20, 30].includes(frequencia) || !proximo)) return [];
+    if (frequencia === null && reserva.proximoLembrete !== null) return [];
+    const ultimoAviso = frequencia === null ? null : diaISO(reserva.ultimoAvisoAceito);
+    const status: StatusRetorno = proximo === null ? 'SEM_FREQUENCIA' : proximo < hoje ? 'ATRASADO' : proximo === hoje ? 'HOJE' : proximo <= limite ? 'PROXIMO' : 'PREVISTO';
     return [{
       id: reserva.id, cliente: reserva.cliente?.nome || 'Cliente',
-      profissional: reserva.barbeiro?.nome || 'Barbeiro', ultimo, frequencia, proximo,
+      profissional: reserva.barbeiro?.nome || 'Barbeiro', ultimo, ultimoDecorrido,
+      diasDesdeUltimo, agendamentoFuturo: ultimo > hoje, frequencia, proximo,
       ultimoAviso, status, whatsapp: linkClienteWhatsApp(reserva.cliente?.telefone)
     }];
-  }).sort((a, b) => a.proximo.localeCompare(b.proximo) || a.id - b.id);
+  }).sort((a, b) => (a.proximo ?? '9999-12-31').localeCompare(b.proximo ?? '9999-12-31')
+    || (a.ultimoDecorrido ?? '9999-12-31').localeCompare(b.ultimoDecorrido ?? '9999-12-31') || a.id - b.id);
 }
 
 export function dataRetornoBR(dia: string): string {

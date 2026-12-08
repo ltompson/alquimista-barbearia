@@ -8,7 +8,7 @@ O último agendamento válido (pela data/hora da reserva, não pela data de cria
 
 Exemplo: 01/12 + 15 dias = 16/12. Em 10/12 o cliente agenda para 12/12, escolhe novamente 15 dias: o ciclo anterior é invalidado e o próximo vencimento é 27/12. Se ele agenda após receber um lembrete, aplica-se a mesma regra. O contato manual é decisão do barbeiro; não há envio automático ao cliente.
 
-- A frequência de corte é opcional (15, 20 ou 30 dias), vinculada ao agendamento. Registros antigos permanecem sem frequência.
+- A frequência de corte é opcional (15, 20 ou 30 dias), vinculada ao agendamento. Registros antigos permanecem sem frequência. O painel inclui esses clientes na categoria Sem frequência, sem gerar lembretes. A consulta agrupa por cliente e profissional e informa a última data agendada válida até a data atual em Fortaleza, mesmo quando existe uma reserva posterior futura; o contador de dias não assume comparecimento. Nenhum preenchimento retroativo ou alteração de histórico é necessário.
 - A data de referência é a data agendada, não uma confirmação de comparecimento. Cancelados e clientes com reserva posterior não cancelada com o mesmo barbeiro são excluídos.
 - A entrega é Web Push para dispositivos cadastrados do barbeiro responsável. Nome somente conforme a preferência de privacidade do dispositivo.
 - O primeiro lembrete vence na data agendada + frequência. Enquanto não existir reserva posterior válida com o mesmo barbeiro, o lembrete recorre a cada 15, 20 ou 30 dias, contados da data local da última aceitação pelo provedor. Se houver atraso, envia somente um lembrete elegível, sem acumular os ciclos perdidos. Uma reserva posterior cancelada deixa de suprimir o lembrete antigo.

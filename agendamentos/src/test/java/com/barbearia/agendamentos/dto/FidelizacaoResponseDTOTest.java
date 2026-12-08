@@ -37,11 +37,33 @@ class FidelizacaoResponseDTOTest {
     void semAdesaoEncerraCicloECancelamentoPermiteReavaliarAnterior() {
         var antiga = reserva(1,1,1,"2026-12-01",15,"AGENDADO");
         var nova = reserva(2,1,1,"2026-12-12",null,"AGENDADO");
-        assertTrue(FidelizacaoResponseDTO.deAgendamentos(List.of(antiga,nova)).isEmpty());
+        var semFrequencia = FidelizacaoResponseDTO.deAgendamentos(List.of(antiga,nova), LocalDate.parse("2026-12-08")).get(0);
+        assertEquals(2L, semFrequencia.id());
+        assertNull(semFrequencia.frequenciaRetornoDias());
+        assertNull(semFrequencia.proximoLembrete());
+        assertEquals(LocalDate.parse("2026-12-01"), semFrequencia.ultimoAgendamentoDecorrido());
+        assertEquals(LocalDate.parse("2026-12-12"), semFrequencia.ultimoAgendamento());
         nova.setStatus("CANCELADO");
         var ciclo = FidelizacaoResponseDTO.deAgendamentos(List.of(antiga,nova)).get(0);
         assertEquals(1L,ciclo.id());
         assertEquals(LocalDate.parse("2026-12-16"), ciclo.proximoLembrete());
+    }
+
+    @Test
+    void incluiClientesAntigosSemDuplicarEIgnoraCancelados() {
+        var hoje = LocalDate.parse("2026-12-08");
+        var antiga = reserva(1,1,1,"2026-11-20",null,"AGENDADO");
+        var ultima = reserva(2,1,1,"2026-12-03",null,"AGENDADO");
+        var cancelada = reserva(3,1,1,"2026-12-07",15,"CANCELADO");
+        var outro = reserva(4,1,2,"2026-11-25",null,"AGENDADO");
+        var futura = reserva(5,2,1,"2026-12-10",null,"AGENDADO");
+        var somenteCancelada = reserva(6,3,1,"2026-12-05",null,"CANCELADO");
+        var ciclos = FidelizacaoResponseDTO.deAgendamentos(List.of(antiga, ultima, cancelada, outro, futura, somenteCancelada), hoje);
+        assertEquals(List.of(4L,2L,5L), ciclos.stream().map(FidelizacaoResponseDTO::id).toList());
+        assertEquals(LocalDate.parse("2026-12-03"), ciclos.get(1).ultimoAgendamentoDecorrido());
+        assertTrue(ciclos.stream().allMatch(c -> c.frequenciaRetornoDias() == null && c.proximoLembrete() == null));
+        assertNull(ciclos.get(2).ultimoAgendamentoDecorrido());
+        assertNull(ultima.getFrequenciaRetornoDias());
     }
 
     @Test

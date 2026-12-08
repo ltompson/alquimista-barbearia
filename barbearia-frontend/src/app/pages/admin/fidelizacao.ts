@@ -24,6 +24,8 @@ export class Fidelizacao implements OnInit {
   hoje = computed(() => this.ciclos().filter(c => c.status === 'HOJE').length);
   atrasados = computed(() => this.ciclos().filter(c => c.status === 'ATRASADO').length);
   proximos = computed(() => this.ciclos().filter(c => c.status === 'PROXIMO').length);
+  semFrequencia = computed(() => this.ciclos().filter(c => c.status === 'SEM_FREQUENCIA').length);
+  previstos = computed(() => this.ciclos().filter(c => c.status === 'PREVISTO').length);
   visiveis = computed(() => {
     const busca = this.busca().trim().toLocaleLowerCase('pt-BR');
     const filtro = this.filtro();
@@ -42,6 +44,6 @@ export class Fidelizacao implements OnInit {
   }
   data = dataRetornoBR;
   rotulo(status: StatusRetorno): string {
-    return { ATRASADO: 'Lembrete atrasado', HOJE: 'Retorno previsto hoje', PROXIMO: 'Nos próximos 7 dias', PREVISTO: 'Dentro do prazo' }[status];
+    return { ATRASADO: 'Lembrete atrasado', HOJE: 'Retorno previsto hoje', PROXIMO: 'Nos próximos 7 dias', PREVISTO: 'Dentro do prazo', SEM_FREQUENCIA: 'Sem frequência definida' }[status];
   }
 }

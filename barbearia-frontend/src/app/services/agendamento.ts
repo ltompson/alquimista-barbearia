@@ -18,8 +18,9 @@ export interface ReservaFidelizacao {
   cliente?: { nome?: string; telefone?: string } | null;
   barbeiro?: { nome?: string } | null;
   ultimoAgendamento: string;
-  frequenciaRetornoDias: number;
-  proximoLembrete: string;
+  ultimoAgendamentoDecorrido?: string | null;
+  frequenciaRetornoDias: number | null;
+  proximoLembrete: string | null;
   ultimoAvisoAceito?: string | null;
 }
 

@@ -56,7 +56,7 @@ Optional haircut frequency was released on December 8, 2026. Recurring reminders
 
 **Business differentiator:** an enhancement requested by the barbershop to encourage timely repeat visits, rather than sending generic periodic alarms.
 
-Customers can select a **15-, 20- or 30-day** haircut frequency. The system tracks each customer chronologically per professional and considers only the most recent valid booking. A new booking, made before or after a reminder, makes the previous cycle ineligible. If a frequency is selected for the new booking, its scheduled date becomes the starting point for the next cycle. A new booking without a frequency does not start another cycle.
+Customers can select a **15-, 20- or 30-day** haircut frequency. The system tracks each customer chronologically per professional and considers only the most recent valid booking. A new booking, made before or after a reminder, makes the previous cycle ineligible. If a frequency is selected for the new booking, its scheduled date becomes the starting point for the next cycle. A new booking without a frequency does not start another cycle. The retention dashboard also includes existing customers without a frequency, once per professional, and counts calendar days since the latest scheduled date up to today (Fortaleza time). Future bookings are identified separately; attendance and missing preferences are not inferred.
 
 | Example (fictional data, 15-day frequency) | Result |
 | --- | --- |

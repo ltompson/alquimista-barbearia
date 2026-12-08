@@ -14,6 +14,19 @@ describe('Ciclos de fidelização', () => {
     expect(ciclosRetorno([nova, base], '2026-12-08').map(c => c.id)).toEqual([1, 2]);
     expect(ciclosRetorno([nova], '2026-12-08')[0].status).toBe('PREVISTO');
   });
+  it('inclui os antigos sem frequência e conta dias corridos desde a data agendada', () => {
+    const antigo = { ...base, id: 3, ultimoAgendamento: '2026-11-25', ultimoAgendamentoDecorrido: '2026-11-25', frequenciaRetornoDias: null, proximoLembrete: null };
+    const ciclos = ciclosRetorno([antigo, base], '2026-12-08');
+    expect(ciclos.map(c => c.id)).toEqual([1, 3]);
+    expect(ciclos[1]).toMatchObject({ status: 'SEM_FREQUENCIA', diasDesdeUltimo: 13, proximo: null, frequencia: null });
+    expect(ciclosRetorno([{ ...antigo, ultimoAgendamento: '2026-12-31', ultimoAgendamentoDecorrido: '2026-12-31' }], '2027-01-01')[0].diasDesdeUltimo).toBe(1);
+  });
+  it('não conta dias negativos em reservas futuras e preserva a data passada', () => {
+    const futuro = { ...base, ultimoAgendamento: '2026-12-12', ultimoAgendamentoDecorrido: '2026-12-03', frequenciaRetornoDias: null, proximoLembrete: null };
+    expect(ciclosRetorno([futuro], '2026-12-08')[0]).toMatchObject({ agendamentoFuturo: true, diasDesdeUltimo: 5 });
+    expect(ciclosRetorno([{ ...futuro, ultimoAgendamentoDecorrido: null }], '2026-12-08')[0].diasDesdeUltimo).toBeNull();
+    expect(ciclosRetorno([{ ...futuro, ultimoAgendamento: '2026-12-08', ultimoAgendamentoDecorrido: '2026-12-08' }], '2026-12-08')[0].diasDesdeUltimo).toBe(0);
+  });
   it('mantém a data calculada pelo servidor e ignora registros inválidos', () => {
     expect(ciclosRetorno([{ ...base, ultimoAvisoAceito: '2026-12-08', proximoLembrete: '2026-12-23' }], '2026-12-08')[0].proximo).toBe('2026-12-23');
     expect(ciclosRetorno([{ ...base, proximoLembrete: '2026-02-30' }, { ...base, id: 2, frequenciaRetornoDias: 17 }], '2026-12-08')).toEqual([]);
