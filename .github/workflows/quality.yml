@@ -47,7 +47,7 @@ jobs:
           done
           docker exec "$name" pg_isready -h 127.0.0.1 -p 55439 -U postgres -d alquimista_test
           bash mvnw -B verify
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: backend-test-results
@@ -75,7 +75,7 @@ jobs:
       - run: npm run build
       - name: Scheduled Worker tests (mocked fetch)
         run: node --test ../ops/retorno-worker/src/index.test.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: frontend-coverage
