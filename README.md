@@ -57,7 +57,7 @@ A frequência opcional foi publicada em 08/12/2026. O barbeiro recebe lembretes 
 
 **Diferencial comercial:** evolução solicitada pelo estabelecimento para incentivar o retorno de clientes no momento adequado, sem transformar a agenda em um alarme genérico.
 
-O cliente pode escolher uma frequência de corte de **15, 20 ou 30 dias**. O sistema acompanha cada cliente em ordem cronológica, por profissional, e considera somente o agendamento válido mais recente. Ao registrar uma nova reserva, antes ou depois de um lembrete, o ciclo anterior deixa de ser elegível; se a nova reserva tiver frequência definida, o próximo prazo é calculado a partir da nova data agendada. Sem frequência na nova reserva, não há novo ciclo.
+O cliente pode escolher uma frequência de corte de **15, 20 ou 30 dias**. O sistema acompanha cada cliente em ordem cronológica, por profissional, e considera somente o agendamento válido mais recente. Ao registrar uma nova reserva, antes ou depois de um lembrete, o ciclo anterior deixa de ser elegível; se a nova reserva tiver frequência definida, o próximo prazo é calculado a partir da nova data agendada. Sem frequência na nova reserva, não há novo ciclo. O painel de fidelização inclui também os clientes antigos sem frequência, uma vez por profissional, e conta os dias corridos desde a última data agendada até hoje (horário de Fortaleza). Reservas futuras são distinguidas; não se presume comparecimento nem se atribui frequência aos registros antigos.
 
 | Exemplo (dados fictícios, frequência de 15 dias) | Resultado |
 | --- | --- |
