@@ -21,4 +21,11 @@ Referências oficiais:
 
 O arquivo de Worker fica em `ops/retorno-worker`. O serviço deve permanecer em Workers Free. Não ativar enquanto o backend novo não estiver homologado e publicado. Usar um segredo aleatório de 256 bits representado em 64 dígitos hexadecimais, exclusivo do job, configurado de forma privada como RETURN_JOB_TOKEN no Render e no Worker; nunca incluir o segredo no código, logs, repositório ou chat. O Worker não possui rota HTTP pública. Antes da ativação, validar o endpoint em ambiente descartável e conferir consumo/limites; conferir o plano e as permissões da conta Cloudflare. Depois, verificar o resultado dos três primeiros ciclos de execução e as notificações no dispositivo autorizado. O job não está habilitado em produção nesta versão de desenvolvimento.
 
+## Homologação e imagem candidata (08/12/2026)
+
+- Quality checks [48092754248](https://github.com/ltompson/alquimista-barbearia/actions/runs/48092754248): PASS, commit `75a58d262aa534967760da72b45653773947fff5`.
+- GraalVM Native [48097693701](https://github.com/ltompson/alquimista-barbearia/actions/runs/48097693701), segunda tentativa: compilação, PostgreSQL descartável e TLS, auditoria e publicação PASS. A primeira tentativa falhou por HTTP 429 do Maven Central, antes da compilação.
+- Imagem candidata: `ghcr.io/ltompson/alquimista-barbearia-native@sha256:0ed51f643fcc349593faa495bb87e604e4ddf869098511d64164c8c69b85d70b`. Manifesto conferido no GHCR; Dockerfile candidato fixado ao digest. Sem alteração de schema para esta versão.
+- Publicação comercial e ativação do agendador ainda pendentes; o digest candidato não representa a versão em produção. Validação física do recebimento pendente.
+
 Para desativar, remover Cron Triggers e o segredo da configuração privada do Worker; manter os lembretes por atividade normal da API.
