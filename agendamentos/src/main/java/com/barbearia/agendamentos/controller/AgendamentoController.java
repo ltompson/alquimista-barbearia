@@ -4,6 +4,7 @@ package com.barbearia.agendamentos.controller;
 import com.barbearia.agendamentos.entity.Agendamento;
 import com.barbearia.agendamentos.dto.AgendamentoAdminResponseDTO;
 import com.barbearia.agendamentos.dto.AgendamentoPublicoResponseDTO;
+import com.barbearia.agendamentos.dto.FidelizacaoResponseDTO;
 import com.barbearia.agendamentos.service.AgendamentoService;
 import com.barbearia.agendamentos.service.DiaDisponivelService;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +61,13 @@ public class AgendamentoController {
     // =========================================================
     // LISTAR AGENDAMENTOS POR BARBEIRO
     // =========================================================
+
+    @GetMapping("/fidelizacao")
+    public ResponseEntity<List<FidelizacaoResponseDTO>> listarFidelizacao(
+            Authentication authentication) {
+        return ResponseEntity.ok(FidelizacaoResponseDTO.deAgendamentos(
+                agendamentoService.listarPermitidos(authentication.getName())));
+    }
 
     @GetMapping("/barbeiro/{barbeiroId}")
     public ResponseEntity<List<AgendamentoAdminResponseDTO>> listarPorBarbeiro(

@@ -185,6 +185,8 @@ public class SecurityConfig {
                                 "/api/agendamentos/*/reagendar"
                         ).hasAnyRole("ADMIN", "FUNCIONARIO")
 
+                        // Rota de máquina isolada; o controller exige segredo dedicado, sem autoridade de usuário.
+                        .requestMatchers(HttpMethod.POST, "/api/jobs/retornos").permitAll()
                         .requestMatchers("/api/notificacoes/**").hasAnyRole("ADMIN", "FUNCIONARIO")
 
                         // Qualquer outra rota exige autenticacao

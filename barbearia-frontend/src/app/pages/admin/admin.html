@@ -126,6 +126,17 @@
           </svg>
           <span>Agendamentos</span>
         </li>
+        <li class="menu-item" [class.active]="secaoAtiva === 'fidelizacao'"
+          (click)="navegarPara('fidelizacao')" role="button" tabindex="0"
+          [attr.aria-current]="secaoAtiva === 'fidelizacao' ? 'page' : null"
+          (keydown.enter)="navegarPara('fidelizacao')"
+          (keydown.space)="$event.preventDefault(); navegarPara('fidelizacao')">
+          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 6l2 2 3-3M19 8v5"/>
+          </svg>
+          <span>Fidelização</span>
+        </li>
         <li
           class="menu-item"
           [class.active]="secaoAtiva === 'servicos'"
@@ -288,6 +299,10 @@
         <div class="linha-dec"></div>
       </div>
       <app-notificacoes></app-notificacoes>
+    </section>
+    <section *ngIf="secaoAtiva === 'fidelizacao'" class="secao-operacional">
+      <div class="secao-titulo"><div class="section-heading"><h2>Fidelização de clientes</h2><p>Acompanhe os ciclos de retorno e entre em contato com seus clientes.</p></div><div class="linha-dec"></div></div>
+      <app-fidelizacao></app-fidelizacao>
     </section>
     <!-- AGENDAMENTOS -->
     <section *ngIf="secaoAtiva === 'agendamentos'" class="secao-agendamentos">

@@ -53,6 +53,7 @@ import {
 } from "../../services/funcionario.service";
 
 import { Notificacoes } from "./notificacoes";
+import { Fidelizacao } from "./fidelizacao";
 import { Conta } from "./conta";
 import { diasDoMes, deslocarMes, correspondeAoDia, temReservaAtiva, linkClienteWhatsApp } from "./agenda-utils";
 import { dataLocalISO } from "../../utils/datas";
@@ -71,6 +72,7 @@ registerLocaleData(localePt);
     MatSelectModule,
     MatIconModule,
     Notificacoes,
+    Fidelizacao,
     Conta,
   ],
   templateUrl: "./admin.html",

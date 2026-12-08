@@ -35,7 +35,7 @@ describe('Reagendamento administrativo', () => {
 
   afterEach(() => { http.verify(); fixture.destroy(); });
 
-  it('exibe as sete seções administrativas incluindo Notificações e Minha conta', () => {
+  it('exibe as oito seções administrativas incluindo Fidelização, Notificações e Minha conta', () => {
     vi.spyOn(component, 'isMobile').mockReturnValue(false);
     fixture.detectChanges();
     for (const url of ['/agendamentos', '/barbeiros/todos', '/servicos/todos', '/admin', '/bloqueios/todos']) {
@@ -43,8 +43,25 @@ describe('Reagendamento administrativo', () => {
     }
     fixture.detectChanges();
     const menu = Array.from(fixture.nativeElement.querySelectorAll('.menu-item span:last-child')) as HTMLElement[];
-    expect(menu.map(item => item.textContent?.trim())).toEqual(['Agendamentos', 'Serviços', 'Profissionais', 'Bloquear', 'Liberar', 'Notificações', 'Minha conta']);
+    expect(menu.map(item => item.textContent?.trim())).toEqual(['Agendamentos', 'Fidelização', 'Serviços', 'Profissionais', 'Bloquear', 'Liberar', 'Notificações', 'Minha conta']);
     expect(fixture.nativeElement.textContent).not.toContain('FUNCIONAMENTO');
+  });
+
+  it('abre a fidelização com consulta própria e sem alterar agendamentos', () => {
+    vi.spyOn(component, 'isMobile').mockReturnValue(false);
+    fixture.detectChanges();
+    for (const url of ['/agendamentos', '/barbeiros/todos', '/servicos/todos', '/admin', '/bloqueios/todos']) {
+      http.expectOne(api + url).flush([]);
+    }
+    component.navegarPara('fidelizacao');
+    fixture.detectChanges();
+    const req = http.expectOne(api + '/agendamentos/fidelizacao');
+    expect(req.request.method).toBe('GET');
+    req.flush([{id: 1, cliente: {nome: 'Cliente de QA', telefone: '(86) 99999-0000'}, barbeiro: {nome: 'Profissional A'}, ultimoAgendamento: '2026-12-01', frequenciaRetornoDias: 15, proximoLembrete: '2026-12-16'}]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Cliente de QA');
+    expect(fixture.nativeElement.querySelector('app-fidelizacao a').getAttribute('href')).toBe('https://wa.me/5586999990000');
+    http.expectNone(r => r.method !== 'GET');
   });
 
   it('gera links diretos para os telefones nacionais e internacionais', () => {
@@ -218,7 +235,7 @@ describe('Reagendamento administrativo', () => {
     http.expectOne(api + '/servicos/meus').flush([]);
     fixture.detectChanges();
     const menu = Array.from(fixture.nativeElement.querySelectorAll('.menu-item span:last-child')) as HTMLElement[];
-    expect(menu.map(item => item.textContent?.trim())).toEqual(['Agendamentos', 'Serviços', 'Bloquear', 'Liberar', 'Notificações', 'Minha conta']);
+    expect(menu.map(item => item.textContent?.trim())).toEqual(['Agendamentos', 'Fidelização', 'Serviços', 'Bloquear', 'Liberar', 'Notificações', 'Minha conta']);
     expect(component.bloqueioForm.barbeiroId).toBe(27);
     expect(component.diaDisponivelForm.barbeiroId).toBe(27);
     http.expectNone(api + '/barbeiros/todos');

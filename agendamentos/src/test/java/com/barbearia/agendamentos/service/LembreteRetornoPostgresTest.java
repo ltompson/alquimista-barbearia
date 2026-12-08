@@ -121,7 +121,7 @@ class LembreteRetornoPostgresTest {
         clearInvocations(sender);
         processar(jdbc,admins,sender);
         verify(sender,never()).send(anyString(),anyString(),anyString(),anyString());
-        jdbc.update("UPDATE agendamentos SET retorno_tentativa_em=(now() AT TIME ZONE 'America/Fortaleza') - interval '25 hours' WHERE id=6");
+        jdbc.update("UPDATE agendamentos SET retorno_tentativa_em=(now() AT TIME ZONE 'America/Fortaleza') - interval '7 hours' WHERE id=6");
         when(sender.send(anyString(),anyString(),anyString(),anyString())).thenReturn(201);
         processar(jdbc,admins,sender);
         verify(sender,times(1)).send(eq("qa:b"),anyString(),anyString(),contains("30 dias"));
@@ -142,6 +142,17 @@ class LembreteRetornoPostgresTest {
         clearInvocations(sender);
         processar(jdbc,admins,sender);
         verify(sender,never()).send(anyString(),anyString(),anyString(),anyString());
+        // O cron não depende de login; busca somente ciclos elegíveis e dispositivos vinculados.
+        jdbc.update("UPDATE agendamentos SET retorno_notificado_em=CAST(? AS date), retorno_tentativa_em=NULL WHERE id IN (6,9)",hoje.minusDays(60));
+        var agendado = new WebPushService(jdbc,admins,sender);
+        try {
+            assertTrue(agendado.processarRetornosAgendados());
+            verify(sender,times(1)).send(eq("qa:a"),anyString(),anyString(),contains("20 dias"));
+            verify(sender,times(1)).send(eq("qa:b"),anyString(),anyString(),argThat(s -> s.contains("30 dias") && !s.contains("Cliente Ficticio")));
+            clearInvocations(sender);
+            assertTrue(agendado.processarRetornosAgendados());
+            verify(sender,never()).send(anyString(),anyString(),anyString(),anyString());
+        } finally { agendado.close(); }
     }
     private static void processar(JdbcTemplate jdbc, AdminRepository admins, WebPushSender sender) {
         var service = new WebPushService(jdbc,admins,sender);

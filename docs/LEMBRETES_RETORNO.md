@@ -12,8 +12,8 @@ Exemplo: 01/12 + 15 dias = 16/12. Em 10/12 o cliente agenda para 12/12, escolhe 
 - A data de referência é a data agendada, não uma confirmação de comparecimento. Cancelados e clientes com reserva posterior não cancelada com o mesmo barbeiro são excluídos.
 - A entrega é Web Push para dispositivos cadastrados do barbeiro responsável. Nome somente conforme a preferência de privacidade do dispositivo.
 - O primeiro lembrete vence na data agendada + frequência. Enquanto não existir reserva posterior válida com o mesmo barbeiro, o lembrete recorre a cada 15, 20 ou 30 dias, contados da data local da última aceitação pelo provedor. Se houver atraso, envia somente um lembrete elegível, sem acumular os ciclos perdidos. Uma reserva posterior cancelada deixa de suprimir o lembrete antigo.
-- O processamento ocorre na atividade normal da API, sem cron, polling ou keep-alive. Quando a hospedagem está suspensa, a entrega pode atrasar. Não há garantia de pontualidade nem entrega se não houver atividade.
-- A aceitação pelo provedor não comprova recebimento no aparelho. Falhas podem permitir nova tentativa após 24h; a proteção persistente reduz duplicidades, mas não garante entrega exatamente uma vez.
+- A versão publicada em 08/12/2026 processa durante a atividade normal da API, sem keep-alive. A nova candidata adiciona [job autenticado agendável](LEMBRETES_AGENDADOS.md) e aba Fidelização, ainda não publicados. O job exige ativação privada; sem ela, a execução depende do tráfego normal.
+- A aceitação pelo provedor não comprova recebimento no aparelho. A candidata reduz a janela de nova tentativa de 24h para 6h. A proteção persistente reduz duplicidades, mas não garante entrega exatamente uma vez.
 
 ## Evidências da versão recorrente (08/12/2026)
 

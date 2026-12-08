@@ -49,13 +49,13 @@ Confirmação da adoção do sistema, feedback recebido e anúncio do lançament
   <img src="docs/screenshots/feedback-lembrete-retorno.webp" width="420" alt="Feedback do estabelecimento solicitando lembretes de retorno conforme a frequência de corte">
 </p>
 
-A versão candidata permite informar a frequência desejada e emitir lembretes recorrentes ao barbeiro, durante a atividade normal da API, até uma nova reserva válida com o mesmo profissional. Não há envio automático ao cliente nem keep-alive. A publicação e a validação em aparelho físico ainda estão pendentes.
+A frequência opcional foi publicada em 08/12/2026. O barbeiro recebe lembretes recorrentes até uma nova reserva válida com o mesmo profissional. A evolução em homologação acrescenta o painel de fidelização e [processamento agendado gratuito](docs/LEMBRETES_AGENDADOS.md), independente do acesso ao site após ativação. Não há envio automático ao cliente nem keep-alive. Recebimento em aparelho físico ainda pendente.
 
 [Ver galeria completa](docs/GALERIA.md#feedback-do-estabelecimento).
 
 ## Fidelização de clientes — lembretes de retorno
 
-**Diferencial comercial (versão candidata):** evolução solicitada pelo estabelecimento para incentivar o retorno de clientes no momento adequado, sem transformar a agenda em um alarme genérico.
+**Diferencial comercial:** evolução solicitada pelo estabelecimento para incentivar o retorno de clientes no momento adequado, sem transformar a agenda em um alarme genérico.
 
 O cliente pode escolher uma frequência de corte de **15, 20 ou 30 dias**. O sistema acompanha cada cliente em ordem cronológica, por profissional, e considera somente o agendamento válido mais recente. Ao registrar uma nova reserva, antes ou depois de um lembrete, o ciclo anterior deixa de ser elegível; se a nova reserva tiver frequência definida, o próximo prazo é calculado a partir da nova data agendada. Sem frequência na nova reserva, não há novo ciclo.
 
@@ -82,7 +82,7 @@ O desafio central é manter as reservas consistentes mesmo quando clientes selec
 | Duração variável | Grade de cinco minutos, cálculo por intervalos e duração registrada na reserva, preservando o histórico. |
 | Isolamento de dados | Validação de papel e vínculo na API; agendas, catálogos, bloqueios e liberações individuais. Cadastro global de clientes restrito à manutenção. |
 | Comunicação com a equipe | Web Push após commit, com destinatários autorizados, VAPID e payload criptografado por inscrição. A reserva não depende da entrega do aviso. |
-| Retenção de clientes (versão candidata) | Frequência opcional de 15, 20 ou 30 dias; lembretes recorrentes ao barbeiro responsável até nova reserva válida, com controle persistente de tentativas. |
+| Retenção de clientes | Frequência opcional de 15, 20 ou 30 dias; lembretes recorrentes ao barbeiro responsável até nova reserva válida, com controle persistente de tentativas. |
 | Hospedagem com recursos limitados | GraalVM Native Image homologada e fixada por digest, com pool de conexões dimensionado para a carga do estabelecimento. |
 
 Reagendamentos cancelam a reserva original e criam a nova na mesma transação. Alterações no catálogo não modificam retroativamente as reservas. A interface trata falhas transitórias sem reenviar gravações automaticamente.

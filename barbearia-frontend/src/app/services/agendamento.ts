@@ -13,6 +13,16 @@ export interface AgendamentoRequest {
   dataHora: string;
 }
 
+export interface ReservaFidelizacao {
+  id: number;
+  cliente?: { nome?: string; telefone?: string } | null;
+  barbeiro?: { nome?: string } | null;
+  ultimoAgendamento: string;
+  frequenciaRetornoDias: number;
+  proximoLembrete: string;
+  ultimoAvisoAceito?: string | null;
+}
+
 export interface ReagendamentoRequest {
   barbeiroId: number;
   servicoId: number;
@@ -41,6 +51,10 @@ export class AgendamentoService {
 
   listarPorBarbeiro(barbeiroId: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/barbeiro/${barbeiroId}`);
+  }
+
+  listarFidelizacao(): Observable<ReservaFidelizacao[]> {
+    return this.http.get<ReservaFidelizacao[]>(`${this.apiUrl}/fidelizacao`);
   }
 
   // Cancela um agendamento pelo ID
