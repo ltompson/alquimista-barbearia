@@ -48,13 +48,13 @@ Feedback received via WhatsApp during the project handover to the barbershop.
   <img src="docs/screenshots/feedback-lembrete-retorno.webp" width="420" alt="Barbershop feedback requesting return reminders based on haircut frequency">
 </p>
 
-The release candidate lets customers select their preferred frequency and sends recurring reminders to the assigned professional during normal API activity until a subsequent valid booking with the same professional. No automatic customer messages or keep-alive requests are used. Production release and physical-device validation remain pending.
+Optional haircut frequency was released on December 8, 2026. Recurring reminders are sent to the assigned professional until a subsequent valid booking. The next candidate adds a retention dashboard and [free scheduled processing](docs/LEMBRETES_AGENDADOS.md), independent of site visits once enabled. No automatic customer messages or keep-alive requests are used. Physical-device validation remains pending.
 
 [View the full gallery](docs/GALERIA.md#feedback-do-estabelecimento).
 
 ## Customer retention — return reminders
 
-**Business differentiator (release candidate):** an enhancement requested by the barbershop to encourage timely repeat visits, rather than sending generic periodic alarms.
+**Business differentiator:** an enhancement requested by the barbershop to encourage timely repeat visits, rather than sending generic periodic alarms.
 
 Customers can select a **15-, 20- or 30-day** haircut frequency. The system tracks each customer chronologically per professional and considers only the most recent valid booking. A new booking, made before or after a reminder, makes the previous cycle ineligible. If a frequency is selected for the new booking, its scheduled date becomes the starting point for the next cycle. A new booking without a frequency does not start another cycle.
 
@@ -79,7 +79,7 @@ Delivery depends on normal API activity and provider acceptance and may be delay
 | Variable service durations | Five-minute start grid, interval-based availability and duration snapshots to preserve history. |
 | Data isolation | Server-side role and professional-scope checks; individual schedules, catalogs, blocks and exceptions. Global customer records are restricted to maintenance. |
 | Staff communication | Asynchronous Web Push after commit, authorized recipients, VAPID and encrypted per-subscription payloads. Booking success does not depend on push delivery. |
-| Customer retention (release candidate) | Optional 15-, 20- or 30-day haircut frequency; recurring return reminders for the assigned professional until a subsequent valid booking, with persistent attempt tracking. |
+| Customer retention | Optional 15-, 20- or 30-day haircut frequency; recurring return reminders for the assigned professional until a subsequent valid booking, with persistent attempt tracking. |
 | Resource-constrained hosting | Qualified GraalVM Native Image pinned by digest; connection pool sized for the establishment's workload. |
 
 Rescheduling cancels the original appointment and creates the new one atomically. Catalog changes do not retroactively alter bookings. The frontend handles transient failures without automatically resending writes.

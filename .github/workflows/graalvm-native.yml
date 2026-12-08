@@ -1,7 +1,7 @@
 name: GraalVM native (experimental)
 on:
   push:
-    branches: ['experimental/graalvm-native', 'feat/duracao-servicos-logo', 'feat/web-push-notificacoes', 'feat/push-detalhes', 'fix/dependency-security', 'feat/contas-recuperacao', 'feat/entrega-segura', 'feat/portfolio-quality', 'feat/lembretes-retorno']
+    branches: ['experimental/graalvm-native', 'feat/duracao-servicos-logo', 'feat/web-push-notificacoes', 'feat/push-detalhes', 'fix/dependency-security', 'feat/contas-recuperacao', 'feat/entrega-segura', 'feat/portfolio-quality', 'feat/lembretes-retorno', 'feat/painel-fidelizacao']
   workflow_dispatch:
     inputs:
       publish:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   native:
     # Validação nas branches de homologação; sem deploy automático.
-    if: github.ref_name == 'experimental/graalvm-native' || github.ref_name == 'feat/duracao-servicos-logo' || github.ref_name == 'feat/web-push-notificacoes' || github.ref_name == 'feat/push-detalhes' || github.ref_name == 'fix/dependency-security' || github.ref_name == 'feat/contas-recuperacao' || github.ref_name == 'feat/entrega-segura' || github.ref_name == 'feat/portfolio-quality' || github.ref_name == 'feat/lembretes-retorno'
+    if: github.ref_name == 'experimental/graalvm-native' || github.ref_name == 'feat/duracao-servicos-logo' || github.ref_name == 'feat/web-push-notificacoes' || github.ref_name == 'feat/push-detalhes' || github.ref_name == 'fix/dependency-security' || github.ref_name == 'feat/contas-recuperacao' || github.ref_name == 'feat/entrega-segura' || github.ref_name == 'feat/portfolio-quality' || github.ref_name == 'feat/lembretes-retorno' || github.ref_name == 'feat/painel-fidelizacao'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -24,14 +24,14 @@ jobs:
       - name: Homologar com PostgreSQL descartavel e TLS
         run: bash native/qa/run.sh alquimista-barbearia:native-candidate
       - name: Auditar pacotes do runtime
-        if: github.ref_name == 'fix/dependency-security' || github.ref_name == 'feat/portfolio-quality' || github.ref_name == 'feat/lembretes-retorno'
+        if: github.ref_name == 'fix/dependency-security' || github.ref_name == 'feat/portfolio-quality' || github.ref_name == 'feat/lembretes-retorno' || github.ref_name == 'feat/painel-fidelizacao'
         run: |
           set -euo pipefail
           docker save -o "$RUNNER_TEMP/native-candidate.tar" alquimista-barbearia:native-candidate
           docker run --rm --mount "type=bind,source=$RUNNER_TEMP/native-candidate.tar,target=/scan/candidate.tar,readonly" aquasec/trivy:0.76.2 image --input /scan/candidate.tar --scanners vuln --pkg-types os --exit-code 1
           rm -f "$RUNNER_TEMP/native-candidate.tar"
       - name: Publicar imagem experimental
-        if: (github.event_name == 'workflow_dispatch' && inputs.publish == true) || (github.event_name == 'push' && github.ref_name != 'feat/lembretes-retorno' && contains(github.event.head_commit.message, '[publish-native]'))
+        if: (github.event_name == 'workflow_dispatch' && inputs.publish == true) || (github.event_name == 'push' && github.ref_name != 'feat/lembretes-retorno' && github.ref_name != 'feat/painel-fidelizacao' && contains(github.event.head_commit.message, '[publish-native]'))
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}

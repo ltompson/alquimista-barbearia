@@ -19,6 +19,7 @@ public final class LimiteRequisicoesPublicas extends OncePerRequestFilter {
     private final Janela reservas = new Janela(15);
     private final Janela login = new Janela(30);
     private final Janela recuperacao = new Janela(10);
+    private final Janela retornos = new Janela(6);
 
     public LimiteRequisicoesPublicas() {
         this(Clock.systemUTC());
@@ -39,6 +40,7 @@ public final class LimiteRequisicoesPublicas extends OncePerRequestFilter {
             case "/api/agendamentos" -> reservas;
             case "/api/auth/login" -> login;
             case "/api/auth/recuperar-senha" -> recuperacao;
+            case "/api/jobs/retornos" -> retornos;
             default -> null;
         };
         if (janela != null) {

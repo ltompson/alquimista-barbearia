@@ -1,0 +1,11 @@
+name = "alquimista-retornos"
+main = "src/index.mjs"
+compatibility_date = "2026-05-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["0 11 * * *", "30 17 * * *", "45 23 * * *"]
+
+[vars]
+RETURN_JOB_URL = "https://alquimista-barbearia-api.onrender.com/api/jobs/retornos"

@@ -1,0 +1,47 @@
+<div class="fidelizacao">
+  <div class="fidelizacao-intro">
+    <p>Somente clientes que escolheram uma frequência no último agendamento válido com cada barbeiro aparecem aqui. Um novo agendamento renova ou encerra o ciclo anterior.</p>
+    <button type="button" class="atualizar" (click)="atualizar()" [disabled]="carregando()">Atualizar lista</button>
+  </div>
+  @if (carregando()) {
+    <p class="estado" role="status">Carregando ciclos de retorno...</p>
+  } @else if (erro()) {
+    <p class="estado" role="alert">{{ erro() }}</p>
+  } @else {
+    <div class="resumo">
+      <button type="button" [attr.aria-pressed]="filtro() === 'TODOS'" (click)="filtro.set('TODOS')"><span>Monitorados</span><strong>{{ ciclos().length }}</strong></button>
+      <button type="button" [attr.aria-pressed]="filtro() === 'ATRASADO'" (click)="filtro.set('ATRASADO')"><span>Atrasados</span><strong>{{ atrasados() }}</strong></button>
+      <button type="button" [attr.aria-pressed]="filtro() === 'HOJE'" (click)="filtro.set('HOJE')"><span>Hoje</span><strong>{{ hoje() }}</strong></button>
+      <button type="button" [attr.aria-pressed]="filtro() === 'PROXIMO'" (click)="filtro.set('PROXIMO')"><span>Próximos 7 dias</span><strong>{{ proximos() }}</strong></button>
+    </div>
+    <label class="busca">Buscar por cliente ou profissional
+      <input type="search" [ngModel]="busca()" (ngModelChange)="busca.set($event)" placeholder="Digite um nome">
+    </label>
+    @if (!ciclos().length) {
+      <p class="estado">Nenhum cliente aderiu aos lembretes ainda. Os agendamentos antigos não são inscritos automaticamente.</p>
+    } @else if (!visiveis().length) {
+      <p class="estado">Nenhum ciclo corresponde ao filtro.</p>
+    } @else {
+      <div class="lista">
+        @for (c of visiveis(); track c.id) {
+          <article class="cliente">
+            <div class="identidade">
+              <h3>{{ c.cliente }}</h3><p>{{ c.profissional }}</p>
+              <span class="status" [class.atrasado]="c.status === 'ATRASADO' || c.status === 'HOJE'">{{ rotulo(c.status) }}</span>
+            </div>
+            <dl>
+              <div><dt>Último agendamento</dt><dd>{{ data(c.ultimo) }}</dd></div>
+              <div><dt>Frequência</dt><dd>{{ c.frequencia }} dias</dd></div>
+              <div><dt>Próximo lembrete</dt><dd>{{ data(c.proximo) }}</dd></div>
+              <div><dt>Último aviso aceito pelo provedor</dt><dd>{{ c.ultimoAviso ? data(c.ultimoAviso) : 'Não registrado' }}</dd></div>
+            </dl>
+            @if (c.whatsapp) {
+              <a class="whatsapp" [href]="c.whatsapp" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Abrir WhatsApp de ' + c.cliente + ' (nova aba)'">WhatsApp</a>
+            } @else { <span class="sem-contato">Telefone indisponível</span> }
+          </article>
+        }
+      </div>
+    }
+    <p class="nota">As datas são calculadas no horário de Fortaleza. A aceitação pelo provedor não garante recebimento no celular. O WhatsApp abre uma conversa, sem enviar mensagens automaticamente.</p>
+  }
+</div>

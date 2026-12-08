@@ -24,12 +24,13 @@ public class WebPushService {
     public record Config(boolean habilitado, String chavePublica) {}
     private record Destino(long id, String endpoint, String p256dh, String auth, boolean exibirCliente) {}
     private final org.slf4j.Logger log = LoggerFactory.getLogger(WebPushService.class);
-    // Sem polling/keep-alive: limitar consultas à atividade real e ao próprio barbeiro.
+    // Limite por barbeiro; processamento adicional pode ser acionado por job autenticado.
     private final ConcurrentMap<Long, Long> ultimaVerificacaoRetorno = new ConcurrentHashMap<>();
+    private final java.util.concurrent.atomic.AtomicBoolean jobRetornoEmExecucao = new java.util.concurrent.atomic.AtomicBoolean();
     private record Retorno(long id, String cliente, int dias) {}
     private static final String RETORNO_ELEGIVEL = """
             a.status = 'AGENDADO' AND a.frequencia_retorno_dias IS NOT NULL
-            AND (a.retorno_tentativa_em IS NULL OR a.retorno_tentativa_em <= (now() AT TIME ZONE 'America/Fortaleza') - interval '24 hours')
+            AND (a.retorno_tentativa_em IS NULL OR a.retorno_tentativa_em <= (now() AT TIME ZONE 'America/Fortaleza') - interval '6 hours')
             AND COALESCE(a.retorno_notificado_em::date, a.data_hora::date) + a.frequencia_retorno_dias <= ?
             AND NOT EXISTS (SELECT 1 FROM agendamentos posterior
                 WHERE posterior.cliente_id = a.cliente_id
@@ -123,11 +124,31 @@ public class WebPushService {
         });
     }
 
+    /** Somente o job autenticado chama este método; não retorna dados de clientes. */
+    public boolean processarRetornosAgendados() {
+        if (!sender.enabled() || !jobRetornoEmExecucao.compareAndSet(false, true)) return false;
+        try {
+            var hoje = java.time.LocalDate.now(java.time.ZoneId.of("America/Fortaleza"));
+            var ids = jdbc.query("SELECT a.barbeiro_id FROM agendamentos a JOIN barbeiros b ON b.id=a.barbeiro_id "
+                    + "WHERE b.ativo=true AND " + RETORNO_ELEGIVEL
+                    + " AND EXISTS (SELECT 1 FROM admins ad JOIN push_dispositivos p ON p.admin_id=ad.id "
+                    + "WHERE ad.ativo=true AND ad.role IN ('ADMIN','FUNCIONARIO') AND ad.barbeiro_id=a.barbeiro_id) "
+                    + "GROUP BY a.barbeiro_id ORDER BY min(COALESCE(a.retorno_notificado_em::date,a.data_hora::date) + a.frequencia_retorno_dias),a.barbeiro_id LIMIT 10",
+                    (rs,n) -> rs.getLong(1), hoje);
+            ids.forEach(this::processarRetornos);
+            return true;
+        } finally { jobRetornoEmExecucao.set(false); }
+    }
+
     void processarRetornos(long barbeiroId) {
         long agora = System.currentTimeMillis();
-        Long anterior = ultimaVerificacaoRetorno.get(barbeiroId);
-        if (anterior != null && agora - anterior < TimeUnit.MINUTES.toMillis(15)) return;
-        ultimaVerificacaoRetorno.put(barbeiroId, agora);
+        var adquiriu = new java.util.concurrent.atomic.AtomicBoolean();
+        ultimaVerificacaoRetorno.compute(barbeiroId, (id, anterior) -> {
+            if (anterior != null && agora - anterior < TimeUnit.MINUTES.toMillis(15)) return anterior;
+            adquiriu.set(true);
+            return agora;
+        });
+        if (!adquiriu.get()) return;
         var destinos = jdbc.query("SELECT p.id,p.endpoint,p.p256dh,p.auth_secret,p.exibir_cliente FROM push_dispositivos p "
                 + "JOIN admins a ON a.id=p.admin_id JOIN barbeiros b ON b.id=a.barbeiro_id "
                 + "WHERE a.barbeiro_id=? AND a.ativo=true AND b.ativo=true AND a.role IN ('ADMIN','FUNCIONARIO')",
