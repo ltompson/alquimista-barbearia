@@ -67,6 +67,15 @@ class FidelizacaoResponseDTOTest {
     }
 
     @Test
+    void expoeAceitacaoDoMarcoSemAtribuirFrequencia() {
+        var a = reserva(1,1,1,"2026-11-23",null,"AGENDADO");
+        a.setRetornoNotificadoEm(LocalDate.parse("2026-12-08").atTime(10,0));
+        var ciclo = FidelizacaoResponseDTO.deAgendamentos(List.of(a), LocalDate.parse("2026-12-08")).get(0);
+        assertNull(ciclo.frequenciaRetornoDias());
+        assertNull(ciclo.proximoLembrete());
+        assertEquals(LocalDate.parse("2026-12-08"), ciclo.ultimoAvisoAceito());
+    }
+    @Test
     void ultimoAvisoAceitoRenovaPrazoSemExporIdsDeClienteOuBarbeiro() {
         var a = reserva(1,1,1,"2026-12-01",15,"AGENDADO");
         a.setRetornoNotificadoEm(LocalDate.parse("2026-12-18").atTime(10,0));

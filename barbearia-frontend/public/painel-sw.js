@@ -6,7 +6,7 @@ self.addEventListener('push', event => {
   let body = 'Há uma atualização na agenda. Abra o painel para conferir.';
   if (event.data) {
     const [kind, ...lines] = event.data.text().split('\n');
-    if (['Novo agendamento', 'Agendamento cancelado', 'Agendamento reagendado', 'Lembrete de retorno', 'Notificação de teste'].includes(kind) && lines.length) {
+    if (['Novo agendamento', 'Agendamento cancelado', 'Agendamento reagendado', 'Lembrete de retorno', 'Lembrete de fidelização', 'Notificação de teste'].includes(kind) && lines.length) {
       title = kind;
       body = lines.join('\n').slice(0, 600);
     }

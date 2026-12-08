@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Admin } from './admin';
+import { hojeFortaleza } from './fidelizacao-utils';
 import { AuthService } from '../../services/auth.service';
 
 describe('Reagendamento administrativo', () => {
@@ -57,20 +58,33 @@ describe('Reagendamento administrativo', () => {
     fixture.detectChanges();
     const req = http.expectOne(api + '/agendamentos/fidelizacao');
     expect(req.request.method).toBe('GET');
-    req.flush([{id: 1, cliente: {nome: 'Cliente de QA', telefone: '(86) 99999-0000'}, barbeiro: {nome: 'Profissional A'}, ultimoAgendamento: '2026-12-01', frequenciaRetornoDias: 15, proximoLembrete: '2026-12-16'},
-      {id: 2, cliente: {nome: 'Cliente antigo de QA'}, barbeiro: {nome: 'Profissional A'}, ultimoAgendamento: '2026-01-01', ultimoAgendamentoDecorrido: '2026-01-01', frequenciaRetornoDias: null, proximoLembrete: null}]);
+    const hoje = hojeFortaleza();
+    const dia = (offset:number) => {const d=new Date(hoje+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10);};
+    req.flush([
+      {id: 1, cliente: {nome: 'Cliente de QA', telefone: '(86) 99999-0000'}, barbeiro: {nome: 'Profissional A'}, ultimoAgendamento: dia(-15), frequenciaRetornoDias: 15, proximoLembrete: hoje},
+      {id: 2, cliente: {nome: 'Cliente antigo de QA'}, barbeiro: {nome: 'Profissional A'}, ultimoAgendamento: dia(-31), ultimoAgendamentoDecorrido: dia(-31), frequenciaRetornoDias: null, proximoLembrete: null},
+      {id: 3, cliente: {nome: 'Cliente marco de QA'}, barbeiro: {nome: 'Profissional A'}, ultimoAgendamento: dia(-25), ultimoAgendamentoDecorrido: dia(-25), frequenciaRetornoDias: null, proximoLembrete: null},
+      {id: 4, cliente: {nome: 'Cliente recente de QA'}, barbeiro: {nome: 'Profissional A'}, ultimoAgendamento: dia(-1), frequenciaRetornoDias: null, proximoLembrete: null}
+    ]);
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Cliente de QA');
-    expect(fixture.nativeElement.querySelector('app-fidelizacao a').getAttribute('href')).toBe('https://wa.me/5586999990000');
-    expect(fixture.nativeElement.textContent).toContain('Cliente antigo de QA');
-    expect(fixture.nativeElement.textContent).toContain('Sem lembrete automático');
-    const filtros = Array.from(fixture.nativeElement.querySelectorAll('app-fidelizacao .resumo button')) as HTMLButtonElement[];
-    expect(filtros[0].querySelector('strong')?.textContent).toBe('2');
-    const sem = filtros.find(b => b.textContent?.includes('Sem frequência'))!;
-    expect(sem.querySelector('strong')?.textContent).toBe('1');
-    sem.click(); fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('app-fidelizacao .cliente').length).toBe(1);
-    expect(fixture.nativeElement.querySelector('app-fidelizacao .cliente').textContent).toContain('Cliente antigo de QA');
+    const painel = fixture.nativeElement.querySelector('app-fidelizacao');
+    const nomes = () => Array.from(painel.querySelectorAll('.cliente h4')).map((e:any)=>e.textContent.trim());
+    const botoes = Array.from(painel.querySelectorAll('.resumo button, .grade-marcos button, .categorias button')) as HTMLButtonElement[];
+    const filtro = (nome:string) => botoes.find(b => b.textContent?.includes(nome))!;
+    expect(filtro('Ação hoje').getAttribute('aria-pressed')).toBe('true');
+    expect(nomes()).toEqual(['Cliente marco de QA','Cliente de QA']);
+    expect(painel.querySelector('a').getAttribute('href')).toBe('https://wa.me/5586999990000');
+    expect(filtro('Todos os clientes').querySelector('strong')?.textContent).toBe('4');
+    filtro('25 dias').click(); fixture.detectChanges();
+    expect(nomes()).toEqual(['Cliente marco de QA']);
+    filtro('Sem frequência').click(); fixture.detectChanges();
+    expect(nomes().length).toBe(3);
+    expect(painel.textContent).toContain('Marcos encerrados');
+    filtro('Todos os clientes').click(); fixture.detectChanges();
+    expect(nomes().length).toBe(4);
+    const busca=painel.querySelector('input[type=search]') as HTMLInputElement;
+    busca.value='recente'; busca.dispatchEvent(new Event('input')); fixture.detectChanges();
+    expect(nomes()).toEqual(['Cliente recente de QA']);
     http.expectNone(r => r.method !== 'GET');
   });
 

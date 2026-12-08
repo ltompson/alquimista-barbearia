@@ -48,7 +48,7 @@ Feedback received via WhatsApp during the project handover to the barbershop.
   <img src="docs/screenshots/feedback-lembrete-retorno.webp" width="420" alt="Barbershop feedback requesting return reminders based on haircut frequency">
 </p>
 
-Optional haircut frequency was released on December 8, 2026. Recurring reminders are sent to the assigned professional until a subsequent valid booking. The next candidate adds a retention dashboard and [free scheduled processing](docs/LEMBRETES_AGENDADOS.md), independent of site visits once enabled. No automatic customer messages or keep-alive requests are used. Physical-device validation remains pending.
+Optional haircut frequency was released on December 8, 2026. Recurring reminders are sent to the assigned professional until a subsequent valid booking. The live retention dashboard includes existing customers and elapsed calendar days. The next candidate adds day-15, day-20, day-25 and day-30 milestones for customers without a selected frequency. [Free scheduled processing](docs/LEMBRETES_AGENDADOS.md) requires activation of the Worker and its dedicated secret. No automatic customer messages or keep-alive requests are used. Physical-device validation remains pending.
 
 [View the full gallery](docs/GALERIA.md#feedback-do-estabelecimento).
 
@@ -56,7 +56,7 @@ Optional haircut frequency was released on December 8, 2026. Recurring reminders
 
 **Business differentiator:** an enhancement requested by the barbershop to encourage timely repeat visits, rather than sending generic periodic alarms.
 
-Customers can select a **15-, 20- or 30-day** haircut frequency. The system tracks each customer chronologically per professional and considers only the most recent valid booking. A new booking, made before or after a reminder, makes the previous cycle ineligible. If a frequency is selected for the new booking, its scheduled date becomes the starting point for the next cycle. A new booking without a frequency does not start another cycle. The retention dashboard also includes existing customers without a frequency, once per professional, and counts calendar days since the latest scheduled date up to today (Fortaleza time). Future bookings are identified separately; attendance and missing preferences are not inferred.
+Customers can select a **15-, 20- or 30-day** haircut frequency. The system tracks each customer chronologically per professional and considers only the most recent valid booking. A new booking, made before or after a reminder, makes the previous cycle ineligible. If a frequency is selected for the new booking, its scheduled date becomes the starting point for the next cycle. A new booking without a selected frequency starts a fixed milestone cycle: **15, 20, 25 and 30 days** after the scheduled date. Each milestone is eligible only on its calendar day in Fortaleza; no additional milestone is sent after day 30 until another valid booking. The retention dashboard also includes existing customers without a frequency, once per professional, and counts calendar days since the latest scheduled date up to today (Fortaleza time). Future bookings are identified separately; attendance and missing preferences are not inferred.
 
 | Example (fictional data, 15-day frequency) | Result |
 | --- | --- |
@@ -65,11 +65,20 @@ Customers can select a **15-, 20- or 30-day** haircut frequency. The system trac
 | December 12 booking with a 15-day frequency | Next reminder eligible on December 27. |
 | Customer does not book again | Reminders follow the selected interval without accumulating missed notifications. |
 
+| Example (fictional data, no frequency) | Result |
+| --- | --- |
+| Latest valid appointment on December 1 | Reminders eligible on December 16, 21, 26 and 31. |
+| New valid booking before the next milestone | Previous cycle becomes ineligible, even if the new appointment is in the future. |
+| Provider already accepted the milestone or the date has passed | No repeat or accumulated missed reminders. |
+| No new booking after day 30 | Milestone cycle ends. |
+
+The action dashboard opens on **Today's actions**, prioritizing day-30/25/20/15 milestones and due selected-frequency reminders. Clickable filters cover today's exact milestones, the next 7 days, all customers, selected/no frequency, overdue reminders, future bookings and completed milestone cycles. Cards highlight elapsed days, the next milestone, remaining time, last provider acceptance and manual WhatsApp access. Future bookings are excluded from immediate actions but remain in the customer list. Selecting a frequency remains optional; alerts are internal to the assigned professional, with no automatic customer messages.
+
 The cycle is individual: a new booking does not reset other customers' reminders. Canceled bookings are excluded; the assigned professional receives Web Push and decides whether to contact the customer. Booking history is not erased or rewritten.
 
-Delivery depends on normal API activity and provider acceptance and may be delayed while free hosting is suspended. No automatic customer messages are sent. The additive migration leaves legacy bookings without retroactive reminders.
+Delivery depends on normal API activity and provider acceptance and may be delayed while free hosting is suspended. No automatic customer messages are sent. This enhancement reuses the existing V10 attempt and acceptance timestamps, requires no new migration, does not backfill customer preferences and does not send missed past milestones.
 
-[Business rules, tests and release conditions](docs/LEMBRETES_RETORNO.md). This feature is being qualified and is not yet available in the live application.
+[Business rules, tests and release conditions](docs/LEMBRETES_RETORNO.md). Recurring reminders and the retention dashboard are live; the new no-frequency milestones are a release candidate undergoing qualification.
 
 ## Engineering highlights
 
@@ -79,7 +88,7 @@ Delivery depends on normal API activity and provider acceptance and may be delay
 | Variable service durations | Five-minute start grid, interval-based availability and duration snapshots to preserve history. |
 | Data isolation | Server-side role and professional-scope checks; individual schedules, catalogs, blocks and exceptions. Global customer records are restricted to maintenance. |
 | Staff communication | Asynchronous Web Push after commit, authorized recipients, VAPID and encrypted per-subscription payloads. Booking success does not depend on push delivery. |
-| Customer retention | Optional 15-, 20- or 30-day haircut frequency; recurring return reminders for the assigned professional until a subsequent valid booking, with persistent attempt tracking. |
+| Customer retention | Optional 15-, 20- or 30-day haircut frequency; recurring reminders for selected frequencies and exact day-15/20/25/30 milestones without a frequency (candidate), with per-professional isolation, logical invalidation and persistent attempt tracking. |
 | Resource-constrained hosting | Qualified GraalVM Native Image pinned by digest; connection pool sized for the establishment's workload. |
 
 Rescheduling cancels the original appointment and creates the new one atomically. Catalog changes do not retroactively alter bookings. The frontend handles transient failures without automatically resending writes.

@@ -49,7 +49,7 @@ Confirmação da adoção do sistema, feedback recebido e anúncio do lançament
   <img src="docs/screenshots/feedback-lembrete-retorno.webp" width="420" alt="Feedback do estabelecimento solicitando lembretes de retorno conforme a frequência de corte">
 </p>
 
-A frequência opcional foi publicada em 08/12/2026. O barbeiro recebe lembretes recorrentes até uma nova reserva válida com o mesmo profissional. A evolução em homologação acrescenta o painel de fidelização e [processamento agendado gratuito](docs/LEMBRETES_AGENDADOS.md), independente do acesso ao site após ativação. Não há envio automático ao cliente nem keep-alive. Recebimento em aparelho físico ainda pendente.
+A frequência opcional foi publicada em 08/12/2026. O barbeiro recebe lembretes recorrentes até uma nova reserva válida com o mesmo profissional. O painel de fidelização já inclui clientes antigos e a contagem de dias desde a última data agendada. A evolução candidata acrescenta avisos nos marcos de 15, 20, 25 e 30 dias para clientes sem frequência. O [processamento agendado gratuito](docs/LEMBRETES_AGENDADOS.md) depende de ativação do Worker e do segredo dedicado. Não há envio automático ao cliente nem keep-alive. Recebimento em aparelho físico ainda pendente.
 
 [Ver galeria completa](docs/GALERIA.md#feedback-do-estabelecimento).
 
@@ -57,7 +57,7 @@ A frequência opcional foi publicada em 08/12/2026. O barbeiro recebe lembretes 
 
 **Diferencial comercial:** evolução solicitada pelo estabelecimento para incentivar o retorno de clientes no momento adequado, sem transformar a agenda em um alarme genérico.
 
-O cliente pode escolher uma frequência de corte de **15, 20 ou 30 dias**. O sistema acompanha cada cliente em ordem cronológica, por profissional, e considera somente o agendamento válido mais recente. Ao registrar uma nova reserva, antes ou depois de um lembrete, o ciclo anterior deixa de ser elegível; se a nova reserva tiver frequência definida, o próximo prazo é calculado a partir da nova data agendada. Sem frequência na nova reserva, não há novo ciclo. O painel de fidelização inclui também os clientes antigos sem frequência, uma vez por profissional, e conta os dias corridos desde a última data agendada até hoje (horário de Fortaleza). Reservas futuras são distinguidas; não se presume comparecimento nem se atribui frequência aos registros antigos.
+O cliente pode escolher uma frequência de corte de **15, 20 ou 30 dias**. O sistema acompanha cada cliente em ordem cronológica, por profissional, e considera somente o agendamento válido mais recente. Ao registrar uma nova reserva, antes ou depois de um lembrete, o ciclo anterior deixa de ser elegível; se a nova reserva tiver frequência definida, o próximo prazo é calculado a partir da nova data agendada. Sem frequência na nova reserva, inicia-se um ciclo de marcos fixos: **15, 20, 25 e 30 dias**, contados da data agendada. Cada marco só é elegível no respectivo dia em Fortaleza; após 30 dias, não há novos avisos até outra reserva válida. O painel de fidelização inclui também os clientes antigos sem frequência, uma vez por profissional, e conta os dias corridos desde a última data agendada até hoje (horário de Fortaleza). Reservas futuras são distinguidas; não se presume comparecimento nem se atribui frequência aos registros antigos.
 
 | Exemplo (dados fictícios, frequência de 15 dias) | Resultado |
 | --- | --- |
@@ -66,11 +66,20 @@ O cliente pode escolher uma frequência de corte de **15, 20 ou 30 dias**. O sis
 | Nova reserva para 12/12 com frequência de 15 dias | Próximo lembrete elegível em 27/12. |
 | Cliente não agenda novamente | Novos lembretes respeitam o intervalo, sem acumular avisos antigos. |
 
+| Exemplo (dados fictícios, sem frequência) | Resultado |
+| --- | --- |
+| Último agendamento válido em 01/12 | Avisos elegíveis em 16/12, 21/12, 26/12 e 31/12. |
+| Nova reserva válida antes do próximo marco | O ciclo anterior é invalidado, inclusive se a nova data for futura. |
+| Marco já aceito pelo provedor ou data ultrapassada | Não repetir nem acumular avisos perdidos. |
+| Cliente não agenda novamente após o 30º dia | Marcos encerrados. |
+
+O painel de ação abre em **Ação hoje**, priorizando os marcos de 30, 25, 20 e 15 dias e os vencimentos de frequência definida. Os cards clicáveis filtram os marcos exatos de hoje, próximos 7 dias, carteira completa, com/sem frequência, atrasados, reservas futuras e marcos encerrados. Os dias decorridos ficam em destaque, com próximo marco, prazo restante, última aceitação pelo provedor e acesso manual ao WhatsApp. Uma reserva futura exclui o cliente da ação imediata; continua visível na carteira. A opção pública de frequência permanece opcional; os avisos são internos ao barbeiro e não enviam mensagens automáticas ao cliente.
+
 O controle é individual: um novo agendamento não reinicia o ciclo de outros clientes. Reservas canceladas são desconsideradas; o profissional responsável recebe o Web Push e decide se entra em contato com o cliente. O histórico da agenda não é apagado nem reescrito.
 
-A entrega depende da atividade normal da API e da aceitação pelo provedor Web Push, podendo atrasar durante a suspensão da hospedagem gratuita. Não há mensagens automáticas ao cliente. A migração é aditiva e os agendamentos legados não recebem lembretes retroativos.
+A entrega depende da atividade normal da API e da aceitação pelo provedor Web Push, podendo atrasar durante a suspensão da hospedagem gratuita. Não há mensagens automáticas ao cliente. A evolução reutiliza as marcas persistentes da migração V10 já aplicada: não exige nova migração, não preenche frequências retroativamente e não dispara marcos de datas passadas.
 
-[Regras, testes e condições de publicação](docs/LEMBRETES_RETORNO.md). Funcionalidade em homologação, ainda não disponível na aplicação comercial.
+[Regras, testes e condições de publicação](docs/LEMBRETES_RETORNO.md). Os lembretes recorrentes e a aba Fidelização já estão em produção; os novos marcos sem frequência são candidatos em homologação.
 
 ## Diferenciais de engenharia
 
@@ -82,7 +91,7 @@ O desafio central é manter as reservas consistentes mesmo quando clientes selec
 | Duração variável | Grade de cinco minutos, cálculo por intervalos e duração registrada na reserva, preservando o histórico. |
 | Isolamento de dados | Validação de papel e vínculo na API; agendas, catálogos, bloqueios e liberações individuais. Cadastro global de clientes restrito à manutenção. |
 | Comunicação com a equipe | Web Push após commit, com destinatários autorizados, VAPID e payload criptografado por inscrição. A reserva não depende da entrega do aviso. |
-| Retenção de clientes | Frequência opcional de 15, 20 ou 30 dias; lembretes recorrentes ao barbeiro responsável até nova reserva válida, com controle persistente de tentativas. |
+| Retenção de clientes | Frequência opcional de 15, 20 ou 30 dias; recorrência para frequência escolhida e marcos exatos de 15, 20, 25 e 30 dias sem frequência (candidata), com isolamento por profissional, cancelamento lógico e controle persistente de tentativas. |
 | Hospedagem com recursos limitados | GraalVM Native Image homologada e fixada por digest, com pool de conexões dimensionado para a carga do estabelecimento. |
 
 Reagendamentos cancelam a reserva original e criam a nova na mesma transação. Alterações no catálogo não modificam retroativamente as reservas. A interface trata falhas transitórias sem reenviar gravações automaticamente.

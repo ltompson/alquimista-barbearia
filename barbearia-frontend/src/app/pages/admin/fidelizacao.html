@@ -1,6 +1,6 @@
 <div class="fidelizacao">
   <div class="fidelizacao-intro">
-    <p>Todos os clientes com agendamento válido aparecem aqui, uma vez por profissional. A contagem usa a última data agendada até hoje, sem presumir comparecimento. Somente quem escolheu frequência tem lembrete automático.</p>
+    <div><h3>Quem precisa de atenção?</h3><p>Priorize os retornos de hoje. Filtre a carteira sem precisar procurar cliente por cliente.</p></div>
     <button type="button" class="atualizar" (click)="atualizar()" [disabled]="carregando()">Atualizar lista</button>
   </div>
   @if (carregando()) {
@@ -8,41 +8,72 @@
   } @else if (erro()) {
     <p class="estado" role="alert">{{ erro() }}</p>
   } @else {
-    <div class="resumo">
-      <button type="button" [attr.aria-pressed]="filtro() === 'TODOS'" (click)="filtro.set('TODOS')"><span>Clientes por profissional</span><strong>{{ ciclos().length }}</strong></button>
-      <button type="button" [attr.aria-pressed]="filtro() === 'ATRASADO'" (click)="filtro.set('ATRASADO')"><span>Atrasados</span><strong>{{ atrasados() }}</strong></button>
-      <button type="button" [attr.aria-pressed]="filtro() === 'HOJE'" (click)="filtro.set('HOJE')"><span>Hoje</span><strong>{{ hoje() }}</strong></button>
-      <button type="button" [attr.aria-pressed]="filtro() === 'PROXIMO'" (click)="filtro.set('PROXIMO')"><span>Próximos 7 dias</span><strong>{{ proximos() }}</strong></button>
-      <button type="button" [attr.aria-pressed]="filtro() === 'PREVISTO'" (click)="filtro.set('PREVISTO')"><span>Dentro do prazo</span><strong>{{ previstos() }}</strong></button>
-      <button type="button" [attr.aria-pressed]="filtro() === 'SEM_FREQUENCIA'" (click)="filtro.set('SEM_FREQUENCIA')"><span>Sem frequência</span><strong>{{ semFrequencia() }}</strong></button>
+    <div class="resumo" role="group" aria-label="Prioridades">
+      @for (f of principais; track f.id) {
+        <button type="button" [attr.aria-pressed]="filtro() === f.id" (click)="selecionar(f.id)">
+          <span>{{ f.nome }}</span><strong>{{ totais()[f.id] }}</strong><small>{{ f.detalhe }}</small>
+        </button>
+      }
     </div>
-    <label class="busca">Buscar por cliente ou profissional
-      <input type="search" [ngModel]="busca()" (ngModelChange)="busca.set($event)" placeholder="Digite um nome">
-    </label>
+    <div class="marcos" role="group" aria-label="Marcos sem frequência">
+      <div class="secao-titulo"><h3>Marcos de hoje</h3><span>Clientes sem frequência definida</span></div>
+      <div class="grade-marcos" role="group" aria-label="Filtrar marco exato de hoje">
+        @for (f of marcos; track f.id) {
+          <button type="button" [attr.aria-pressed]="filtro() === f.id" (click)="selecionar(f.id)">
+            <span>{{ f.nome }}</span><strong>{{ totais()[f.id] }}</strong>
+          </button>
+        }
+      </div>
+    </div>
+    <div class="categorias" role="group" aria-label="Outros filtros">
+      @for (f of categorias; track f.id) {
+        <button type="button" [attr.aria-pressed]="filtro() === f.id" (click)="selecionar(f.id)">{{ f.nome }} <strong>{{ totais()[f.id] }}</strong></button>
+      }
+    </div>
+    <div class="lista-topo">
+      <div class="lista-titulo"><h3>{{ tituloLista() }}</h3><p aria-live="polite">{{ visiveis().length }} de {{ ciclos().length }} clientes por profissional</p></div>
+      <label class="busca">Buscar nesta lista
+        <input type="search" [ngModel]="busca()" (ngModelChange)="busca.set($event)" placeholder="Nome ou profissional">
+      </label>
+    </div>
     @if (!ciclos().length) {
       <p class="estado">Nenhum cliente com agendamento válido encontrado.</p>
     } @else if (!visiveis().length) {
-      <p class="estado">Nenhum ciclo corresponde ao filtro.</p>
+      <div class="estado estado-vazio" role="status">
+        <strong>{{ filtro() === 'ACAO' && !busca().trim() ? 'Nenhum retorno precisa de atenção hoje.' : 'Nenhum cliente neste filtro.' }}</strong>
+        <p>{{ filtro() === 'ACAO' ? 'Consulte os próximos 7 dias ou veja a carteira completa.' : 'Experimente outro filtro ou limpe a busca.' }}</p>
+        <div class="atalhos-vazio">
+          <button type="button" (click)="selecionar('PROXIMO')">Próximos 7 dias</button>
+          <button type="button" (click)="selecionar('TODOS')">Ver todos</button>
+        </div>
+      </div>
     } @else {
       <div class="lista">
         @for (c of visiveis(); track c.id) {
-          <article class="cliente">
+          <article class="cliente" [class.prioritario]="c.acaoHoje">
             <div class="identidade">
-              <h3>{{ c.cliente }}</h3><p>{{ c.profissional }}</p>
-              <span class="status" [class.atrasado]="c.status === 'ATRASADO' || c.status === 'HOJE'">{{ rotulo(c.status) }}</span>
+              <h4>{{ c.cliente }}</h4><p>{{ c.profissional }}</p>
+              <span class="status" [class.urgente]="c.acaoHoje" [class.futuro]="c.agendamentoFuturo">{{ rotulo(c) }}</span>
+              <span class="tipo">{{ c.frequencia === null ? 'Sem frequência' : 'Frequência de ' + c.frequencia + ' dias' }}</span>
             </div>
-            <dl>
-              <div><dt>Última data agendada até hoje</dt><dd>{{ c.ultimoDecorrido ? data(c.ultimoDecorrido) : 'Ainda não ocorreu' }}</dd></div>
-              <div><dt>Dias desde essa data</dt><dd>{{ c.diasDesdeUltimo === null ? '—' : c.diasDesdeUltimo + (c.diasDesdeUltimo === 1 ? ' dia' : ' dias') }}</dd></div>
+            <div class="tempo"><strong>{{ c.diasDesdeUltimo === null ? '—' : c.diasDesdeUltimo }}</strong><span>{{ c.diasDesdeUltimo === 1 ? 'dia' : 'dias' }} desde a última data</span><small>{{ c.ultimoDecorrido ? data(c.ultimoDecorrido) : 'Ainda não ocorreu' }}</small></div>
+            <div class="retorno">
               @if (c.agendamentoFuturo) {
-                <div><dt>Reserva futura (mais recente)</dt><dd>{{ data(c.ultimo) }}</dd></div>
+                <span>Reserva futura (mais recente)</span><strong>{{ data(c.ultimo) }}</strong>
+                <small>O ciclo anterior foi substituído.</small>
+              } @else if (c.marcoHoje !== null) {
+                <span>Marco atual</span><strong>{{ c.marcoHoje }} dias · hoje</strong>
               }
-              <div><dt>Frequência</dt><dd>{{ c.frequencia === null ? 'Não definida' : c.frequencia + ' dias' }}</dd></div>
-              <div><dt>Próximo lembrete</dt><dd>{{ c.proximo ? data(c.proximo) : 'Sem lembrete automático' }}</dd></div>
-              @if (c.frequencia !== null) {
-                <div><dt>Último aviso aceito pelo provedor</dt><dd>{{ c.ultimoAviso ? data(c.ultimoAviso) : 'Não registrado' }}</dd></div>
+              @if (c.frequencia === null) {
+                <span>Próximo marco</span>
+                <strong>{{ c.proximoMarco ? c.proximoMarco.dias + ' dias · ' + data(c.proximoMarco.data) : 'Marcos encerrados' }}</strong>
+                @if (c.proximoMarco && !c.agendamentoFuturo) { <small>{{ prazo(c) }}</small> }
+              } @else {
+                <span>Próximo lembrete</span><strong>{{ c.proximo ? data(c.proximo) : '—' }}</strong>
+                @if (!c.agendamentoFuturo) { <small>{{ prazo(c) }}</small> }
               }
-            </dl>
+              @if (c.ultimoAviso) { <small>Último aviso aceito: {{ data(c.ultimoAviso) }}</small> }
+            </div>
             @if (c.whatsapp) {
               <a class="whatsapp" [href]="c.whatsapp" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Abrir WhatsApp de ' + c.cliente + ' (nova aba)'">WhatsApp</a>
             } @else { <span class="sem-contato">Telefone indisponível</span> }
@@ -50,6 +81,6 @@
         }
       </div>
     }
-    <p class="nota">As datas são calculadas no horário de Fortaleza. A aceitação pelo provedor não garante recebimento no celular. O WhatsApp abre uma conversa, sem enviar mensagens automaticamente.</p>
+    <p class="nota">A contagem usa a última data agendada em Fortaleza, não a confirmação de comparecimento. Uma nova reserva válida substitui o ciclo anterior. Marcos são datas exatas; não representam avisos acumulados. A aceitação pelo provedor não garante recebimento no celular. O WhatsApp não envia mensagens automaticamente.</p>
   }
 </div>

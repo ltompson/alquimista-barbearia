@@ -16,7 +16,8 @@ async function waitAccepted(token){
 }
 (async()=>{
  const users={};
- const recorrencia=process.argv.includes('--recorrencia');
+ const marcos=process.argv.includes('--marcos');
+ const recorrencia=process.argv.includes('--recorrencia')||marcos;
  for(const suffix of ['a','b']){
    let r=await call('/api/auth/login','POST',{usuario:'qa-retorno-'+suffix,senha:'qa-fixture-pass'});
    check('login retorno '+suffix,r.status===200&&!!r.body.token);
@@ -24,6 +25,22 @@ async function waitAccepted(token){
    if(recorrencia) continue;
    r=await call('/api/notificacoes/dispositivos','POST',{endpoint:'https://fcm.googleapis.com/fcm/send/retorno-'+suffix,nome:'QA retorno',novos:false,cancelamentos:false,reagendamentos:false,...keys,exibirCliente:suffix==='a'},users[suffix]);
    check('inscricao retorno '+suffix,r.status===204);
+ }
+ if(marcos){
+   const r=await call('/api/agendamentos','GET',undefined,users.a);
+   check('agenda aciona marco sem frequencia',r.status===200);
+   check('marco aceito pelo mock',await waitAccepted(users.a));
+   let legado;
+   for(let i=0;i<12;i++){
+     const f=await call('/api/agendamentos/fidelizacao','GET',undefined,users.a);
+     legado=Array.isArray(f.body)?f.body.find(x=>x.cliente.nome==='Cliente Retorno Legado'):null;
+     if(legado?.ultimoAvisoAceito)break;
+     await new Promise(r=>setTimeout(r,250));
+   }
+   check('aceitacao persistida sem atribuir frequencia',!!legado?.ultimoAvisoAceito&&legado.frequenciaRetornoDias===null&&legado.proximoLembrete===null);
+   check('B nao recebeu marco de A',(await list(users.b)).every(x=>x.ultimoStatus===null));
+   await call('/api/agendamentos','GET',undefined,users.a);
+   console.log('QA_MARCOS_PASS '+count);return;
  }
  if(recorrencia){
    for(const suffix of ['a','b']){

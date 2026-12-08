@@ -27,16 +27,29 @@ public class WebPushService {
     // Limite por barbeiro; processamento adicional pode ser acionado por job autenticado.
     private final ConcurrentMap<Long, Long> ultimaVerificacaoRetorno = new ConcurrentHashMap<>();
     private final java.util.concurrent.atomic.AtomicBoolean jobRetornoEmExecucao = new java.util.concurrent.atomic.AtomicBoolean();
-    private record Retorno(long id, String cliente, int dias) {}
-    private static final String RETORNO_ELEGIVEL = """
-            a.status = 'AGENDADO' AND a.frequencia_retorno_dias IS NOT NULL
-            AND (a.retorno_tentativa_em IS NULL OR a.retorno_tentativa_em <= (now() AT TIME ZONE 'America/Fortaleza') - interval '6 hours')
-            AND COALESCE(a.retorno_notificado_em::date, a.data_hora::date) + a.frequencia_retorno_dias <= ?
+    private record Retorno(long id, String cliente, int dias, boolean marco) {}
+    private static final String HOJE_LOCAL = "(now() AT TIME ZONE 'America/Fortaleza')::date";
+    private static final String RETORNO_VENCIDO = """
+            a.status = 'AGENDADO'
+            AND (
+                (a.frequencia_retorno_dias IS NOT NULL
+                 AND COALESCE(a.retorno_notificado_em::date, a.data_hora::date) + a.frequencia_retorno_dias <= %s)
+                OR (a.frequencia_retorno_dias IS NULL
+                    AND (%s - a.data_hora::date) IN (15,20,25,30)
+                    AND (a.retorno_notificado_em IS NULL OR a.retorno_notificado_em::date < %s))
+            )
             AND NOT EXISTS (SELECT 1 FROM agendamentos posterior
                 WHERE posterior.cliente_id = a.cliente_id
                   AND posterior.barbeiro_id = a.barbeiro_id
-                  AND posterior.data_hora > a.data_hora AND posterior.status <> 'CANCELADO')
+                  AND (posterior.data_hora,posterior.id) > (a.data_hora,a.id)
+                  AND posterior.status <> 'CANCELADO')
+            """.formatted(HOJE_LOCAL, HOJE_LOCAL, HOJE_LOCAL);
+    private static final String RETORNO_ELEGIVEL = RETORNO_VENCIDO + """
+            AND (a.retorno_tentativa_em IS NULL OR a.retorno_tentativa_em <= (now() AT TIME ZONE 'America/Fortaleza') - interval '6 hours')
             """;
+    // Marcos têm janela de um dia: priorizar antes da recorrência que aceita atraso.
+    private static final String ORDEM_RETORNO = "CASE WHEN a.frequencia_retorno_dias IS NULL THEN 0 ELSE 1 END";
+    private static final String DATA_RETORNO = "COALESCE(COALESCE(a.retorno_notificado_em::date,a.data_hora::date) + a.frequencia_retorno_dias, " + HOJE_LOCAL + ")";
 
     public WebPushService(JdbcTemplate jdbc, AdminRepository admins, WebPushSender sender) {
         this.jdbc = jdbc; this.admins = admins; this.sender = sender;
@@ -128,13 +141,12 @@ public class WebPushService {
     public boolean processarRetornosAgendados() {
         if (!sender.enabled() || !jobRetornoEmExecucao.compareAndSet(false, true)) return false;
         try {
-            var hoje = java.time.LocalDate.now(java.time.ZoneId.of("America/Fortaleza"));
             var ids = jdbc.query("SELECT a.barbeiro_id FROM agendamentos a JOIN barbeiros b ON b.id=a.barbeiro_id "
                     + "WHERE b.ativo=true AND " + RETORNO_ELEGIVEL
                     + " AND EXISTS (SELECT 1 FROM admins ad JOIN push_dispositivos p ON p.admin_id=ad.id "
                     + "WHERE ad.ativo=true AND ad.role IN ('ADMIN','FUNCIONARIO') AND ad.barbeiro_id=a.barbeiro_id) "
-                    + "GROUP BY a.barbeiro_id ORDER BY min(COALESCE(a.retorno_notificado_em::date,a.data_hora::date) + a.frequencia_retorno_dias),a.barbeiro_id LIMIT 10",
-                    (rs,n) -> rs.getLong(1), hoje);
+                    + "GROUP BY a.barbeiro_id ORDER BY min(" + ORDEM_RETORNO + "),min(" + DATA_RETORNO + "),a.barbeiro_id LIMIT 10",
+                    (rs,n) -> rs.getLong(1));
             ids.forEach(this::processarRetornos);
             return true;
         } finally { jobRetornoEmExecucao.set(false); }
@@ -154,20 +166,26 @@ public class WebPushService {
                 + "WHERE a.barbeiro_id=? AND a.ativo=true AND b.ativo=true AND a.role IN ('ADMIN','FUNCIONARIO')",
                 (rs,n)->new Destino(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getBoolean(5)),barbeiroId);
         if (destinos.isEmpty()) return;
-        var hoje = java.time.LocalDate.now(java.time.ZoneId.of("America/Fortaleza"));
-        var retornos = jdbc.query("SELECT a.id,c.nome,a.frequencia_retorno_dias FROM agendamentos a "
+        var retornos = jdbc.query("SELECT a.id,c.nome,COALESCE(a.frequencia_retorno_dias," + HOJE_LOCAL
+                + " - a.data_hora::date),a.frequencia_retorno_dias IS NULL FROM agendamentos a "
                 + "JOIN clientes c ON c.id=a.cliente_id WHERE a.barbeiro_id=? AND "
-                + RETORNO_ELEGIVEL + " ORDER BY COALESCE(a.retorno_notificado_em::date, a.data_hora::date) + a.frequencia_retorno_dias, a.id LIMIT 20",
-                (rs,n)->new Retorno(rs.getLong(1),rs.getString(2),rs.getInt(3)),barbeiroId,hoje);
+                + RETORNO_ELEGIVEL + " ORDER BY " + ORDEM_RETORNO + "," + DATA_RETORNO + ",a.id LIMIT 20",
+                (rs,n)->new Retorno(rs.getLong(1),rs.getString(2),rs.getInt(3),rs.getBoolean(4)),barbeiroId);
         for (Retorno retorno : retornos) {
             // Claim persistente evita envio concorrente e limita nova tentativa em caso de falha.
             int claimed = jdbc.update("UPDATE agendamentos a SET retorno_tentativa_em=(now() AT TIME ZONE 'America/Fortaleza') "
                     + "WHERE a.id=? AND a.barbeiro_id=? AND " + RETORNO_ELEGIVEL,
-                    retorno.id(),barbeiroId,hoje);
+                    retorno.id(),barbeiroId);
             if (claimed != 1) continue;
             boolean aceito = false;
             for (Destino destino : destinos) {
-                aceito |= enviar(destino, mensagemRetorno(retorno.cliente(), retorno.dias(), destino.exibirCliente()));
+                // Reavaliar imediatamente antes de cada envio: reserva posterior pode ter sido criada após o claim.
+                if (!Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM agendamentos a WHERE a.id=? AND a.barbeiro_id=? AND "
+                        + RETORNO_VENCIDO + ")", Boolean.class, retorno.id(), barbeiroId))) break;
+                String mensagem = retorno.marco()
+                        ? mensagemMarco(retorno.cliente(), retorno.dias(), destino.exibirCliente())
+                        : mensagemRetorno(retorno.cliente(), retorno.dias(), destino.exibirCliente());
+                aceito |= enviar(destino, mensagem);
             }
             if (aceito) jdbc.update("UPDATE agendamentos SET retorno_notificado_em=(now() AT TIME ZONE 'America/Fortaleza') WHERE id=? AND barbeiro_id=?",
                     retorno.id(),barbeiroId);
@@ -177,6 +195,11 @@ public class WebPushService {
     static String mensagemRetorno(String cliente, int dias, boolean nome) {
         return "Lembrete de retorno\n" + (nome ? limpar(cliente) + " · " : "")
                 + "Frequência de corte: " + dias + " dias. Verifique a possibilidade de um novo agendamento.";
+    }
+
+    static String mensagemMarco(String cliente, int dias, boolean nome) {
+        return "Lembrete de fidelização\n" + (nome ? limpar(cliente) + " · " : "")
+                + "Completou " + dias + " dias desde a última data agendada, sem nova reserva.";
     }
 
     private boolean enfileirar(Runnable task) {
