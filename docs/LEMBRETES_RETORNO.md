@@ -42,9 +42,15 @@ Os resultados abaixo são históricos e descrevem a primeira versão antes da re
 - Não mesclar o frontend na main antes de homologar a nova imagem e preparar a publicação coordenada: o auto deploy pode publicar o formulário antes da API nova. O digest da imagem candidata local não equivale a um digest já publicado no GHCR.
 - Backup: o documento ENTREGA_E_OPERACAO.md registra ensaio aprovado com dados fictícios em 03/12, mas primeiro backup real, certificado, destino e agendamento ainda pendentes de confirmação. Não solicitar chaves privadas ou credenciais no chat.
 
+## Imagem candidata publicada (08/12/2026)
+- Quality checks [48076102543](https://github.com/ltompson/alquimista-barbearia/actions/runs/48076102543): PASS.
+- GraalVM Native [48082682655](https://github.com/ltompson/alquimista-barbearia/actions/runs/48082682655), commit `8b471ae03cd049fbac4f2c7566aea5b0927acf32`: compilação, homologação (125 + 14 + 8 cenários, TLS), auditoria e publicação PASS.
+- Imagem publicada: `ghcr.io/ltompson/alquimista-barbearia-native@sha256:24e4787281a8f1f41b9655c9db64473863258137805672560bdc77bac79f7555`. Dockerfile candidato fixado nesse digest; não corresponde a deploy comercial.
+- Teste de V10 em PostgreSQL descartável: transação única com lock_timeout 750 ms e statement_timeout 15 s; contenção simulada abortou em 812 ms sem alterações parciais; execução sem contenção e reexecução preservaram registros anteriores. Em produção, DDL pode adquirir bloqueios breves e não há garantia de indisponibilidade zero.
+
 ## Portão de publicação
-1. Confirmar backup de produção cifrado, recente, recuperável e autorizado; existência de script ou backup de teste não basta.
-2. Após autorização de publicação, enviar a branch de homologação sem mesclar na main. O workflow GraalVM inclui `feat/lembretes-retorno`: compila, executa a suíte nativa e audita o runtime. A publicação da imagem dessa branch exige `workflow_dispatch` com `publish: true`. Acompanhar resultados, registrar digest do GHCR e guardar as referências anteriores para rollback. O workflow revisado localmente ainda não foi executado no GitHub.
+1. Backup de produção permanece recomendado, mas foi retirado do escopo por decisão do responsável pela atividade. Sem backup confirmado, não há garantia de recuperação de dados; rollback da aplicação não substitui recuperação de dados.
+2. Branch candidata e imagem publicadas; confirmar digest e referências de rollback. Não mesclar na main antes de preparar a sequência de publicação.
 3. Com autorização específica, revisar schema de produção e aplicar somente V10, em transação controlada, sem seeds, DELETE, TRUNCATE ou preenchimento retroativo; verificar contagem e integridade sem expor registros.
 4. Publicar backend compatível primeiro, depois frontend. Preservar VAPID e inscrições atuais.
 5. Validar versão, logs e comportamento sem criar reservas fictícias de produção. Testar recebimento em ambiente de homologação/dispositivo autorizado.
