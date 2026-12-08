@@ -73,7 +73,7 @@ O cliente pode escolher uma frequência de corte de **15, 20 ou 30 dias**. O sis
 | Marco já aceito pelo provedor ou data ultrapassada | Não repetir nem acumular avisos perdidos. |
 | Cliente não agenda novamente após o 30º dia | Marcos encerrados. |
 
-O painel exibe o próximo marco e a data do último aviso aceito pelo provedor. A opção pública de frequência permanece opcional; os avisos são internos ao barbeiro e não enviam mensagens automáticas ao cliente.
+O painel de ação abre em **Ação hoje**, priorizando os marcos de 30, 25, 20 e 15 dias e os vencimentos de frequência definida. Os cards clicáveis filtram os marcos exatos de hoje, próximos 7 dias, carteira completa, com/sem frequência, atrasados, reservas futuras e marcos encerrados. Os dias decorridos ficam em destaque, com próximo marco, prazo restante, última aceitação pelo provedor e acesso manual ao WhatsApp. Uma reserva futura exclui o cliente da ação imediata; continua visível na carteira. A opção pública de frequência permanece opcional; os avisos são internos ao barbeiro e não enviam mensagens automáticas ao cliente.
 
 O controle é individual: um novo agendamento não reinicia o ciclo de outros clientes. Reservas canceladas são desconsideradas; o profissional responsável recebe o Web Push e decide se entra em contato com o cliente. O histórico da agenda não é apagado nem reescrito.
 

@@ -72,7 +72,7 @@ Customers can select a **15-, 20- or 30-day** haircut frequency. The system trac
 | Provider already accepted the milestone or the date has passed | No repeat or accumulated missed reminders. |
 | No new booking after day 30 | Milestone cycle ends. |
 
-The dashboard displays the next milestone and the date of the last provider-accepted notification. Selecting a frequency remains optional; alerts are internal to the assigned professional, with no automatic customer messages.
+The action dashboard opens on **Today's actions**, prioritizing day-30/25/20/15 milestones and due selected-frequency reminders. Clickable filters cover today's exact milestones, the next 7 days, all customers, selected/no frequency, overdue reminders, future bookings and completed milestone cycles. Cards highlight elapsed days, the next milestone, remaining time, last provider acceptance and manual WhatsApp access. Future bookings are excluded from immediate actions but remain in the customer list. Selecting a frequency remains optional; alerts are internal to the assigned professional, with no automatic customer messages.
 
 The cycle is individual: a new booking does not reset other customers' reminders. Canceled bookings are excluded; the assigned professional receives Web Push and decides whether to contact the customer. Booking history is not erased or rewritten.
 
