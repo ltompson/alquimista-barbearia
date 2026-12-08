@@ -1,3 +1,3 @@
-# Imagem nativa homologada pelo GitHub Actions (commit a860db3; run 48124519483).
+# Imagem nativa homologada pelo GitHub Actions (commit 6f304b1; run 48137185305).
 # Atualizar o digest somente após recompilar e homologar alterações do backend.
-FROM ghcr.io/ltompson/alquimista-barbearia-native@sha256:2ef258b72b076fcb5ef1e9289941d7c3a2890a5485430a672f5b374025c10a95
+FROM ghcr.io/ltompson/alquimista-barbearia-native@sha256:ef681c4fb5dda73d19c8cd87de3e2e5f477b02f09ba6a666a431f8d7c5ab45c7
