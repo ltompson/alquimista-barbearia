@@ -34,10 +34,15 @@ https.createServer({key:fs.readFileSync('/certs/server.key'),cert:fs.readFileSyn
    if(req.url.endsWith('/retorno-a')||req.url.endsWith('/retorno-b')){
      if(req.headers['content-encoding']!=='aes128gcm')throw Error('return encryption missing');
      const plain=decrypt(body);
-     if(!plain.startsWith('Lembrete de retorno\n')||plain.includes('119000'))throw Error('return title/privacy');
-     if(req.url.endsWith('/retorno-a')&&(!plain.includes('Cliente Retorno A')||!plain.includes('15 dias')||plain.includes('Cliente Retorno B')))throw Error('return A scope');
-     if(req.url.endsWith('/retorno-b')&&(plain.includes('Cliente Retorno')||!plain.includes('30 dias')))throw Error('return B privacy');
-     console.log('MOCK_RETORNO_PASS '+req.url);
+     if(plain.startsWith('Lembrete de fidelização\n')){
+       if(!req.url.endsWith('/retorno-a')||!plain.includes('Cliente Retorno Legado · Completou 25 dias')||plain.includes('119000'))throw Error('milestone scope/content');
+       console.log('MOCK_MARCO_PASS '+req.url);
+     }else{
+       if(!plain.startsWith('Lembrete de retorno\n')||plain.includes('119000'))throw Error('return title/privacy');
+       if(req.url.endsWith('/retorno-a')&&(!plain.includes('Cliente Retorno A')||!plain.includes('15 dias')||plain.includes('Cliente Retorno B')))throw Error('return A scope');
+       if(req.url.endsWith('/retorno-b')&&(plain.includes('Cliente Retorno')||!plain.includes('30 dias')))throw Error('return B privacy');
+       console.log('MOCK_RETORNO_PASS '+req.url);
+     }
    }else if(req.url.endsWith('/admin')||req.url.endsWith('/staff')){
      if(req.headers['content-encoding']!=='aes128gcm')throw Error('encrypted content encoding missing');
      const plain=decrypt(body);

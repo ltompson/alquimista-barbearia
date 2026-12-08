@@ -13,6 +13,13 @@ class LembreteRetornoTest {
                     () -> AgendamentoService.validarFrequenciaRetorno(dias));
     }
     @Test
+    void mensagemMarcoRespeitaPrivacidadeEQuantidadeDeDias() {
+        for (int dias : new int[]{15,20,25,30}) {
+            assertTrue(WebPushService.mensagemMarco("Cliente\nQA", dias, true).contains("Cliente QA · Completou " + dias + " dias"));
+            assertFalse(WebPushService.mensagemMarco("Cliente QA", dias, false).contains("Cliente QA"));
+        }
+    }
+    @Test
     void mensagemRespeitaPreferenciaDePrivacidade() {
         String nome = "Cliente\nFictício";
         String privada = WebPushService.mensagemRetorno(nome, 20, false);

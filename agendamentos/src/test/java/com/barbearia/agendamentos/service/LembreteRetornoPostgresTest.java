@@ -51,7 +51,7 @@ class LembreteRetornoPostgresTest {
         jdbc.update(insert,4,4,1,passado,"AGENDADO",20);
         jdbc.update(insert,5,4,1,futuro,"AGENDADO",null);
         jdbc.update(insert,6,5,2,passado,"AGENDADO",30);
-        jdbc.update(insert,7,6,1,passado,"AGENDADO",null);
+        jdbc.update(insert,7,6,1,passado.minusDays(1),"AGENDADO",null);
         var sender = mock(WebPushSender.class);
         when(sender.enabled()).thenReturn(true);
         when(sender.send(anyString(),anyString(),anyString(),anyString())).thenReturn(201);
@@ -153,6 +153,57 @@ class LembreteRetornoPostgresTest {
             assertTrue(agendado.processarRetornosAgendados());
             verify(sender,never()).send(anyString(),anyString(),anyString(),anyString());
         } finally { agendado.close(); }
+
+        // Marcos exatos sem frequência: banco real, sem dependência de login.
+        jdbc.execute("INSERT INTO clientes VALUES (10,'Marco 15'),(11,'Marco 20'),(12,'Marco 25'),(13,'Marco 30'),(14,'Marco perdido'),(15,'Marco substituido'),(16,'Marco cancelado'),(17,'Marco encerrado'),(18,'Marco repetido'),(19,'Marco com falha')");
+        int[] dias = {15,20,25,30,16,20,25,31,15,20};
+        for (int i=0; i<dias.length; i++) {
+            int id = 10+i;
+            jdbc.update(insert,id,id,id==12?2:1,hoje.minusDays(dias[i]).atTime(10,0),id==16?"CANCELADO":"AGENDADO",null);
+        }
+        jdbc.update(insert,20,15,1,futuro,"AGENDADO",null);
+        // Mesmo horário, ID posterior válido deve invalidar o anterior.
+        jdbc.update(insert,21,18,1,hoje.minusDays(15).atTime(10,0),"AGENDADO",null);
+        jdbc.update("UPDATE agendamentos SET retorno_notificado_em=CAST(? AS date) WHERE id=21",hoje);
+        jdbc.update("UPDATE agendamentos SET retorno_tentativa_em=(now() AT TIME ZONE 'America/Fortaleza') WHERE id=19");
+        clearInvocations(sender);
+        var marcos = new WebPushService(jdbc,admins,sender);
+        try {
+            assertTrue(marcos.processarRetornosAgendados());
+            verify(sender,times(1)).send(eq("qa:a"),anyString(),anyString(),contains("Marco 15 · Completou 15 dias"));
+            verify(sender,times(1)).send(eq("qa:a"),anyString(),anyString(),contains("Marco 20 · Completou 20 dias"));
+            verify(sender,times(1)).send(eq("qa:a"),anyString(),anyString(),contains("Marco 30 · Completou 30 dias"));
+            verify(sender,times(1)).send(eq("qa:b"),anyString(),anyString(),argThat(s -> s.contains("Completou 25 dias") && !s.contains("Marco 25")));
+            verify(sender,times(4)).send(anyString(),anyString(),anyString(),anyString());
+        } finally { marcos.close(); }
+        assertEquals(4,jdbc.queryForObject("select count(*) from agendamentos where id between 10 and 19 and retorno_notificado_em::date=?",Integer.class,hoje));
+        clearInvocations(sender);
+        processar(jdbc,admins,sender);
+        verify(sender,never()).send(anyString(),anyString(),anyString(),anyString());
+
+        // Simulação de novo marco cinco dias depois: não repetir o marco anterior.
+        jdbc.update("UPDATE agendamentos SET data_hora=data_hora-interval '5 days', retorno_notificado_em=CAST(? AS date), retorno_tentativa_em=NULL WHERE id=10",hoje.minusDays(5));
+        clearInvocations(sender);
+        processar(jdbc,admins,sender);
+        verify(sender,times(1)).send(eq("qa:a"),anyString(),anyString(),contains("Marco 15 · Completou 20 dias"));
+        clearInvocations(sender);
+        processar(jdbc,admins,sender);
+        verify(sender,never()).send(anyString(),anyString(),anyString(),anyString());
+        // Falha liberada para nova tentativa no mesmo dia, sem acumular avisos anteriores.
+        jdbc.update("UPDATE agendamentos SET retorno_tentativa_em=(now() AT TIME ZONE 'America/Fortaleza') - interval '7 hours' WHERE id=19");
+        when(sender.send(anyString(),anyString(),anyString(),anyString())).thenReturn(400);
+        processar(jdbc,admins,sender);
+        verify(sender,times(1)).send(eq("qa:a"),anyString(),anyString(),contains("Marco com falha · Completou 20 dias"));
+        assertNull(jdbc.queryForObject("select retorno_notificado_em from agendamentos where id=19",java.sql.Timestamp.class));
+        clearInvocations(sender);
+        processar(jdbc,admins,sender);
+        verify(sender,never()).send(anyString(),anyString(),anyString(),anyString());
+        jdbc.update("UPDATE agendamentos SET retorno_tentativa_em=(now() AT TIME ZONE 'America/Fortaleza') - interval '7 hours' WHERE id=19");
+        when(sender.send(anyString(),anyString(),anyString(),anyString())).thenReturn(201);
+        processar(jdbc,admins,sender);
+        verify(sender,times(1)).send(eq("qa:a"),anyString(),anyString(),contains("Marco com falha · Completou 20 dias"));
+        assertEquals(hoje,jdbc.queryForObject("select retorno_notificado_em::date from agendamentos where id=19",java.sql.Date.class).toLocalDate());
+        assertEquals(12,jdbc.queryForObject("select count(*) from agendamentos where id>=10",Integer.class));
     }
     private static void processar(JdbcTemplate jdbc, AdminRepository admins, WebPushSender sender) {
         var service = new WebPushService(jdbc,admins,sender);

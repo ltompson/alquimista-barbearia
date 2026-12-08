@@ -55,7 +55,7 @@ public record FidelizacaoResponseDTO(
         var ultimoDecorrido = decorrido == null ? null : decorrido.getDataHora().toLocalDate();
         Integer dias = a.getFrequenciaRetornoDias();
         if (dias != null && !List.of(15,20,30).contains(dias)) dias = null;
-        var aviso = dias == null || a.getRetornoNotificadoEm() == null ? null : a.getRetornoNotificadoEm().toLocalDate();
+        var aviso = a.getRetornoNotificadoEm() == null ? null : a.getRetornoNotificadoEm().toLocalDate();
         var proximo = dias == null ? null : Objects.requireNonNullElse(aviso, ultimo).plusDays(dias);
         return new FidelizacaoResponseDTO(a.getId(),
                 new AgendamentoAdminResponseDTO.ClienteResumo(a.getCliente().getNome(), a.getCliente().getTelefone()),

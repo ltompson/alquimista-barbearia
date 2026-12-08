@@ -143,6 +143,22 @@ mocklogs="$(docker logs "$push" 2>&1)"
 [[ "$(grep -c 'MOCK_RETORNO_PASS /fcm/send/retorno-a' <<< "$mocklogs")" == 2 ]]
 [[ "$(grep -c 'MOCK_RETORNO_PASS /fcm/send/retorno-b' <<< "$mocklogs")" == 2 ]]
 echo PASS_RECORRENCIA_PUSH_CRIPTOGRAFADO
+# Marco exato de 25 dias em cliente legado; demais ciclos já aceitos hoje.
+docker rm -f "$app" >/dev/null
+docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "UPDATE agendamentos SET data_hora=(now() AT TIME ZONE 'America/Fortaleza')::date - 25 + time '09:00' WHERE cliente_id=(SELECT id FROM clientes WHERE nome='Cliente Retorno Legado'); UPDATE push_dispositivos SET ultimo_status=NULL WHERE endpoint LIKE '%/retorno-a' OR endpoint LIKE '%/retorno-b';" >/dev/null
+run_app "$app" db
+ready=false
+for i in $(seq 1 120); do
+  if [[ "$(docker inspect --format '{{.State.Status}}' "$app")" != running ]]; then docker logs --tail 30 "$app"; exit 1; fi
+  if docker logs "$app" 2>&1 | grep -q 'Started AgendamentosApplication in'; then ready=true; break; fi
+  sleep 1
+done
+[[ "$ready" == true ]] || { echo STARTUP_MARCOS_TIMEOUT; exit 1; }
+docker run --rm -i --network "container:$app" --entrypoint node node:24-bookworm-slim - --marcos < native/qa/retorno-native.cjs
+mocklogs="$(docker logs "$push" 2>&1)"
+[[ "$(grep -c 'MOCK_MARCO_PASS /fcm/send/retorno-a' <<< "$mocklogs")" == 1 ]]
+[[ "$(grep -c 'MOCK_MARCO_PASS /fcm/send/retorno-b' <<< "$mocklogs" || true)" == 0 ]]
+echo PASS_MARCO_PUSH_CRIPTOGRAFADO
 else
   echo QA_ROLLBACK_ONLY: cenarios exclusivos da nova funcionalidade nao se aplicam
 fi

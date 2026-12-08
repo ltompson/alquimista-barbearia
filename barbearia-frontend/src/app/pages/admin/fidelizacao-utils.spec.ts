@@ -27,6 +27,17 @@ describe('Ciclos de fidelização', () => {
     expect(ciclosRetorno([{ ...futuro, ultimoAgendamentoDecorrido: null }], '2026-12-08')[0].diasDesdeUltimo).toBeNull();
     expect(ciclosRetorno([{ ...futuro, ultimoAgendamento: '2026-12-08', ultimoAgendamentoDecorrido: '2026-12-08' }], '2026-12-08')[0].diasDesdeUltimo).toBe(0);
   });
+  it('calcula os quatro marcos, pula datas perdidas e encerra após 30 dias', () => {
+    const sem = { ...base, frequenciaRetornoDias: null, proximoLembrete: null, ultimoAgendamento: '2026-11-23' };
+    for (const [hoje, dias] of [['2026-12-08', 15], ['2026-12-13', 20], ['2026-12-18', 25], ['2026-12-23', 30]] as const) {
+      expect(ciclosRetorno([sem], hoje)[0].proximoMarco).toEqual({ dias, data: hoje });
+    }
+    expect(ciclosRetorno([{ ...sem, ultimoAvisoAceito: '2026-12-08' }], '2026-12-08')[0].proximoMarco?.dias).toBe(20);
+    expect(ciclosRetorno([sem], '2026-12-09')[0].proximoMarco?.dias).toBe(20);
+    expect(ciclosRetorno([sem], '2026-12-24')[0].proximoMarco).toBeNull();
+    expect(ciclosRetorno([{ ...sem, ultimoAgendamento: '2026-12-12', ultimoAgendamentoDecorrido: '2026-11-23' }], '2026-12-08')[0].proximoMarco).toEqual({ dias: 15, data: '2026-12-27' });
+    expect(ciclosRetorno([base], '2026-12-08')[0].proximoMarco).toBeNull();
+  });
   it('mantém a data calculada pelo servidor e ignora registros inválidos', () => {
     expect(ciclosRetorno([{ ...base, ultimoAvisoAceito: '2026-12-08', proximoLembrete: '2026-12-23' }], '2026-12-08')[0].proximo).toBe('2026-12-23');
     expect(ciclosRetorno([{ ...base, proximoLembrete: '2026-02-30' }, { ...base, id: 2, frequenciaRetornoDias: 17 }], '2026-12-08')).toEqual([]);

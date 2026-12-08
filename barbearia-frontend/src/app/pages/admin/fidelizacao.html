@@ -1,6 +1,6 @@
 <div class="fidelizacao">
   <div class="fidelizacao-intro">
-    <p>Todos os clientes com agendamento válido aparecem aqui, uma vez por profissional. A contagem usa a última data agendada até hoje, sem presumir comparecimento. Somente quem escolheu frequência tem lembrete automático.</p>
+    <p>Todos os clientes com agendamento válido aparecem aqui, uma vez por profissional. A contagem usa a última data agendada até hoje, sem presumir comparecimento. Sem frequência definida, os avisos ao barbeiro ocorrem nos marcos de 15, 20, 25 e 30 dias. Uma nova reserva válida substitui o ciclo anterior.</p>
     <button type="button" class="atualizar" (click)="atualizar()" [disabled]="carregando()">Atualizar lista</button>
   </div>
   @if (carregando()) {
@@ -38,10 +38,12 @@
                 <div><dt>Reserva futura (mais recente)</dt><dd>{{ data(c.ultimo) }}</dd></div>
               }
               <div><dt>Frequência</dt><dd>{{ c.frequencia === null ? 'Não definida' : c.frequencia + ' dias' }}</dd></div>
-              <div><dt>Próximo lembrete</dt><dd>{{ c.proximo ? data(c.proximo) : 'Sem lembrete automático' }}</dd></div>
-              @if (c.frequencia !== null) {
-                <div><dt>Último aviso aceito pelo provedor</dt><dd>{{ c.ultimoAviso ? data(c.ultimoAviso) : 'Não registrado' }}</dd></div>
+              @if (c.frequencia === null) {
+                <div><dt>Próximo marco</dt><dd>{{ c.proximoMarco ? c.proximoMarco.dias + ' dias · ' + data(c.proximoMarco.data) : 'Marcos encerrados' }}</dd></div>
+              } @else {
+                <div><dt>Próximo lembrete</dt><dd>{{ c.proximo ? data(c.proximo) : '—' }}</dd></div>
               }
+              <div><dt>Último aviso aceito pelo provedor</dt><dd>{{ c.ultimoAviso ? data(c.ultimoAviso) : 'Não registrado' }}</dd></div>
             </dl>
             @if (c.whatsapp) {
               <a class="whatsapp" [href]="c.whatsapp" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Abrir WhatsApp de ' + c.cliente + ' (nova aba)'">WhatsApp</a>

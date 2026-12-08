@@ -63,7 +63,7 @@ describe('Reagendamento administrativo', () => {
     expect(fixture.nativeElement.textContent).toContain('Cliente de QA');
     expect(fixture.nativeElement.querySelector('app-fidelizacao a').getAttribute('href')).toBe('https://wa.me/5586999990000');
     expect(fixture.nativeElement.textContent).toContain('Cliente antigo de QA');
-    expect(fixture.nativeElement.textContent).toContain('Sem lembrete automático');
+    expect(fixture.nativeElement.textContent).toContain('Marcos encerrados');
     const filtros = Array.from(fixture.nativeElement.querySelectorAll('app-fidelizacao .resumo button')) as HTMLButtonElement[];
     expect(filtros[0].querySelector('strong')?.textContent).toBe('2');
     const sem = filtros.find(b => b.textContent?.includes('Sem frequência'))!;

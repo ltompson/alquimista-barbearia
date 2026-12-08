@@ -14,6 +14,7 @@ export interface CicloRetorno {
   frequencia: number | null;
   proximo: string | null;
   ultimoAviso: string | null;
+  proximoMarco: { dias: number; data: string } | null;
   status: StatusRetorno;
   whatsapp: string | null;
 }
@@ -53,13 +54,18 @@ export function ciclosRetorno(reservas: readonly ReservaFidelizacao[], hoje = ho
       Math.round((Date.parse(hoje + 'T00:00:00Z') - Date.parse(ultimoDecorrido + 'T00:00:00Z')) / 86400000);
     if (frequencia !== null && (![15, 20, 30].includes(frequencia) || !proximo)) return [];
     if (frequencia === null && reserva.proximoLembrete !== null) return [];
-    const ultimoAviso = frequencia === null ? null : diaISO(reserva.ultimoAvisoAceito);
+    const ultimoAviso = diaISO(reserva.ultimoAvisoAceito);
+    // O marco usa a última reserva válida, inclusive futura, nunca uma anterior substituída.
+    const proximoMarco = frequencia === null
+      ? [15, 20, 25, 30].map(dias => ({ dias, data: somarDias(ultimo, dias) }))
+        .find(m => m.data >= hoje && (!ultimoAviso || m.data > ultimoAviso)) ?? null
+      : null;
     const status: StatusRetorno = proximo === null ? 'SEM_FREQUENCIA' : proximo < hoje ? 'ATRASADO' : proximo === hoje ? 'HOJE' : proximo <= limite ? 'PROXIMO' : 'PREVISTO';
     return [{
       id: reserva.id, cliente: reserva.cliente?.nome || 'Cliente',
       profissional: reserva.barbeiro?.nome || 'Barbeiro', ultimo, ultimoDecorrido,
       diasDesdeUltimo, agendamentoFuturo: ultimo > hoje, frequencia, proximo,
-      ultimoAviso, status, whatsapp: linkClienteWhatsApp(reserva.cliente?.telefone)
+      ultimoAviso, proximoMarco, status, whatsapp: linkClienteWhatsApp(reserva.cliente?.telefone)
     }];
   }).sort((a, b) => (a.proximo ?? '9999-12-31').localeCompare(b.proximo ?? '9999-12-31')
     || (a.ultimoDecorrido ?? '9999-12-31').localeCompare(b.ultimoDecorrido ?? '9999-12-31') || a.id - b.id);
