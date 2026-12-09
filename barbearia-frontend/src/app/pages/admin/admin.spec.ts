@@ -34,7 +34,7 @@ describe('Reagendamento administrativo', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => { http.verify(); fixture.destroy(); });
+  afterEach(() => { http.verify(); fixture.destroy(); localStorage.removeItem('alquimista.fidelizacao.contatos.v1.teste'); });
 
   it('exibe as oito seções administrativas incluindo Fidelização, Notificações e Minha conta', () => {
     vi.spyOn(component, 'isMobile').mockReturnValue(false);
@@ -73,7 +73,17 @@ describe('Reagendamento administrativo', () => {
     const filtro = (nome:string) => botoes.find(b => b.textContent?.includes(nome))!;
     expect(filtro('Ação hoje').getAttribute('aria-pressed')).toBe('true');
     expect(nomes()).toEqual(['Cliente marco de QA','Cliente de QA']);
-    expect(painel.querySelector('a').getAttribute('href')).toBe('https://wa.me/5586999990000');
+    const link = new URL(painel.querySelector('a').getAttribute('href'));
+    expect(link.origin + link.pathname).toBe('https://wa.me/5586999990000');
+    expect(link.searchParams.get('text')).toContain('Olá, Cliente!');
+    const marcar = painel.querySelector('.contato-registro') as HTMLButtonElement;
+    expect(marcar.getAttribute('aria-pressed')).toBe('false');
+    marcar.click(); fixture.detectChanges();
+    expect(marcar.getAttribute('aria-pressed')).toBe('true');
+    expect(marcar.textContent).toContain('Contatado');
+    expect(localStorage.getItem('alquimista.fidelizacao.contatos.v1.teste')).not.toContain('99999');
+    marcar.click(); fixture.detectChanges();
+    expect(marcar.getAttribute('aria-pressed')).toBe('false');
     expect(filtro('Todos os clientes').querySelector('strong')?.textContent).toBe('4');
     filtro('25 dias').click(); fixture.detectChanges();
     expect(nomes()).toEqual(['Cliente marco de QA']);

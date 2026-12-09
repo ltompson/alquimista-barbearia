@@ -56,7 +56,12 @@
                     <div><dt>Data</dt><dd>{{ reserva.data | date:'dd/MM/yyyy' }}</dd></div>
                     <div><dt>Horário</dt><dd>{{ reserva.horario }}–{{ horarioFim(reserva.horario, reserva.duracaoMinutos) }} · {{ formatarDuracao(reserva.duracaoMinutos) }}</dd></div>
                   </dl>
+                  <div *ngIf="linkComprovante(reserva) as contato" class="comprovante-contato">
+                    <a mat-button [href]="contato.url" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><mat-icon aria-hidden="true">chat</mat-icon>{{ contato.preenchido ? 'Enviar detalhes pelo WhatsApp' : 'Falar com a barbearia' }}</a>
+                    <button *ngIf="!contato.preenchido" type="button" mat-button (click)="copiarComprovante(reserva)">Copiar detalhes</button>
+                  </div>
                   <button type="button" mat-button (click)="baixarCalendario(reserva)">Adicionar ao calendário</button>
+                  <p class="booking-footnote">O calendário poderá lembrar um dia antes. Confirme o salvamento no seu aparelho; alterações na reserva não atualizam o calendário.</p>
                   <button type="button" mat-button (click)="removerComprovante(reserva)">Remover comprovante</button>
                 </div>
               </article>

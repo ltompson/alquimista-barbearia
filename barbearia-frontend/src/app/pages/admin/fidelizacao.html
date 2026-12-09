@@ -30,6 +30,8 @@
         <button type="button" [attr.aria-pressed]="filtro() === f.id" (click)="selecionar(f.id)">{{ f.nome }} <strong>{{ totais()[f.id] }}</strong></button>
       }
     </div>
+    <p class="nota">Confirme a autorização do cliente antes de contatá-lo. Após enviar a mensagem, marque o contato manualmente. As marcações ficam neste navegador e não sincronizam entre aparelhos.</p>
+    @if (avisoContatos()) { <p class="nota" role="status">{{ avisoContatos() }}</p> }
     <div class="lista-topo">
       <div class="lista-titulo"><h3>{{ tituloLista() }}</h3><p aria-live="polite">{{ visiveis().length }} de {{ ciclos().length }} clientes por profissional</p></div>
       <label class="busca">Buscar nesta lista
@@ -74,9 +76,14 @@
               }
               @if (c.ultimoAviso) { <small>Último aviso aceito: {{ data(c.ultimoAviso) }}</small> }
             </div>
-            @if (c.whatsapp) {
-              <a class="whatsapp" [href]="c.whatsapp" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Abrir WhatsApp de ' + c.cliente + ' (nova aba)'">WhatsApp</a>
-            } @else { <span class="sem-contato">Telefone indisponível</span> }
+            <div class="contato-acoes">
+              @if (linkContato(c); as link) {
+                <a class="whatsapp" [href]="link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" [attr.aria-label]="'Abrir WhatsApp de ' + c.cliente + ' (nova aba)'">{{ c.acaoHoje ? 'Contatar' : 'WhatsApp' }}</a>
+              } @else { <span class="sem-contato">Telefone indisponível</span> }
+              @if (podeRegistrar(c)) {
+                <button type="button" class="contato-registro" [attr.aria-pressed]="contatoRegistrado(c)" (click)="alternarContato(c)">{{ contatoRegistrado(c) ? 'Contatado · Desfazer' : 'Marcar como contatado' }}</button>
+              }
+            </div>
           </article>
         }
       </div>

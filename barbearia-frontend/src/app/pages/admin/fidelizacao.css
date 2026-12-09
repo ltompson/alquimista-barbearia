@@ -64,3 +64,5 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
   .categorias{gap:6px}
   .categorias button{font-size:.75rem;padding:8px 9px}
 }
+
+.contato-acoes{display:grid;gap:7px;min-width:0}.contato-registro{min-height:44px;font:inherit;font-size:.76rem;padding:8px 10px;border:1px solid var(--card-borda);border-radius:8px;background:var(--card-bg);color:var(--texto);cursor:pointer}.contato-registro[aria-pressed=true]{border-color:var(--dourado);font-weight:600}@media(max-width:1050px){.contato-acoes{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.contato-acoes .whatsapp{grid-column:auto;justify-self:stretch}}@media(max-width:600px){.contato-acoes{grid-template-columns:1fr}}

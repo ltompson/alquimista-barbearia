@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AgendamentoService } from '../../services/agendamento';
+import { AuthService } from '../../services/auth.service';
+import { chaveContato, lerContatos, linkRetorno, ContatosLocais } from './contatos-retorno';
 import { ciclosRetorno, dataRetornoBR, ReservaFidelizacao, FiltroFidelizacao, ClientePainel, painelRetorno, correspondeFiltro, hojeFortaleza } from './fidelizacao-utils';
 
 @Component({
@@ -15,6 +17,36 @@ import { ciclosRetorno, dataRetornoBR, ReservaFidelizacao, FiltroFidelizacao, Cl
 export class Fidelizacao implements OnInit {
   private agenda = inject(AgendamentoService);
   private destroyRef = inject(DestroyRef);
+  private auth = inject(AuthService);
+  private contatos = signal<ContatosLocais>({});
+  avisoContatos = signal('');
+  private get chaveArmazenamento(): string | null {
+    const usuario = this.auth.getUsuario();
+    return usuario ? 'alquimista.fidelizacao.contatos.v1.'+encodeURIComponent(usuario) : null;
+  }
+  private carregarContatos(): void {
+    try {
+      const chave=this.chaveArmazenamento;
+      this.contatos.set(chave ? lerContatos(localStorage.getItem(chave)) : {});
+    } catch { this.contatos.set({}); this.avisoContatos.set('Controle local indisponível neste navegador.'); }
+  }
+  contatoRegistrado(c: ClientePainel): boolean {
+    const chave=chaveContato(c);
+    return !!chave && !!this.contatos()[chave];
+  }
+  podeRegistrar(c: ClientePainel): boolean { return chaveContato(c)!==null && this.chaveArmazenamento!==null; }
+  linkContato(c: ClientePainel): string|null { return linkRetorno(c,location.origin+'/'); }
+  alternarContato(c: ClientePainel): void {
+    const id=chaveContato(c), chave=this.chaveArmazenamento;
+    if(!id || !chave)return;
+    try {
+      const atual=lerContatos(localStorage.getItem(chave));
+      if(atual[id])delete atual[id]; else atual[id]=new Date().toISOString();
+      localStorage.setItem(chave,JSON.stringify(atual));
+      this.contatos.set(atual);
+      this.avisoContatos.set(atual[id]?'Contato marcado neste navegador.':'Marcação removida.');
+    } catch { this.avisoContatos.set('Não foi possível salvar a marcação neste navegador.'); }
+  }
   agendamentos = signal<readonly ReservaFidelizacao[]>([]);
   carregando = signal(false);
   erro = signal('');
@@ -44,7 +76,7 @@ export class Fidelizacao implements OnInit {
       && (!busca || normalizar(c.cliente + ' ' + c.profissional).includes(busca)));
   });
   selecionar(filtro: FiltroFidelizacao): void { this.filtro.set(filtro); this.busca.set(''); }
-  ngOnInit(): void { this.atualizar(); }
+  ngOnInit(): void { this.carregarContatos(); this.atualizar(); }
   atualizar(): void {
     if (this.carregando()) return;
     this.carregando.set(true);

@@ -1,4 +1,5 @@
 import { duracaoLegivel, calcularFim, filtrarTurno } from "./agendamento-utils";
+import { linkConfirmacaoWhatsApp, mensagemComprovante } from "./confirmacao-utils";
 import { dataLocalISO } from "../../utils/datas";
 import {
   Component,
@@ -388,7 +389,12 @@ export class Agendamento {
       "DTSTART:" + utc(inicio),
       "DTEND:" + utc(fim),
       "SUMMARY:" + escape("Alquimista Barbearia - " + r.servico),
-      "DESCRIPTION:" + escape("Atendimento com " + r.profissional),
+      "DESCRIPTION:" + escape("Atendimento com " + r.profissional + ". Confira alterações com a barbearia."),
+      "BEGIN:VALARM",
+      "TRIGGER:-P1D",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:Lembrete de agendamento na Alquimista Barbearia",
+      "END:VALARM",
       "END:VEVENT",
       "END:VCALENDAR",
       "",
@@ -402,6 +408,23 @@ export class Agendamento {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  linkComprovante(r: ReservaLocal) {
+    return linkConfirmacaoWhatsApp(this.whatsappUrl, this.textoComprovante(r));
+  }
+
+  private textoComprovante(r: ReservaLocal): string {
+    return mensagemComprovante(r.servico,r.profissional,this.formatarData(r.data).split('-').reverse().join('/'),r.horario);
+  }
+
+  async copiarComprovante(r: ReservaLocal) {
+    try {
+      await navigator.clipboard.writeText(this.textoComprovante(r));
+      this.snackBar.open('Detalhes copiados. Cole a mensagem no WhatsApp.', 'OK', {duration:4000});
+    } catch {
+      this.snackBar.open('Não foi possível copiar. Consulte os dados deste comprovante.', 'OK', {duration:4000});
+    }
+  }
+
   private themeService = inject(ThemeService);
   readonly mapsUrl = this.lerLocalizacao(inject(DOCUMENT));
   readonly mapsEmbedUrl = this.lerMapaIncorporado(
