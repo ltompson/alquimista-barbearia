@@ -17,51 +17,63 @@ describe('Disponibilidade da API', () => {
     controle = TestBed.inject(HttpTestingController);
   });
   afterEach(() => { controle.verify(); vi.useRealTimers(); });
-
-  it('repete GET uma vez após 503 e devolve a resposta recuperada', async () => {
+  const falha = { status: 502, statusText: 'Bad Gateway' };
+  it('recupera GET após healthz confirmar disponibilidade', () => {
     const recebido = vi.fn();
     http.get('/api/servicos').subscribe(recebido);
     const inicial = controle.expectOne('/api/servicos');
-    expect(inicial.request.timeout).toBe(90000);
-    inicial.flush({}, { status: 503, statusText: 'Unavailable' });
-    await vi.advanceTimersByTimeAsync(1000);
+    expect(inicial.request.timeout).toBe(15000);
+    inicial.flush({}, falha);
+    controle.expectOne('/healthz').flush('ok');
     controle.expectOne('/api/servicos').flush([{ id: 1 }]);
     expect(recebido).toHaveBeenCalledWith([{ id: 1 }]);
   });
-  it('não repete uma reserva POST mesmo após falha de rede', async () => {
-    const erro = vi.fn();
-    http.post('/api/agendamentos', {}).subscribe({ error: erro });
-    controle.expectOne('/api/agendamentos').flush({}, { status: 503, statusText: 'Unavailable' });
-    await vi.advanceTimersByTimeAsync(2000);
-    controle.expectNone('/api/agendamentos');
-    expect(erro).toHaveBeenCalledTimes(1);
+  it('compartilha uma reativação entre consultas simultâneas', () => {
+    const a = vi.fn(), b = vi.fn();
+    http.get('/api/servicos').subscribe(a);
+    http.get('/api/barbeiros').subscribe(b);
+    controle.expectOne('/api/servicos').flush({}, falha);
+    controle.expectOne('/api/barbeiros').flush({}, falha);
+    controle.expectOne('/healthz').flush('ok');
+    controle.expectOne('/api/servicos').flush([]);
+    controle.expectOne('/api/barbeiros').flush([]);
+    expect(a).toHaveBeenCalledWith([]);
+    expect(b).toHaveBeenCalledWith([]);
   });
-  it('não repete um GET com erro de autorização', async () => {
-    const erro = vi.fn();
-    http.get('/api/agendamentos').subscribe({ error: erro });
-    controle.expectOne('/api/agendamentos').flush({}, { status: 403, statusText: 'Forbidden' });
-    await vi.advanceTimersByTimeAsync(2000);
-    controle.expectNone('/api/agendamentos');
-    expect(erro).toHaveBeenCalledTimes(1);
-  });
-  it('recupera catálogo após sucessivos erros de inicialização', async () => {
+  it('rejeita HTML e tenta novamente após dois segundos', async () => {
     const recebido = vi.fn();
-    http.get('/api/barbeiros').subscribe(recebido);
-    for (const atraso of [1000, 2000, 2000, 3000, 5000, 20000]) {
-      controle.expectOne('/api/barbeiros').flush({}, { status: 503, statusText: 'Unavailable' });
-      await vi.advanceTimersByTimeAsync(atraso - 1);
-      controle.expectNone('/api/barbeiros');
-      await vi.advanceTimersByTimeAsync(1);
-    }
-    controle.expectOne('/api/barbeiros').flush([{ id: 1 }]);
-    expect(recebido).toHaveBeenCalledWith([{ id: 1 }]);
+    http.get('/api/agendamentos').subscribe(recebido);
+    controle.expectOne('/api/agendamentos').flush({}, falha);
+    controle.expectOne('/healthz').flush('<html>loading</html>');
+    await vi.advanceTimersByTimeAsync(2000);
+    controle.expectOne('/healthz').flush('ok');
+    controle.expectOne('/api/agendamentos').flush([]);
+    expect(recebido).toHaveBeenCalledWith([]);
   });
-  it('cancela consulta de catálogo ao atingir o prazo global', async () => {
+  it('não repete POST nem PATCH', () => {
+    for (const metodo of ['POST', 'PATCH']) {
+      const erro = vi.fn();
+      http.request(metodo, '/api/agendamentos').subscribe({error: erro});
+      controle.expectOne('/api/agendamentos').flush({}, falha);
+      controle.expectNone('/healthz');
+      controle.expectNone('/api/agendamentos');
+      expect(erro).toHaveBeenCalledTimes(1);
+    }
+  });
+  it('não repete GET proibido', () => {
+    const erro = vi.fn();
+    http.get('/api/agendamentos').subscribe({error: erro});
+    controle.expectOne('/api/agendamentos').flush({}, {status:403,statusText:'Forbidden'});
+    controle.expectNone('/healthz');
+    expect(erro).toHaveBeenCalledTimes(1);
+  });
+  it('cancela recuperação no prazo global', async () => {
     const erro = vi.fn();
     http.get('/api/servicos').subscribe({error: erro});
-    const inicial = controle.expectOne('/api/servicos');
+    controle.expectOne('/api/servicos').flush({}, falha);
+    const health = controle.expectOne('/healthz');
     await vi.advanceTimersByTimeAsync(180000);
-    expect(inicial.cancelled).toBe(true);
+    expect(health.cancelled).toBe(true);
     expect(erro).toHaveBeenCalledTimes(1);
   });
 });
