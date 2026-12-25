@@ -44,22 +44,15 @@ I defined project requirements and priorities based on the barbershop's needs, i
 
 Confirmation of adoption, feedback and the launch announcement from the barbershop. Images were prepared from the original screenshots, with private information redacted.
 
-**Feedback and visual identity**
-
-<p align="center"><img src="docs/screenshots/02-feedback-logo-aprovado-final.png" alt="Barbershop feedback on the system and logo request, with private information redacted"></p>
-
-**Confirmation of adoption**
-
-<p align="center"><img src="docs/screenshots/01-confirmacao-uso-aprovado-final.png" alt="Barbershop confirmation of system adoption, with private information redacted"></p>
-
-**Launch announcement**
-
-<p align="center"><img src="docs/screenshots/03-anuncio-lancamento-aprovado-final.png" alt="Announcement of the online booking launch, with private information redacted"></p>
+<table>
+<tr><th>Feedback and visual identity</th><th>Confirmation of adoption</th><th>Launch announcement</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/02-feedback-logo-aprovado-final.png" width="260" alt="Barbershop feedback on the system and logo request, with private information redacted"></td><td align="center" valign="top"><img src="docs/screenshots/01-confirmacao-uso-aprovado-final.png" width="260" alt="Barbershop confirmation of system adoption, with private information redacted"></td><td align="center" valign="top"><img src="docs/screenshots/03-anuncio-lancamento-aprovado-final.png" width="260" alt="Announcement of the online booking launch, with private information redacted"></td></tr>
+</table>
 
 **Enhancement requested after the system was adopted:** return reminders based on the customer's preferred haircut frequency (15, 20 or 30 days).
 
 <p align="center">
-  <img src="docs/screenshots/feedback-lembrete-retorno.webp" alt="Barbershop feedback requesting return reminders based on haircut frequency">
+  <img src="docs/screenshots/feedback-lembrete-retorno.webp" width="420" alt="Barbershop feedback requesting return reminders based on haircut frequency">
 </p>
 
 Optional haircut frequency was released on December 8, 2026. Recurring reminders are sent to the assigned professional until a subsequent valid booking. The live retention dashboard includes existing customers and elapsed calendar days. Day-15, day-20, day-25 and day-30 milestones for customers without a selected frequency are live. [Free scheduled processing](docs/LEMBRETES_AGENDADOS.md) is configured; the first real execution remains to be verified. No automatic customer messages or keep-alive requests are used. Physical-device validation remains pending.
