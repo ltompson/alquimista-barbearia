@@ -44,22 +44,15 @@ Defini os requisitos e as prioridades do projeto a partir das necessidades da ba
 
 Confirmação da adoção do sistema, feedback recebido e anúncio do lançamento pelo estabelecimento. Imagens tratadas a partir das capturas originais, com informações privadas ocultadas.
 
-**Feedback e identidade visual**
-
-<p align="center"><img src="docs/screenshots/02-feedback-logo-aprovado-final.png" alt="Feedback sobre o sistema e solicitação da logo"></p>
-
-**Confirmação de uso**
-
-<p align="center"><img src="docs/screenshots/01-confirmacao-uso-aprovado-final.png" alt="Conversa sobre confirmação de uso do sistema"></p>
-
-**Anúncio do lançamento**
-
-<p align="center"><img src="docs/screenshots/03-anuncio-lancamento-aprovado-final.png" alt="Anúncio do lançamento do agendamento online"></p>
+<table>
+<tr><th>Feedback e identidade visual</th><th>Confirmação de uso</th><th>Anúncio do lançamento</th></tr>
+<tr><td align="center" valign="top"><img src="docs/screenshots/02-feedback-logo-aprovado-final.png" width="260" alt="Feedback sobre o sistema e solicitação da logo"></td><td align="center" valign="top"><img src="docs/screenshots/01-confirmacao-uso-aprovado-final.png" width="260" alt="Conversa sobre confirmação de uso do sistema"></td><td align="center" valign="top"><img src="docs/screenshots/03-anuncio-lancamento-aprovado-final.png" width="260" alt="Anúncio do lançamento do agendamento online"></td></tr>
+</table>
 
 **Sugestão de melhoria recebida após a adoção do sistema:** lembretes de retorno conforme a frequência de corte escolhida pelo cliente (15, 20 ou 30 dias).
 
 <p align="center">
-  <img src="docs/screenshots/feedback-lembrete-retorno.webp" alt="Feedback do estabelecimento solicitando lembretes de retorno conforme a frequência de corte">
+  <img src="docs/screenshots/feedback-lembrete-retorno.webp" width="420" alt="Feedback do estabelecimento solicitando lembretes de retorno conforme a frequência de corte">
 </p>
 
 A frequência opcional foi publicada em 08/12/2026. O barbeiro recebe lembretes recorrentes até uma nova reserva válida com o mesmo profissional. O painel de fidelização já inclui clientes antigos e a contagem de dias desde a última data agendada. Os avisos nos marcos de 15, 20, 25 e 30 dias para clientes sem frequência estão em produção. O [processamento agendado gratuito](docs/LEMBRETES_AGENDADOS.md) está configurado; a primeira execução real ainda precisa ser validada. Não há envio automático ao cliente nem keep-alive. Recebimento em aparelho físico ainda pendente.
