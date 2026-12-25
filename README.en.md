@@ -10,7 +10,7 @@ Full-stack booking system built for a real barbershop in Teresina, Brazil, to or
 
 ## Video demo
 
-<a href="https://youtu.be/Fw21hxwDbWc"><img src="https://i.ytimg.com/vi/Fw21hxwDbWc/hqdefault.jpg" width="560" alt="Watch the Alquimista Barbershop demo on YouTube"></a>
+<a href="https://youtu.be/Fw21hxwDbWc"><img src="https://i.ytimg.com/vi/Fw21hxwDbWc/hqdefault.jpg" alt="Watch the Alquimista Barbershop demo on YouTube"></a>
 
 **[▶ Watch on YouTube — 4K · 1 min 11 s](https://youtu.be/Fw21hxwDbWc)**
 
@@ -20,15 +20,21 @@ Booking, confirmation, individual dashboards, desktop and mobile layouts, and li
 
 Professional, service and available time selection with availability calculated from service duration. Responsive interface in light and dark themes.
 
-<table>
-<tr><th>Desktop — dark theme</th><th>Desktop — light theme</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" width="460" alt="Desktop — dark theme"></td><td align="center" valign="top"><img src="docs/screenshots/agendamento-claro-desktop-ouro.png" width="460" alt="Desktop — light theme"></td></tr>
-</table>
+**Desktop — dark theme**
 
-<table>
-<tr><th>Mobile — dark theme</th><th>Mobile — light theme</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/agendamento-escuro-mobile-ouro.png" width="260" alt="Mobile — dark theme"></td><td align="center" valign="top"><img src="docs/screenshots/agendamento-claro-mobile-ouro.png" width="260" alt="Mobile — light theme"></td></tr>
-</table>
+<p align="center"><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" alt="Desktop — dark theme"></p>
+
+**Desktop — light theme**
+
+<p align="center"><img src="docs/screenshots/agendamento-claro-desktop-ouro.png" alt="Desktop — light theme"></p>
+
+**Mobile — dark theme**
+
+<p align="center"><img src="docs/screenshots/agendamento-escuro-mobile-ouro.png" alt="Mobile — dark theme"></p>
+
+**Mobile — light theme**
+
+<p align="center"><img src="docs/screenshots/agendamento-claro-mobile-ouro.png" alt="Mobile — light theme"></p>
 
 ## My contribution
 
@@ -36,16 +42,24 @@ I defined project requirements and priorities based on the barbershop's needs, i
 
 ## Establishment feedback
 
-Feedback received via WhatsApp during the project handover to the barbershop.
+Confirmation of adoption, feedback and the launch announcement from the barbershop. AI-assisted image preparation was based on the original screenshots, with private information redacted.
 
-<p align="center">
-  <img src="docs/screenshots/depoimento-barbeiro.webp" width="400" alt="Barbershop feedback via WhatsApp, with private information redacted">
-</p>
+**Feedback and visual identity**
+
+<p align="center"><img src="docs/screenshots/02-feedback-logo-aprovado-final.png" alt="Barbershop feedback on the system and logo request, with private information redacted"></p>
+
+**Confirmation of adoption**
+
+<p align="center"><img src="docs/screenshots/01-confirmacao-uso-aprovado-final.png" alt="Barbershop confirmation of system adoption, with private information redacted"></p>
+
+**Launch announcement**
+
+<p align="center"><img src="docs/screenshots/03-anuncio-lancamento-aprovado-final.png" alt="Announcement of the online booking launch, with private information redacted"></p>
 
 **Enhancement requested after the system was adopted:** return reminders based on the customer's preferred haircut frequency (15, 20 or 30 days).
 
 <p align="center">
-  <img src="docs/screenshots/feedback-lembrete-retorno.webp" width="420" alt="Barbershop feedback requesting return reminders based on haircut frequency">
+  <img src="docs/screenshots/feedback-lembrete-retorno.webp" alt="Barbershop feedback requesting return reminders based on haircut frequency">
 </p>
 
 Optional haircut frequency was released on December 8, 2026. Recurring reminders are sent to the assigned professional until a subsequent valid booking. The live retention dashboard includes existing customers and elapsed calendar days. Day-15, day-20, day-25 and day-30 milestones for customers without a selected frequency are live. [Free scheduled processing](docs/LEMBRETES_AGENDADOS.md) is configured; the first real execution remains to be verified. No automatic customer messages or keep-alive requests are used. Physical-device validation remains pending.
@@ -76,11 +90,11 @@ The action dashboard opens on **Today's actions**, prioritizing day-30/25/20/15 
 
 **Action dashboard — desktop (demo data)**
 
-<p align="center"><img src="docs/screenshots/admin-fidelizacao-acao-desktop.png" width="900" alt="Retention dashboard with priorities, day-15/20/25/30 filters and fictional customers"></p>
+<p align="center"><img src="docs/screenshots/admin-fidelizacao-acao-desktop.png" alt="Retention dashboard with priorities, day-15/20/25/30 filters and fictional customers"></p>
 
 **Day-25 filter — mobile (demo data)**
 
-<p align="center"><img src="docs/screenshots/admin-fidelizacao-marco-mobile.png" width="340" alt="Mobile retention dashboard with day-25 filter and WhatsApp access"></p>
+<p align="center"><img src="docs/screenshots/admin-fidelizacao-marco-mobile.png" alt="Mobile retention dashboard with day-25 filter and WhatsApp access"></p>
 
 The cycle is individual: a new booking does not reset other customers' reminders. Canceled bookings are excluded; the assigned professional receives Web Push and decides whether to contact the customer. Booking history is not erased or rewritten.
 
@@ -105,25 +119,37 @@ Rescheduling cancels the original appointment and creates the new one atomically
 
 Staff manage schedules, service catalogs and individual professional availability. The screens illustrate authentication, data management, business rules and notifications.
 
-<table>
-<tr><th>Staff login</th><th>Mobile schedule</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/login-admin-escuro-mobile-ouro.png" width="260" alt="Staff login"></td><td align="center" valign="top"><img src="docs/screenshots/admin-agendamentos-escuro-390-ouro.png" width="260" alt="Mobile schedule"></td></tr>
-</table>
+**Staff login**
 
-<table>
-<tr><th>Staff dashboard</th><th>Service catalog</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/admin-agendamentos-escuro-1440-ouro.png" width="460" alt="Staff dashboard"></td><td align="center" valign="top"><img src="docs/screenshots/admin-servicos-escuro-1440-ouro.png" width="460" alt="Service catalog"></td></tr>
-</table>
+<p align="center"><img src="docs/screenshots/login-admin-escuro-mobile-ouro.png" alt="Staff login"></p>
 
-<table>
-<tr><th>Staff management</th><th>Web Push notifications</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/admin-profissionais-escuro-1440-ouro.png" width="460" alt="Staff management"></td><td align="center" valign="top"><img src="docs/screenshots/admin-notificacoes-escuro-1440-ouro.png" width="460" alt="Web Push notifications"></td></tr>
-</table>
+**Mobile schedule**
 
-<table>
-<tr><th>Schedule blocks</th><th>Availability exceptions</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/admin-bloqueios-escuro-1440-ouro.png" width="460" alt="Schedule blocks"></td><td align="center" valign="top"><img src="docs/screenshots/admin-liberacao-escuro-1440-ouro.png" width="460" alt="Availability exceptions"></td></tr>
-</table>
+<p align="center"><img src="docs/screenshots/admin-agendamentos-escuro-390-ouro.png" alt="Mobile schedule"></p>
+
+**Staff dashboard**
+
+<p align="center"><img src="docs/screenshots/admin-agendamentos-escuro-1440-ouro.png" alt="Staff dashboard"></p>
+
+**Service catalog**
+
+<p align="center"><img src="docs/screenshots/admin-servicos-escuro-1440-ouro.png" alt="Service catalog"></p>
+
+**Staff management**
+
+<p align="center"><img src="docs/screenshots/admin-profissionais-escuro-1440-ouro.png" alt="Staff management"></p>
+
+**Web Push notifications**
+
+<p align="center"><img src="docs/screenshots/admin-notificacoes-escuro-1440-ouro.png" alt="Web Push notifications"></p>
+
+**Schedule blocks**
+
+<p align="center"><img src="docs/screenshots/admin-bloqueios-escuro-1440-ouro.png" alt="Schedule blocks"></p>
+
+**Availability exceptions**
+
+<p align="center"><img src="docs/screenshots/admin-liberacao-escuro-1440-ouro.png" alt="Availability exceptions"></p>
 
 | Customers | Staff |
 | --- | --- |

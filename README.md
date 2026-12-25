@@ -10,7 +10,7 @@ Sistema Full Stack desenvolvido para atender a uma necessidade real de uma barbe
 
 ## Demonstração
 
-<a href="https://youtu.be/Fw21hxwDbWc"><img src="https://i.ytimg.com/vi/Fw21hxwDbWc/hqdefault.jpg" width="560" alt="Assistir à demonstração da Alquimista Barbearia no YouTube"></a>
+<a href="https://youtu.be/Fw21hxwDbWc"><img src="https://i.ytimg.com/vi/Fw21hxwDbWc/hqdefault.jpg" alt="Assistir à demonstração da Alquimista Barbearia no YouTube"></a>
 
 **[▶ Assistir no YouTube — 4K · 1 min 11 s](https://youtu.be/Fw21hxwDbWc)**
 
@@ -20,15 +20,21 @@ Reserva, confirmação, painel individual, responsividade e temas claro e escuro
 
 Escolha de profissional, serviço e horário com disponibilidade calculada conforme a duração do atendimento. Interface responsiva com temas claro e escuro.
 
-<table>
-<tr><th>Desktop — tema escuro</th><th>Desktop — tema claro</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" width="460" alt="Desktop — tema escuro"></td><td align="center" valign="top"><img src="docs/screenshots/agendamento-claro-desktop-ouro.png" width="460" alt="Desktop — tema claro"></td></tr>
-</table>
+**Desktop — tema escuro**
 
-<table>
-<tr><th>Celular — tema escuro</th><th>Celular — tema claro</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/agendamento-escuro-mobile-ouro.png" width="260" alt="Celular — tema escuro"></td><td align="center" valign="top"><img src="docs/screenshots/agendamento-claro-mobile-ouro.png" width="260" alt="Celular — tema claro"></td></tr>
-</table>
+<p align="center"><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" alt="Desktop — tema escuro"></p>
+
+**Desktop — tema claro**
+
+<p align="center"><img src="docs/screenshots/agendamento-claro-desktop-ouro.png" alt="Desktop — tema claro"></p>
+
+**Celular — tema escuro**
+
+<p align="center"><img src="docs/screenshots/agendamento-escuro-mobile-ouro.png" alt="Celular — tema escuro"></p>
+
+**Celular — tema claro**
+
+<p align="center"><img src="docs/screenshots/agendamento-claro-mobile-ouro.png" alt="Celular — tema claro"></p>
 
 ## Minha contribuição
 
@@ -38,15 +44,22 @@ Defini os requisitos e as prioridades do projeto a partir das necessidades da ba
 
 Confirmação da adoção do sistema, feedback recebido e anúncio do lançamento pelo estabelecimento. Imagens tratadas com IA a partir das capturas originais, com informações privadas ocultadas.
 
-<table>
-<tr><th>Feedback e identidade visual</th><th>Confirmação de uso</th><th>Anúncio do lançamento</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/02-feedback-logo-aprovado-final.png" width="260" alt="Feedback sobre o sistema e solicitação da logo"></td><td align="center" valign="top"><img src="docs/screenshots/01-confirmacao-uso-aprovado-final.png" width="260" alt="Conversa sobre confirmação de uso do sistema"></td><td align="center" valign="top"><img src="docs/screenshots/03-anuncio-lancamento-aprovado-final.png" width="260" alt="Anúncio do lançamento do agendamento online"></td></tr>
-</table>
+**Feedback e identidade visual**
+
+<p align="center"><img src="docs/screenshots/02-feedback-logo-aprovado-final.png" alt="Feedback sobre o sistema e solicitação da logo"></p>
+
+**Confirmação de uso**
+
+<p align="center"><img src="docs/screenshots/01-confirmacao-uso-aprovado-final.png" alt="Conversa sobre confirmação de uso do sistema"></p>
+
+**Anúncio do lançamento**
+
+<p align="center"><img src="docs/screenshots/03-anuncio-lancamento-aprovado-final.png" alt="Anúncio do lançamento do agendamento online"></p>
 
 **Sugestão de melhoria recebida após a adoção do sistema:** lembretes de retorno conforme a frequência de corte escolhida pelo cliente (15, 20 ou 30 dias).
 
 <p align="center">
-  <img src="docs/screenshots/feedback-lembrete-retorno.webp" width="420" alt="Feedback do estabelecimento solicitando lembretes de retorno conforme a frequência de corte">
+  <img src="docs/screenshots/feedback-lembrete-retorno.webp" alt="Feedback do estabelecimento solicitando lembretes de retorno conforme a frequência de corte">
 </p>
 
 A frequência opcional foi publicada em 08/12/2026. O barbeiro recebe lembretes recorrentes até uma nova reserva válida com o mesmo profissional. O painel de fidelização já inclui clientes antigos e a contagem de dias desde a última data agendada. Os avisos nos marcos de 15, 20, 25 e 30 dias para clientes sem frequência estão em produção. O [processamento agendado gratuito](docs/LEMBRETES_AGENDADOS.md) está configurado; a primeira execução real ainda precisa ser validada. Não há envio automático ao cliente nem keep-alive. Recebimento em aparelho físico ainda pendente.
@@ -77,11 +90,11 @@ O painel de ação abre em **Ação hoje**, priorizando os marcos de 30, 25, 20 
 
 **Painel de ação — desktop (dados demonstrativos)**
 
-<p align="center"><img src="docs/screenshots/admin-fidelizacao-acao-desktop.png" width="900" alt="Painel Fidelização: prioridades, filtros de 15, 20, 25 e 30 dias e lista de clientes fictícios"></p>
+<p align="center"><img src="docs/screenshots/admin-fidelizacao-acao-desktop.png" alt="Painel Fidelização: prioridades, filtros de 15, 20, 25 e 30 dias e lista de clientes fictícios"></p>
 
 **Filtro de 25 dias — celular (dados demonstrativos)**
 
-<p align="center"><img src="docs/screenshots/admin-fidelizacao-marco-mobile.png" width="340" alt="Fidelização no celular com filtro de 25 dias e acesso ao WhatsApp"></p>
+<p align="center"><img src="docs/screenshots/admin-fidelizacao-marco-mobile.png" alt="Fidelização no celular com filtro de 25 dias e acesso ao WhatsApp"></p>
 
 O controle é individual: um novo agendamento não reinicia o ciclo de outros clientes. Reservas canceladas são desconsideradas; o profissional responsável recebe o Web Push e decide se entra em contato com o cliente. O histórico da agenda não é apagado nem reescrito.
 
@@ -108,25 +121,37 @@ Reagendamentos cancelam a reserva original e criam a nova na mesma transação. 
 
 A equipe administra a agenda, os serviços e a disponibilidade de cada profissional. As telas mostram autenticação, gestão de dados, regras de negócio e notificações.
 
-<table>
-<tr><th>Login da equipe</th><th>Agenda no celular</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/login-admin-escuro-mobile-ouro.png" width="260" alt="Login da equipe"></td><td align="center" valign="top"><img src="docs/screenshots/admin-agendamentos-escuro-390-ouro.png" width="260" alt="Agenda no celular"></td></tr>
-</table>
+**Login da equipe**
 
-<table>
-<tr><th>Agenda administrativa</th><th>Catálogo de serviços</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/admin-agendamentos-escuro-1440-ouro.png" width="460" alt="Agenda administrativa"></td><td align="center" valign="top"><img src="docs/screenshots/admin-servicos-escuro-1440-ouro.png" width="460" alt="Catálogo de serviços"></td></tr>
-</table>
+<p align="center"><img src="docs/screenshots/login-admin-escuro-mobile-ouro.png" alt="Login da equipe"></p>
 
-<table>
-<tr><th>Gestão de profissionais</th><th>Notificações Web Push</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/admin-profissionais-escuro-1440-ouro.png" width="460" alt="Gestão de profissionais"></td><td align="center" valign="top"><img src="docs/screenshots/admin-notificacoes-escuro-1440-ouro.png" width="460" alt="Notificações Web Push"></td></tr>
-</table>
+**Agenda no celular**
 
-<table>
-<tr><th>Bloqueios de horários</th><th>Liberações excepcionais</th></tr>
-<tr><td align="center" valign="top"><img src="docs/screenshots/admin-bloqueios-escuro-1440-ouro.png" width="460" alt="Bloqueios de horários"></td><td align="center" valign="top"><img src="docs/screenshots/admin-liberacao-escuro-1440-ouro.png" width="460" alt="Liberações excepcionais"></td></tr>
-</table>
+<p align="center"><img src="docs/screenshots/admin-agendamentos-escuro-390-ouro.png" alt="Agenda no celular"></p>
+
+**Agenda administrativa**
+
+<p align="center"><img src="docs/screenshots/admin-agendamentos-escuro-1440-ouro.png" alt="Agenda administrativa"></p>
+
+**Catálogo de serviços**
+
+<p align="center"><img src="docs/screenshots/admin-servicos-escuro-1440-ouro.png" alt="Catálogo de serviços"></p>
+
+**Gestão de profissionais**
+
+<p align="center"><img src="docs/screenshots/admin-profissionais-escuro-1440-ouro.png" alt="Gestão de profissionais"></p>
+
+**Notificações Web Push**
+
+<p align="center"><img src="docs/screenshots/admin-notificacoes-escuro-1440-ouro.png" alt="Notificações Web Push"></p>
+
+**Bloqueios de horários**
+
+<p align="center"><img src="docs/screenshots/admin-bloqueios-escuro-1440-ouro.png" alt="Bloqueios de horários"></p>
+
+**Liberações excepcionais**
+
+<p align="center"><img src="docs/screenshots/admin-liberacao-escuro-1440-ouro.png" alt="Liberações excepcionais"></p>
 
 | Cliente | Equipe |
 | --- | --- |
