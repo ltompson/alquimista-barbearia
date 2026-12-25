@@ -38,11 +38,11 @@ Professional, service and available time selection with availability calculated 
 
 ## My contribution
 
-I defined project requirements and priorities based on the barbershop's needs, including variable service durations, per-professional schedule isolation, and the mobile booking experience. I followed the system's development, reproduced usability issues, and validated adjustments to the interface and booking flows. Development, automated testing, and documentation received substantial assistance from AI tools.
+I defined project requirements and priorities based on the barbershop's needs, including variable service durations, per-professional schedule isolation, and the mobile booking experience. I followed the system's development, reproduced usability issues, and validated adjustments to the interface and booking flows.
 
 ## Establishment feedback
 
-Confirmation of adoption, feedback and the launch announcement from the barbershop. AI-assisted image preparation was based on the original screenshots, with private information redacted.
+Confirmation of adoption, feedback and the launch announcement from the barbershop. Images were prepared from the original screenshots, with private information redacted.
 
 **Feedback and visual identity**
 
