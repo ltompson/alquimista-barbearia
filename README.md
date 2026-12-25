@@ -38,11 +38,11 @@ Escolha de profissional, serviço e horário com disponibilidade calculada confo
 
 ## Minha contribuição
 
-Defini os requisitos e as prioridades do projeto a partir das necessidades da barbearia, incluindo a duração variável dos serviços, o isolamento das agendas por profissional e a experiência de agendamento no celular. Acompanhei a evolução do sistema, reproduzi problemas de uso e validei ajustes na interface e nos fluxos de agendamento. O desenvolvimento, os testes automatizados e a documentação contaram com apoio substancial de ferramentas de IA.
+Defini os requisitos e as prioridades do projeto a partir das necessidades da barbearia, incluindo a duração variável dos serviços, o isolamento das agendas por profissional e a experiência de agendamento no celular. Acompanhei a evolução do sistema, reproduzi problemas de uso e validei ajustes na interface e nos fluxos de agendamento.
 
 ## Feedback do estabelecimento
 
-Confirmação da adoção do sistema, feedback recebido e anúncio do lançamento pelo estabelecimento. Imagens tratadas com IA a partir das capturas originais, com informações privadas ocultadas.
+Confirmação da adoção do sistema, feedback recebido e anúncio do lançamento pelo estabelecimento. Imagens tratadas a partir das capturas originais, com informações privadas ocultadas.
 
 **Feedback e identidade visual**
 
