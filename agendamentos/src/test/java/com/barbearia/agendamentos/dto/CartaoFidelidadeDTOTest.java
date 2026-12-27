@@ -24,7 +24,7 @@ class CartaoFidelidadeDTOTest {
         assertEquals(1, cartao.carimbos());
         assertEquals(1L, cartao.totalRealizados());
         assertEquals(8, cartao.faltam());
-        assertEquals("Corte", cartao.ultimosServicos().getFirst().nome());
+        assertEquals("Corte", cartao.ultimosServicos().get(0).nome());
     }
 
     @Test void novePagosLiberamPremioEResgateNaoGeraNovoCarimbo() {
