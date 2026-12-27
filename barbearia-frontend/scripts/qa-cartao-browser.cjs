@@ -41,6 +41,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
    const page=await browser.newPage({viewport:{width,height:1000},deviceScaleFactor:1});
    await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
    await page.goto(origin+'/#cartao='+token,{waitUntil:'domcontentloaded'});
+   await page.locator('#alquimista-startup').waitFor({state:'detached',timeout:30000});
    const card=page.locator('app-cartao-fidelidade .cartao');
    await card.waitFor({state:'visible',timeout:30000});
    await card.getByText('6 de 9',{exact:true}).waitFor();
@@ -48,6 +49,12 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
    assert.equal(await card.locator('.carimbo.concluido').count(),6);
    assert.equal(await card.locator('.recompensa').count(),1);
    assert.equal(await card.locator('[role=progressbar]').getAttribute('aria-valuenow'),'6');
+   await card.scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>{const i=document.querySelector('app-cartao-fidelidade img');return i?.complete&&i?.naturalWidth>0});
+   assert.ok(await card.evaluate(el=>{
+     const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,Math.min(innerHeight-1,r.top+r.height/2));
+     return hit===el||el.contains(hit);
+   }),'cartão coberto por outro elemento');
    const layout=await card.evaluate(el=>({
       bounds:el.getBoundingClientRect().toJSON(),width:innerWidth,
       scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,
