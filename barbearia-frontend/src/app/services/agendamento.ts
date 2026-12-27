@@ -24,6 +24,16 @@ export interface ReservaFidelizacao {
   ultimoAvisoAceito?: string | null;
 }
 
+export type Comparecimento = 'PENDENTE' | 'REALIZADO' | 'NAO_REALIZADO';
+export interface CartaoFidelidade {
+  carimbos: number;
+  totalRealizados: number;
+  recompensasDisponiveis: number;
+  faltam: number;
+  ultimosServicos: { nome: string; data: string; gratuito: boolean }[];
+}
+export interface CompartilhamentoCartao { token: string; cartao: CartaoFidelidade; }
+
 export interface ReagendamentoRequest {
   barbeiroId: number;
   servicoId: number;
@@ -56,6 +66,27 @@ export class AgendamentoService {
 
   listarFidelizacao(): Observable<ReservaFidelizacao[]> {
     return this.http.get<ReservaFidelizacao[]>(`${this.apiUrl}/fidelizacao`);
+  }
+
+  registrarComparecimento(id: number, decisao: Exclude<Comparecimento, 'PENDENTE'>, resgate = false): Observable<unknown> {
+    return this.http.patch(`/api/fidelidade/atendimentos/${id}`, { decisao, resgate });
+  }
+
+  corrigirComparecimento(id: number, decisao: Exclude<Comparecimento, 'PENDENTE'>,
+    resgate: boolean, esperadoEm: string, motivo: string): Observable<unknown> {
+    return this.http.patch(`/api/fidelidade/atendimentos/${id}/correcao`, { decisao, resgate, esperadoEm, motivo });
+  }
+
+  cartaoInterno(id: number): Observable<CartaoFidelidade> {
+    return this.http.get<CartaoFidelidade>(`/api/fidelidade/atendimentos/${id}/cartao`);
+  }
+
+  compartilharCartao(id: number): Observable<CompartilhamentoCartao> {
+    return this.http.post<CompartilhamentoCartao>(`/api/fidelidade/atendimentos/${id}/compartilhar`, {});
+  }
+
+  consultarCartao(token: string, telefoneReserva?: string): Observable<CartaoFidelidade> {
+    return this.http.post<CartaoFidelidade>('/api/fidelidade/cartao', { token, telefoneReserva: telefoneReserva ?? null });
   }
 
   // Cancela um agendamento pelo ID

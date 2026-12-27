@@ -2,6 +2,7 @@
 package com.barbearia.agendamentos.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -22,6 +23,15 @@ public class Cliente {
 
     @Column(nullable = false, length = 20)
     private String telefone;
+
+    // Somente o hash do link privado, nunca o token em claro.
+    @JsonIgnore
+    @Column(name = "fidelidade_token_hash", length = 64)
+    private String fidelidadeTokenHash;
+
+    @JsonIgnore
+    @Column(name = "fidelidade_token_expira_em")
+    private LocalDateTime fidelidadeTokenExpiraEm;
 
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;

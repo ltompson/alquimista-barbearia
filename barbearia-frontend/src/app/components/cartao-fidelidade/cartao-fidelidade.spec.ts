@@ -1,0 +1,12 @@
+import { CartaoFidelidadeComponent } from './cartao-fidelidade';
+
+describe('CartaoFidelidadeComponent', () => {
+  it('mantém nove carimbos e a décima posição de recompensa', () => {
+    const c = new CartaoFidelidadeComponent();
+    expect(c.posicoes).toEqual([1,2,3,4,5,6,7,8,9,10]);
+    expect(c.progresso).toBe(0);
+    c.cartao = { carimbos: 6, totalRealizados: 6, recompensasDisponiveis: 0, faltam: 3, ultimosServicos: [] };
+    expect(c.progresso).toBe(6);
+    expect(c.dataBR('2026-12-20')).toBe('20/12/2026');
+  });
+});

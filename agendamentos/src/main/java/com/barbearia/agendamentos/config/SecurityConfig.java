@@ -85,6 +85,11 @@ public class SecurityConfig {
                                 "/api/agendamentos"
                         ).permitAll()
 
+                        // Cartão: consulta via token opaco, nunca por telefone isolado.
+                        .requestMatchers(HttpMethod.POST, "/api/fidelidade/cartao").permitAll()
+                        .requestMatchers(HttpMethod.PATCH, "/api/fidelidade/atendimentos/*/correcao").hasRole("ADMIN")
+                        .requestMatchers("/api/fidelidade/**").hasAnyRole("ADMIN", "FUNCIONARIO")
+
                         // Consulta autenticada de disponibilidades
                         .requestMatchers(
                                 HttpMethod.GET,

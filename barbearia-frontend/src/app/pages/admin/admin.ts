@@ -27,7 +27,7 @@ import { MatDatepickerModule } from "@angular/material/datepicker";
 
 import { MatNativeDateModule, MAT_DATE_LOCALE } from "@angular/material/core";
 
-import { AgendamentoService } from "../../services/agendamento";
+import { AgendamentoService, type Comparecimento } from "../../services/agendamento";
 import localePt from "@angular/common/locales/pt";
 import { Router } from "@angular/router";
 import { ThemeService } from "../../services/theme.service";
@@ -94,6 +94,66 @@ export class Admin implements OnInit {
   erroAgenda = "";
   mensagemAgenda = "";
   cancelandoId: number | null = null;
+  registrandoComparecimento: number | null = null;
+
+  correcao: { id: number; esperadoEm: string; escolha: string; motivo: string } | null = null;
+
+  abrirCorrecao(ag: any): void {
+    if (!this.isAdmin() || !ag.comparecimentoEm || this.registrandoComparecimento !== null) return;
+    this.correcao = { id: ag.id, esperadoEm: ag.comparecimentoEm,
+      escolha: ag.comparecimento === "NAO_REALIZADO" ? "REALIZADO" : "NAO_REALIZADO", motivo: "" };
+  }
+
+  salvarCorrecao(): void {
+    const c = this.correcao;
+    if (!c || !this.isAdmin() || this.registrandoComparecimento !== null || c.motivo.trim().length < 10) return;
+    this.registrandoComparecimento = c.id;
+    this.erroAgenda = "";
+    this.mensagemAgenda = "";
+    this.agendamentoService.corrigirComparecimento(c.id, c.escolha === "NAO_REALIZADO" ? "NAO_REALIZADO" : "REALIZADO",
+      c.escolha === "RESGATE", c.esperadoEm, c.motivo.trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.correcao = null;
+        this.registrandoComparecimento = null;
+        this.mensagemAgenda = "Correção registrada e cartão atualizado.";
+        this.carregarAgendamentos();
+      },
+      error: err => {
+        this.registrandoComparecimento = null;
+        this.erroAgenda = err.error?.erro ?? "Não foi possível corrigir o comparecimento.";
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  podeConfirmarComparecimento(ag: any): boolean {
+    return ag.status === "AGENDADO" && ag.comparecimento === "PENDENTE" &&
+      Number.isFinite(Date.parse(String(ag.dataHora) + "-03:00")) &&
+      Number.isFinite(ag.duracaoMinutos) && ag.duracaoMinutos > 0 &&
+      Date.parse(String(ag.dataHora) + "-03:00") + ag.duracaoMinutos * 60000 <= Date.now();
+  }
+
+  confirmarComparecimento(ag: any, decisao: Exclude<Comparecimento, "PENDENTE">, resgate = false): void {
+    if (this.registrandoComparecimento !== null || !this.podeConfirmarComparecimento(ag)) return;
+    const pergunta = resgate ? "Confirmar que este corte gratuito foi realizado e resgatar a recompensa?"
+      : decisao === "REALIZADO" ? "Confirmar atendimento realizado e adicionar um carimbo?"
+      : "Confirmar que o atendimento NÃO foi realizado? Nenhum carimbo será adicionado.";
+    if (!confirm(pergunta + " Correções posteriores exigem administrador e justificativa.")) return;
+    this.registrandoComparecimento = ag.id;
+    this.mensagemAgenda = "";
+    this.agendamentoService.registrarComparecimento(ag.id, decisao, resgate).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.registrandoComparecimento = null;
+        this.mensagemAgenda = resgate ? "Corte gratuito resgatado." : decisao === "REALIZADO" ? "Atendimento confirmado. Cartão atualizado." : "Atendimento não realizado.";
+        this.carregarAgendamentos();
+      },
+      error: err => {
+        this.registrandoComparecimento = null;
+        this.mensagemAgenda = err.error?.erro ?? "Não foi possível confirmar o comparecimento.";
+        this.cdr.markForCheck();
+      }
+    });
+  }
   dataSelecionada: Date = new Date();
   hojeOperacional = new Date();
 

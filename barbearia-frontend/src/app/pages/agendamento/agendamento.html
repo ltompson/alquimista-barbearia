@@ -68,6 +68,12 @@
               <p class="booking-footnote" *ngIf="armazenamentoDisponivel; else semArmazenamento">Salvo neste navegador até o final do dia seguinte ao atendimento. Alterações ou cancelamentos feitos pela barbearia não atualizam este comprovante.</p>
               <ng-template #semArmazenamento><p class="booking-footnote" role="status">Não foi possível salvar neste navegador. Adicione ao calendário para guardar os dados.</p></ng-template>
             </section>
+            <section *ngIf="cartaoVisivel" class="comprovantes-reservas" aria-label="Seu cartão fidelidade">
+              <p *ngIf="carregandoCartao" class="booking-footnote" role="status">Atualizando seu cartão…</p>
+              <app-cartao-fidelidade *ngIf="!carregandoCartao" [cartao]="cartaoFidelidade"></app-cartao-fidelidade>
+              <p class="booking-footnote">O carimbo é registrado pelo barbeiro após confirmar que o serviço foi realizado. Agendar não adiciona um carimbo.</p>
+              <button type="button" mat-button (click)="ocultarCartao()">Ocultar cartão deste dispositivo</button>
+            </section>
             <div class="booking-intro"><span class="eyebrow">AGENDAMENTO ONLINE</span><h3 #bookingTitle tabindex="-1">Seu próximo corte começa aqui.</h3><p>Escolha seu profissional, serviço e horário. A duração de cada serviço determina os horários disponíveis.</p></div>
             <div class="booking-status catalogo-preparando" role="status" *ngIf="carregandoCatalogo"><span class="catalogo-indicador" aria-hidden="true"></span><div><strong>Preparando sua agenda…</strong><p>Você já pode preencher seu nome e telefone. Os profissionais e serviços aparecerão assim que a agenda estiver disponível.</p></div></div>
             <div class="booking-status" role="alert" *ngIf="erroCatalogo">A agenda demorou para responder. Seus dados permanecem no formulário; tente novamente. <button type="button" mat-button (click)="carregarCatalogo()">Tentar novamente</button></div>

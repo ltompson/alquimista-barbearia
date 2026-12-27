@@ -84,6 +84,17 @@ describe('Reagendamento administrativo', () => {
     expect(localStorage.getItem('alquimista.fidelizacao.contatos.v1.teste')).not.toContain('99999');
     marcar.click(); fixture.detectChanges();
     expect(marcar.getAttribute('aria-pressed')).toBe('false');
+    const abrirCartao = painel.querySelector('.cartao-acao') as HTMLButtonElement;
+    abrirCartao.click(); fixture.detectChanges();
+    http.expectOne(api + '/fidelidade/atendimentos/3/cartao').flush({
+      carimbos: 6, faltam: 3, recompensasDisponiveis: 0, totalRealizados: 6,
+      ultimosServicos: [{nome: 'Corte QA', data: dia(-25), gratuito: false}]
+    });
+    fixture.detectChanges();
+    expect(painel.querySelector('app-cartao-fidelidade').textContent).toContain('6 de 9');
+    expect(painel.querySelector('app-cartao-fidelidade').textContent).toContain('Corte QA');
+    abrirCartao.click(); fixture.detectChanges();
+    expect(painel.querySelector('app-cartao-fidelidade')).toBeNull();
     expect(filtro('Todos os clientes').querySelector('strong')?.textContent).toBe('4');
     filtro('25 dias').click(); fixture.detectChanges();
     expect(nomes()).toEqual(['Cliente marco de QA']);

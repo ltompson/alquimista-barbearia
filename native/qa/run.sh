@@ -43,7 +43,7 @@ for i in $(seq 1 60); do
   sleep 1
 done
 docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d bench >/dev/null
-for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql V7__push_conteudo.sql V8__recuperacao_conta.sql V9__catalogo_por_barbeiro.sql V10__lembretes_retorno.sql; do
+for f in V1__estrutura_inicial.sql V2__adiciona_duracao_agendamentos.sql V4_5__bloqueios_intervalo_e_afetados.sql V6__notificacoes_push.sql V7__push_conteudo.sql V8__recuperacao_conta.sql V9__catalogo_por_barbeiro.sql V10__lembretes_retorno.sql V11__cartao_fidelidade.sql; do
   docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < "docs/migrations-proposta/$f" >/dev/null
 done
 docker exec "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench -c "CREATE EXTENSION pgcrypto; INSERT INTO barbeiros(nome,telefone) VALUES ('QA Barbeiro','11900000001'),('QA Outro','11900000002'); INSERT INTO admins(nome,usuario,senha,role,barbeiro_id) VALUES ('QA Admin','qa-admin',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',2),('QA Staff','qa-staff',crypt('qa-fixture-pass',gen_salt('bf',10)),'FUNCIONARIO',1),('QA Global','qa-global',crypt('qa-fixture-pass',gen_salt('bf',10)),'ADMIN',NULL);" >/dev/null
@@ -159,6 +159,21 @@ mocklogs="$(docker logs "$push" 2>&1)"
 [[ "$(grep -c 'MOCK_MARCO_PASS /fcm/send/retorno-a' <<< "$mocklogs")" == 1 ]]
 [[ "$(grep -c 'MOCK_MARCO_PASS /fcm/send/retorno-b' <<< "$mocklogs" || true)" == 0 ]]
 echo PASS_MARCO_PUSH_CRIPTOGRAFADO
+# Suíte de fidelidade: fixtures e nova instância isoladas, sem reservas reais.
+docker rm -f "$app" >/dev/null
+docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d bench < native/qa/fidelidade-fixture.sql >/dev/null
+run_app "$app" db
+ready=false
+for i in $(seq 1 120); do
+  if [[ "$(docker inspect --format '{{.State.Status}}' "$app")" != running ]]; then docker logs --tail 30 "$app"; exit 1; fi
+  if docker logs "$app" 2>&1 | grep -q 'Started AgendamentosApplication in'; then ready=true; break; fi
+  sleep 1
+done
+[[ "$ready" == true ]] || { echo STARTUP_FIDELIDADE_TIMEOUT; exit 1; }
+docker run --rm -i --network "container:$app" --entrypoint node node:24-bookworm-slim - < native/qa/fidelidade-native.cjs
+auditoria=$(docker exec "$db" psql -At -U postgres -d bench -c "SELECT count(*) FROM fidelidade_correcoes WHERE decisao_anterior='NAO_REALIZADO' AND decisao_nova='REALIZADO' AND corrigido_por='qa-global' AND registrado_por_anterior='qa-staff';")
+[[ "$auditoria" == 1 ]]
+echo PASS_FIDELIDADE_AUDITORIA_PERSISTIDA
 else
   echo QA_ROLLBACK_ONLY: cenarios exclusivos da nova funcionalidade nao se aplicam
 fi

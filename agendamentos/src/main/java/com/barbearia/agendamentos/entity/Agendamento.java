@@ -47,6 +47,18 @@ public class Agendamento {
     @Column(nullable = false, length = 20)
     private String status = "PENDENTE";
 
+    @Column(name = "comparecimento", nullable = false, length = 20)
+    private String comparecimento = "PENDENTE";
+
+    @Column(name = "resgate_fidelidade", nullable = false)
+    private boolean resgateFidelidade = false;
+
+    @Column(name = "comparecimento_em")
+    private LocalDateTime comparecimentoEm;
+
+    @Column(name = "comparecimento_por", length = 50)
+    private String comparecimentoPor;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;
 

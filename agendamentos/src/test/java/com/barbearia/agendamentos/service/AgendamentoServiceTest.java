@@ -641,6 +641,93 @@ class AgendamentoServiceTest {
         return agendamentoService.getHorariosDisponiveis(data, 1L, 2L);
     }
 
+    @Test
+    void comparecimentoConfirmadoUmaVezSemDuplicarCredito() {
+        var a = agendamento(10L, barbeiroAtivo(1L), "AGENDADO");
+        a.setCliente(cliente(3L)); a.setDataHora(LocalDateTime.now().minusDays(2));
+        when(agendamentoRepository.findBarbeiroIdByAgendamentoId(10L)).thenReturn(Optional.of(1L));
+        when(barbeiroService.buscarPorIdParaAgendamento(1L)).thenReturn(a.getBarbeiro());
+        when(agendamentoRepository.findById(10L)).thenReturn(Optional.of(a));
+        when(adminService.buscarPorUsuario("barbeiro")).thenReturn(funcionarioAtivo(1L));
+        when(agendamentoRepository.save(a)).thenReturn(a);
+        assertEquals("REALIZADO", agendamentoService.registrarComparecimento(10L, "REALIZADO", false, "barbeiro").getComparecimento());
+        assertEquals("REALIZADO", agendamentoService.registrarComparecimento(10L, "REALIZADO", false, "barbeiro").getComparecimento());
+        assertThrows(ConflitoNegocioException.class, () -> agendamentoService.registrarComparecimento(10L, "NAO_REALIZADO", false, "barbeiro"));
+        verify(agendamentoRepository).save(a);
+        verify(clienteService).bloquearParaFidelidade(3L);
+    }
+
+    @Test
+    void funcionarioNaoConfirmaReservaDeOutroBarbeiro() {
+        var a = agendamento(10L, barbeiroAtivo(2L), "AGENDADO");
+        a.setCliente(cliente(3L)); a.setDataHora(LocalDateTime.now().minusDays(2));
+        when(agendamentoRepository.findBarbeiroIdByAgendamentoId(10L)).thenReturn(Optional.of(2L));
+        when(barbeiroService.buscarPorIdParaAgendamento(2L)).thenReturn(a.getBarbeiro());
+        when(agendamentoRepository.findById(10L)).thenReturn(Optional.of(a));
+        when(adminService.buscarPorUsuario("barbeiro")).thenReturn(funcionarioAtivo(1L));
+        assertThrows(AccessDeniedException.class, () -> agendamentoService.registrarComparecimento(10L, "REALIZADO", false, "barbeiro"));
+        verify(agendamentoRepository, never()).save(any(Agendamento.class));
+    }
+
+    @Test
+    void naoPermiteConfirmarHorarioFuturoNemResgateSemSaldo() {
+        var a = agendamento(10L, barbeiroAtivo(1L), "AGENDADO");
+        a.setCliente(cliente(3L)); a.setDataHora(LocalDateTime.now().plusDays(2));
+        when(agendamentoRepository.findBarbeiroIdByAgendamentoId(10L)).thenReturn(Optional.of(1L));
+        when(barbeiroService.buscarPorIdParaAgendamento(1L)).thenReturn(a.getBarbeiro());
+        when(agendamentoRepository.findById(10L)).thenReturn(Optional.of(a));
+        when(adminService.buscarPorUsuario("barbeiro")).thenReturn(funcionarioAtivo(1L));
+        assertThrows(ConflitoNegocioException.class, () -> agendamentoService.registrarComparecimento(10L, "REALIZADO", false, "barbeiro"));
+        a.setDataHora(LocalDateTime.now().minusDays(2));
+        when(agendamentoRepository.findByClienteId(3L)).thenReturn(List.of(a));
+        assertThrows(ConflitoNegocioException.class, () -> agendamentoService.registrarComparecimento(10L, "REALIZADO", true, "barbeiro"));
+        assertEquals("PENDENTE", a.getComparecimento());
+        verify(agendamentoRepository, never()).save(any(Agendamento.class));
+    }
+
+    @Test
+    void correcaoAdministrativaAuditaAntesDeAlterarERecusaVersaoAntiga() {
+        var a = agendamento(10L, barbeiroAtivo(1L), "AGENDADO");
+        a.setCliente(cliente(3L)); a.setDataHora(LocalDateTime.now().minusDays(2));
+        var anterior = LocalDateTime.now().minusDays(1);
+        a.setComparecimento("REALIZADO"); a.setComparecimentoEm(anterior); a.setComparecimentoPor("barbeiro");
+        when(agendamentoRepository.findBarbeiroIdByAgendamentoId(10L)).thenReturn(Optional.of(1L));
+        when(barbeiroService.buscarPorIdParaAgendamento(1L)).thenReturn(a.getBarbeiro());
+        when(agendamentoRepository.findById(10L)).thenReturn(Optional.of(a));
+        when(adminService.buscarPorUsuario("admin")).thenReturn(adminAtivo());
+        when(agendamentoRepository.findByClienteId(3L)).thenReturn(List.of(a));
+        when(agendamentoRepository.auditarCorrecao(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any(), any(), any()))
+                .thenAnswer(i -> { assertEquals("REALIZADO", a.getComparecimento()); return 1; });
+        when(agendamentoRepository.save(a)).thenReturn(a);
+        assertEquals("NAO_REALIZADO", agendamentoService.corrigirComparecimento(10L, "NAO_REALIZADO", false,
+                anterior, "Confirmação equivocada", "admin").getComparecimento());
+        assertEquals("admin", a.getComparecimentoPor());
+        assertThrows(ConflitoNegocioException.class, () -> agendamentoService.corrigirComparecimento(10L, "REALIZADO", false,
+                anterior, "Tentativa desatualizada", "admin"));
+        verify(agendamentoRepository).save(a);
+    }
+
+    @Test
+    void correcaoNaoPermiteFuncionarioNemSaldoNegativo() {
+        var a = agendamento(10L, barbeiroAtivo(1L), "AGENDADO");
+        a.setCliente(cliente(3L)); a.setDataHora(LocalDateTime.now().minusDays(2));
+        var anterior = LocalDateTime.now().minusDays(1);
+        a.setComparecimento("REALIZADO"); a.setComparecimentoEm(anterior);
+        when(adminService.buscarPorUsuario("barbeiro")).thenReturn(funcionarioAtivo(1L));
+        assertThrows(AccessDeniedException.class, () -> agendamentoService.corrigirComparecimento(10L, "NAO_REALIZADO", false,
+                anterior, "Confirmação equivocada", "barbeiro"));
+        when(adminService.buscarPorUsuario("admin")).thenReturn(adminAtivo());
+        when(agendamentoRepository.findBarbeiroIdByAgendamentoId(10L)).thenReturn(Optional.of(1L));
+        when(barbeiroService.buscarPorIdParaAgendamento(1L)).thenReturn(a.getBarbeiro());
+        when(agendamentoRepository.findById(10L)).thenReturn(Optional.of(a));
+        when(agendamentoRepository.findByClienteId(3L)).thenReturn(List.of(a));
+        assertThrows(ConflitoNegocioException.class, () -> agendamentoService.corrigirComparecimento(10L, "REALIZADO", true,
+                anterior, "Resgate não disponível", "admin"));
+        verify(agendamentoRepository, never()).auditarCorrecao(any(), any(),
+                org.mockito.ArgumentMatchers.anyBoolean(), any(), any(), any());
+        verify(agendamentoRepository, never()).save(any(Agendamento.class));
+    }
+
     private Barbeiro barbeiroAtivo(Long id) {
         Barbeiro barbeiro = new Barbeiro();
         barbeiro.setId(id);
