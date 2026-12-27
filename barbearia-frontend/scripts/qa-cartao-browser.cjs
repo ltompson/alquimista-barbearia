@@ -44,11 +44,15 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
    await page.locator('#alquimista-startup').waitFor({state:'detached',timeout:30000});
    const card=page.locator('app-cartao-fidelidade .cartao');
    await card.waitFor({state:'visible',timeout:30000});
-   await card.getByText('6 de 9',{exact:true}).waitFor();
+   const component=page.locator('app-cartao-fidelidade');
+   await component.getByText('6 de 9',{exact:true}).waitFor();
+   assert.equal(await card.locator('.recompensa').innerText(),'10\nGRÁTIS');
+   assert.ok((await card.locator('h3').innerText()).includes('Sua fidelidade'));
+   assert.ok((await card.locator('.nome-cliente').innerText()).includes('Nome:'));
    assert.equal(await card.locator('.carimbo').count(),10);
    assert.equal(await card.locator('.carimbo.concluido').count(),6);
    assert.equal(await card.locator('.recompensa').count(),1);
-   assert.equal(await card.locator('[role=progressbar]').getAttribute('aria-valuenow'),'6');
+   assert.equal(await component.locator('[role=progressbar]').getAttribute('aria-valuenow'),'6');
    await card.scrollIntoViewIfNeeded();
    await page.waitForFunction(()=>{const i=document.querySelector('app-cartao-fidelidade img');return i?.complete&&i?.naturalWidth>0});
    assert.ok(await card.evaluate(el=>{
@@ -62,8 +66,8 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
       logo:el.querySelector('img').complete&&el.querySelector('img').naturalWidth>0,
       circles:[...el.querySelectorAll('.carimbo')].map(x=>x.getBoundingClientRect().toJSON())
    }));
-   assert.equal(layout.background,'rgb(21, 21, 21)');
-   assert.equal(layout.border,'rgb(201, 160, 93)');
+   assert.equal(layout.background,'rgb(24, 22, 20)');
+   assert.equal(layout.border,'rgb(199, 155, 80)');
    assert.ok(layout.logo,'logo não carregou');
    assert.ok(layout.bounds.left>=-1&&layout.bounds.right<=width+1,'cartão fora do viewport '+width);
    assert.ok(layout.scrollWidth<=layout.clientWidth+1,'overflow no cartão '+width);

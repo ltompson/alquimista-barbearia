@@ -1,22 +1,28 @@
 <section class="cartao" aria-label="Cartão fidelidade Alquimista">
-  <div class="marca"><img src="/alquimista-marca-escura.svg" alt="Alquimista Barbearia" width="58" height="51"><span>ALQUIMISTA BARBEARIA</span></div>
-  <h3>Cartão fidelidade</h3>
-  @if (cartao) {
-    <p class="contagem"><strong>{{ progresso }} de 9</strong> atendimentos realizados no ciclo</p>
-  } @else {
-    <p class="contagem">Seu progresso é privado</p>
-  }
+  <div class="marca">
+    <img src="/alquimista-marca-escura.svg" alt="Alquimista Barbearia" width="130" height="113">
+    <h3>Sua fidelidade<br>vale um corte.</h3>
+  </div>
   <div class="carimbos" role="group" aria-label="Carimbos do ciclo">
     @for (n of posicoes; track n) {
       <div class="carimbo" [class.concluido]="n <= progresso" [class.recompensa]="n === 10"
-           [attr.aria-label]="n === 10 ? 'Corte gratuito' : 'Carimbo ' + n + (n <= progresso ? ' concluído' : ' por conquistar')">
-        @if (n <= progresso) { <span aria-hidden="true">✓</span> }
-        @else if (n === 10) { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7H7.5a2.5 2.5 0 1 1 2.3-3.5L12 7Zm0 0h4.5a2.5 2.5 0 1 0-2.3-3.5L12 7Z"/></svg> }
-        @else { <span aria-hidden="true">{{ n }}</span> }
+           [attr.aria-label]="n === 10 ? 'Décimo corte grátis' : 'Carimbo ' + n + (n <= progresso ? ' concluído' : cartao ? ' por conquistar' : ' não consultado')">
+        @if (n === 10) { <strong aria-hidden="true">10</strong><small aria-hidden="true">GRÁTIS</small> }
+        @else {
+          <span class="numero" aria-hidden="true">{{ n < 10 ? '0' + n : n }}</span>
+          @if (n <= progresso) { <span class="marca-concluida" aria-hidden="true">✓</span> }
+        }
       </div>
     }
   </div>
-  @if (cartao) {
+  <p class="regra">A cada 9 cortes, o 10º é por nossa conta.</p>
+  <div class="nome-cliente"><strong>Nome:</strong><span>{{ nomeCliente || 'Cliente Alquimista' }}</span></div>
+</section>
+<section class="cartao-detalhes" aria-label="Progresso e histórico da fidelidade" [attr.aria-busy]="carregando">
+  @if (carregando) {
+    <p class="nota-cartao" role="status">Atualizando seu progresso…</p>
+  } @else if (cartao) {
+    <p class="contagem"><strong>{{ progresso }} de 9</strong> atendimentos realizados no ciclo</p>
     <div class="barra" role="progressbar" aria-label="Progresso da fidelidade" [attr.aria-valuenow]="progresso" aria-valuemin="0" aria-valuemax="9"><div [style.width.%]="progresso / 9 * 100"></div></div>
     @if (cartao.recompensasDisponiveis > 0) {
       <p class="incentivo">Você tem {{ cartao.recompensasDisponiveis }} {{ cartao.recompensasDisponiveis === 1 ? 'corte gratuito disponível!' : 'cortes gratuitos disponíveis!' }}</p>
@@ -31,7 +37,6 @@
       <p class="nota-cartao">Total de atendimentos confirmados: {{ cartao.totalRealizados }}</p>
     </div>
   } @else {
-    <p class="incentivo">A cada 9 atendimentos confirmados, ganhe um corte.</p>
-    <p class="nota-cartao">Peça à barbearia seu link privado para acompanhar os serviços realizados.</p>
+    <p class="nota-cartao">Seu progresso é privado. Peça à barbearia seu link privado para consultar os serviços realizados.</p>
   }
 </section>

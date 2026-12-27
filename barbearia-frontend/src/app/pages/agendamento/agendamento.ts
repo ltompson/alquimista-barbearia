@@ -89,6 +89,7 @@ export class Agendamento {
   erroCatalogo = false;
   erroHorarios = false;
   cartaoVisivel = false;
+  nomeClienteCartao = "";
   cartaoFidelidade: CartaoFidelidade | null = null;
   carregandoCartao = false;
   private tokenCartao: string | null = null;
@@ -103,6 +104,7 @@ export class Agendamento {
         this.tokenCartao = tokenLink;
         try { sessionStorage.setItem(this.chaveCartao, tokenLink); } catch { /* sessão em memória */ }
         this.carregarCartao();
+        this.rolarParaResultado();
       }
     } else {
       try { this.tokenCartao = sessionStorage.getItem(this.chaveCartao); } catch { /* sessão em memória */ }
@@ -129,6 +131,7 @@ export class Agendamento {
     this.tokenCartao = null;
     this.cartaoFidelidade = null;
     this.cartaoVisivel = false;
+    this.nomeClienteCartao = "";
     this.carregandoCartao = false;
     try { sessionStorage.removeItem(this.chaveCartao); } catch { /* sessão em memória */ }
   }
@@ -291,6 +294,18 @@ export class Agendamento {
     if (!this.rolagemInicioPendente) return;
     this.rolagemInicioPendente = false;
     if (this.activeTab === 0) this.rolarParaInicio();
+  }
+
+  private rolarParaResultado(): void {
+    afterNextRender(() => {
+      const destino = this.reservaConfirmada?.nativeElement;
+      if (!destino) return;
+      destino.focus({ preventScroll: true });
+      destino.scrollIntoView?.({
+        block: "start",
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "instant" : "smooth",
+      });
+    }, { injector: this.injector });
   }
 
   private rolarParaInicio() {
@@ -881,15 +896,15 @@ export class Agendamento {
           this.reservasSalvas = [resumo, ...this.reservasSalvas];
           this.persistirReservas();
           // Falhar na consulta do cartão nunca invalida a reserva já confirmada.
+          // Nome apenas em memória, capturado antes de limpar o formulário.
+          this.nomeClienteCartao = payload.nomeCliente;
           this.carregarCartao(payload.telefoneCliente);
           this.enviando = false;
           this.form.enable({ emitEvent: false });
           if (this.formDirective) this.formDirective.resetForm();
           else this.form.reset();
           this.cdr.markForCheck();
-          afterNextRender(() => this.reservaConfirmada?.nativeElement.focus(), {
-            injector: this.injector,
-          });
+          this.rolarParaResultado();
         },
         error: (err) => {
           this.enviando = false;

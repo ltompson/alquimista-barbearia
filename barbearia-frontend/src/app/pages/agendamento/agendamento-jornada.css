@@ -131,3 +131,5 @@
 .comprovante-dados dd{font-size:.9rem;font-weight:600;color:var(--texto);margin:0;overflow-wrap:anywhere}
 .comprovantes-reservas .reserva-feedback button{font-size:.75rem;margin:4px 4px 0 0}
 @media(max-width:540px){.comprovantes-reservas{padding:10px}.comprovantes-reservas .reserva-feedback{padding:10px;gap:8px}.comprovante-dados{gap:10px 8px}}
+
+.resultado-reserva{scroll-margin-top:18px}.resultado-cartao{min-width:0;display:grid;gap:8px}.resultado-reserva>h3{font-size:1rem;color:var(--texto);margin:8px 0 0}

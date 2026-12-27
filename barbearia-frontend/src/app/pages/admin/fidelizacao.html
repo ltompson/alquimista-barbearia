@@ -90,7 +90,7 @@
                 @if (cartaoCarregando()) { <p role="status" class="nota">Carregando cartão…</p> }
                 @if (erroCartao()) { <p role="alert" class="nota">{{ erroCartao() }}</p> }
                 @if (cartao(); as dados) {
-                  <app-cartao-fidelidade [cartao]="dados"></app-cartao-fidelidade>
+                  <app-cartao-fidelidade [cartao]="dados" [nomeCliente]="c.cliente"></app-cartao-fidelidade>
                   @if (c.whatsapp) {
                     <button type="button" class="contato-registro" (click)="prepararEnvio(c)" [disabled]="cartaoCarregando()">Preparar mensagem do cartão</button>
                     @if (linkCartao(); as link) {
