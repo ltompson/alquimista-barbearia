@@ -29,7 +29,8 @@ import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
 import { MatTabsModule } from "@angular/material/tabs";
 import { MatIconModule } from "@angular/material/icon";
 import { MatDividerModule } from "@angular/material/divider";
-import { AgendamentoService } from "../../services/agendamento";
+import { AgendamentoService, type CartaoFidelidade } from "../../services/agendamento";
+import { CartaoFidelidadeComponent } from "../../components/cartao-fidelidade/cartao-fidelidade";
 import { ThemeService } from "../../services/theme.service";
 import { CommonModule, DOCUMENT } from "@angular/common";
 import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
@@ -63,6 +64,7 @@ type ReservaLocal = {
     MatIconModule,
     MatDividerModule,
     CommonModule,
+    CartaoFidelidadeComponent,
   ],
   templateUrl: "./agendamento.html",
   styleUrls: ["./agendamento.css", "./agendamento-jornada.css"],
@@ -86,6 +88,51 @@ export class Agendamento {
   enviando = false;
   erroCatalogo = false;
   erroHorarios = false;
+  cartaoVisivel = false;
+  cartaoFidelidade: CartaoFidelidade | null = null;
+  carregandoCartao = false;
+  private tokenCartao: string | null = null;
+  private consultaCartao?: Subscription;
+  readonly chaveCartao = "alquimista.cartao.sessao.v1";
+
+  private restaurarCartao(): void {
+    const tokenLink = new URLSearchParams(window.location.hash.slice(1)).get("cartao");
+    if (tokenLink) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      if (/^[A-Za-z0-9_-]{43}$/.test(tokenLink)) {
+        this.tokenCartao = tokenLink;
+        try { sessionStorage.setItem(this.chaveCartao, tokenLink); } catch { /* sessão em memória */ }
+        this.carregarCartao();
+      }
+    } else {
+      try { this.tokenCartao = sessionStorage.getItem(this.chaveCartao); } catch { /* sessão em memória */ }
+      if (this.tokenCartao) this.carregarCartao();
+    }
+  }
+
+  carregarCartao(telefoneReserva?: string): void {
+    this.consultaCartao?.unsubscribe();
+    this.cartaoVisivel = true;
+    this.cartaoFidelidade = null;
+    this.carregandoCartao = false;
+    if (!this.tokenCartao) return;
+    this.carregandoCartao = true;
+    this.consultaCartao = this.agendamentoService.consultarCartao(this.tokenCartao, telefoneReserva)
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: cartao => { this.cartaoFidelidade = cartao; this.carregandoCartao = false; this.cdr.markForCheck(); },
+        error: () => { this.cartaoFidelidade = null; this.carregandoCartao = false; this.cdr.markForCheck(); }
+      });
+  }
+
+  ocultarCartao(): void {
+    this.consultaCartao?.unsubscribe();
+    this.tokenCartao = null;
+    this.cartaoFidelidade = null;
+    this.cartaoVisivel = false;
+    this.carregandoCartao = false;
+    try { sessionStorage.removeItem(this.chaveCartao); } catch { /* sessão em memória */ }
+  }
+
   readonly chaveReservas = "alquimista.reservas.v1";
   reservasSalvas: ReservaLocal[] = [];
   armazenamentoDisponivel = true;
@@ -580,6 +627,7 @@ export class Agendamento {
     });
 
     this.restaurarReservas();
+    this.restaurarCartao();
     const limpar = () => this.limparReservasExpiradas();
     const timer = setInterval(limpar, 60000);
     window.addEventListener("focus", limpar);
@@ -832,6 +880,8 @@ export class Agendamento {
           this.limparReservasExpiradas();
           this.reservasSalvas = [resumo, ...this.reservasSalvas];
           this.persistirReservas();
+          // Falhar na consulta do cartão nunca invalida a reserva já confirmada.
+          this.carregarCartao(payload.telefoneCliente);
           this.enviando = false;
           this.form.enable({ emitEvent: false });
           if (this.formDirective) this.formDirective.resetForm();

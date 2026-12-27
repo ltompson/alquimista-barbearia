@@ -2,14 +2,15 @@ import { Component, ChangeDetectionStrategy, computed, signal, inject, DestroyRe
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AgendamentoService } from '../../services/agendamento';
+import { AgendamentoService, type CartaoFidelidade } from '../../services/agendamento';
+import { CartaoFidelidadeComponent } from '../../components/cartao-fidelidade/cartao-fidelidade';
 import { AuthService } from '../../services/auth.service';
 import { chaveContato, lerContatos, linkRetorno, ContatosLocais } from './contatos-retorno';
 import { ciclosRetorno, dataRetornoBR, ReservaFidelizacao, FiltroFidelizacao, ClientePainel, painelRetorno, correspondeFiltro, hojeFortaleza } from './fidelizacao-utils';
 
 @Component({
   selector: 'app-fidelizacao',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, CartaoFidelidadeComponent],
   templateUrl: './fidelizacao.html',
   styleUrl: './fidelizacao.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -20,6 +21,58 @@ export class Fidelizacao implements OnInit {
   private auth = inject(AuthService);
   private contatos = signal<ContatosLocais>({});
   avisoContatos = signal('');
+  cartaoId = signal<number | null>(null);
+  cartao = signal<CartaoFidelidade | null>(null);
+  cartaoCarregando = signal(false);
+  erroCartao = signal('');
+  linkCartao = signal<string | null>(null);
+  private versaoCartao = 0;
+
+  abrirCartao(c: ClientePainel): void {
+    if (this.cartaoId() === c.id) { this.fecharCartao(); return; }
+    const versao = ++this.versaoCartao;
+    this.cartaoId.set(c.id);
+    this.cartao.set(null);
+    this.linkCartao.set(null);
+    this.erroCartao.set('');
+    this.cartaoCarregando.set(true);
+    this.agenda.cartaoInterno(c.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: cartao => { if (versao !== this.versaoCartao) return; this.cartao.set(cartao); this.cartaoCarregando.set(false); },
+      error: () => { if (versao !== this.versaoCartao) return; this.erroCartao.set('Não foi possível carregar o cartão.'); this.cartaoCarregando.set(false); }
+    });
+  }
+
+  fecharCartao(): void {
+    ++this.versaoCartao;
+    this.cartaoId.set(null); this.cartao.set(null); this.linkCartao.set(null); this.cartaoCarregando.set(false); this.erroCartao.set('');
+  }
+
+  prepararEnvio(c: ClientePainel): void {
+    if (this.cartaoId() !== c.id || this.cartaoCarregando() || !c.whatsapp) return;
+    const url = new URL(c.whatsapp);
+    if (url.origin !== 'https://wa.me' || !/^\/55\d{10,11}$/.test(url.pathname)) return;
+    if (!confirm("O cliente autorizou o contato? Gerar um novo link privado invalida o link anterior.")) return;
+    const versao = ++this.versaoCartao;
+    this.cartaoCarregando.set(true);
+    this.linkCartao.set(null);
+    this.erroCartao.set('');
+    this.agenda.compartilharCartao(c.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({token, cartao}) => {
+        if (versao !== this.versaoCartao) return;
+        this.cartao.set(cartao);
+        const nome = c.cliente.trim().split(/\s+/)[0] || 'cliente';
+        const progresso = cartao.recompensasDisponiveis > 0
+          ? 'Você já tem corte gratuito disponível!'
+          : 'Você tem ' + cartao.carimbos + ' de 9 carimbos. Faltam ' + cartao.faltam + ' para ganhar seu corte gratuito.';
+        url.searchParams.set('text', 'Olá, ' + nome + '! 💈 Seu cartão fidelidade da Alquimista Barbearia foi atualizado. ' +
+          progresso + '\nVeja seu cartão privado: ' + location.origin + '/#cartao=' + encodeURIComponent(token) +
+          '\nAlquimista Barbearia — Estilo em cada detalhe.');
+        this.linkCartao.set(url.href);
+        this.cartaoCarregando.set(false);
+      },
+      error: () => { if (versao !== this.versaoCartao) return; this.erroCartao.set('Não foi possível preparar o cartão para envio.'); this.cartaoCarregando.set(false); }
+    });
+  }
   private get chaveArmazenamento(): string | null {
     const usuario = this.auth.getUsuario();
     return usuario ? 'alquimista.fidelizacao.contatos.v1.'+encodeURIComponent(usuario) : null;
@@ -75,10 +128,11 @@ export class Fidelizacao implements OnInit {
     return this.ciclos().filter(c => correspondeFiltro(c,this.filtro())
       && (!busca || normalizar(c.cliente + ' ' + c.profissional).includes(busca)));
   });
-  selecionar(filtro: FiltroFidelizacao): void { this.filtro.set(filtro); this.busca.set(''); }
+  selecionar(filtro: FiltroFidelizacao): void { this.fecharCartao(); this.filtro.set(filtro); this.busca.set(''); }
   ngOnInit(): void { this.carregarContatos(); this.atualizar(); }
   atualizar(): void {
     if (this.carregando()) return;
+    this.fecharCartao();
     this.carregando.set(true);
     this.erro.set('');
     this.agenda.listarFidelizacao().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

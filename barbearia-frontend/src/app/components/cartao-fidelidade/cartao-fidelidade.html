@@ -1,0 +1,37 @@
+<section class="cartao" aria-label="Cartão fidelidade Alquimista">
+  <div class="marca"><img src="/alquimista-marca-escura.svg" alt="Alquimista Barbearia" width="58" height="51"><span>ALQUIMISTA BARBEARIA</span></div>
+  <h3>Cartão fidelidade</h3>
+  @if (cartao) {
+    <p class="contagem"><strong>{{ progresso }} de 9</strong> atendimentos realizados no ciclo</p>
+  } @else {
+    <p class="contagem">Seu progresso é privado</p>
+  }
+  <div class="carimbos" role="group" aria-label="Carimbos do ciclo">
+    @for (n of posicoes; track n) {
+      <div class="carimbo" [class.concluido]="n <= progresso" [class.recompensa]="n === 10"
+           [attr.aria-label]="n === 10 ? 'Corte gratuito' : 'Carimbo ' + n + (n <= progresso ? ' concluído' : ' por conquistar')">
+        @if (n <= progresso) { <span aria-hidden="true">✓</span> }
+        @else if (n === 10) { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7H7.5a2.5 2.5 0 1 1 2.3-3.5L12 7Zm0 0h4.5a2.5 2.5 0 1 0-2.3-3.5L12 7Z"/></svg> }
+        @else { <span aria-hidden="true">{{ n }}</span> }
+      </div>
+    }
+  </div>
+  @if (cartao) {
+    <div class="barra" role="progressbar" aria-label="Progresso da fidelidade" [attr.aria-valuenow]="progresso" aria-valuemin="0" aria-valuemax="9"><div [style.width.%]="progresso / 9 * 100"></div></div>
+    @if (cartao.recompensasDisponiveis > 0) {
+      <p class="incentivo">Você tem {{ cartao.recompensasDisponiveis }} {{ cartao.recompensasDisponiveis === 1 ? 'corte gratuito disponível!' : 'cortes gratuitos disponíveis!' }}</p>
+    } @else {
+      <p class="incentivo">{{ cartao.faltam === 1 ? 'Falta 1 atendimento' : 'Faltam ' + cartao.faltam + ' atendimentos' }} para ganhar seu corte!</p>
+    }
+    <div class="historico">
+      <h4>Últimos serviços realizados</h4>
+      @for (s of cartao.ultimosServicos; track $index) {
+        <div class="servico"><span>{{ s.nome }}{{ s.gratuito ? ' · Resgate' : '' }}</span><time [attr.datetime]="s.data">{{ dataBR(s.data) }}</time></div>
+      } @empty { <p class="nota-cartao">Nenhum atendimento confirmado ainda.</p> }
+      <p class="nota-cartao">Total de atendimentos confirmados: {{ cartao.totalRealizados }}</p>
+    </div>
+  } @else {
+    <p class="incentivo">A cada 9 atendimentos confirmados, ganhe um corte.</p>
+    <p class="nota-cartao">Peça à barbearia seu link privado para acompanhar os serviços realizados.</p>
+  }
+</section>

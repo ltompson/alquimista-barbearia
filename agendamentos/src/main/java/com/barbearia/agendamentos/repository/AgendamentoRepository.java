@@ -25,6 +25,9 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     @EntityGraph(attributePaths = {"cliente", "barbeiro", "servico"})
     List<Agendamento> findByBarbeiroId(Long barbeiroId);
 
+    @EntityGraph(attributePaths = {"cliente", "barbeiro", "servico"})
+    List<Agendamento> findByClienteId(Long clienteId);
+
     @Query("select agendamento.barbeiro.id from Agendamento agendamento where agendamento.id = :id")
     Optional<Long> findBarbeiroIdByAgendamentoId(@Param("id") Long id);
 

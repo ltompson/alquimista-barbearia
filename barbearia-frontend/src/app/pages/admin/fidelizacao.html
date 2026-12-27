@@ -77,6 +77,7 @@
               @if (c.ultimoAviso) { <small>Último aviso aceito: {{ data(c.ultimoAviso) }}</small> }
             </div>
             <div class="contato-acoes">
+              <button type="button" class="contato-registro" [attr.aria-expanded]="cartaoId() === c.id" (click)="abrirCartao(c)">{{ cartaoId() === c.id ? 'Fechar cartão' : 'Cartão fidelidade' }}</button>
               @if (linkContato(c); as link) {
                 <a class="whatsapp" [href]="link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" [attr.aria-label]="'Abrir WhatsApp de ' + c.cliente + ' (nova aba)'">{{ c.acaoHoje ? 'Contatar' : 'WhatsApp' }}</a>
               } @else { <span class="sem-contato">Telefone indisponível</span> }
@@ -84,6 +85,22 @@
                 <button type="button" class="contato-registro" [attr.aria-pressed]="contatoRegistrado(c)" (click)="alternarContato(c)">{{ contatoRegistrado(c) ? 'Contatado · Desfazer' : 'Marcar como contatado' }}</button>
               }
             </div>
+            @if (cartaoId() === c.id) {
+              <section class="cartao-area" aria-label="Cartão do cliente">
+                @if (cartaoCarregando()) { <p role="status" class="nota">Carregando cartão…</p> }
+                @if (erroCartao()) { <p role="alert" class="nota">{{ erroCartao() }}</p> }
+                @if (cartao(); as dados) {
+                  <app-cartao-fidelidade [cartao]="dados"></app-cartao-fidelidade>
+                  @if (c.whatsapp) {
+                    <button type="button" class="contato-registro" (click)="prepararEnvio(c)" [disabled]="cartaoCarregando()">Preparar mensagem do cartão</button>
+                    @if (linkCartao(); as link) {
+                      <a class="whatsapp" [href]="link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir WhatsApp e enviar cartão</a>
+                      <p class="nota">O link é privado, válido por 90 dias. Confirme o envio no WhatsApp.</p>
+                    }
+                  }
+                }
+              </section>
+            }
           </article>
         }
       </div>

@@ -26,6 +26,11 @@ public class ClienteService {
                 .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
     }
 
+    public Cliente bloquearParaFidelidade(Long id) {
+        return clienteRepository.findByIdParaFidelidade(id)
+                .orElseThrow(() -> new com.barbearia.agendamentos.exception.RecursoNaoEncontradoException("Cliente não encontrado."));
+    }
+
     public Cliente salvar(Cliente cliente) {
         if (cliente == null) {
             throw new IllegalArgumentException("Cliente não informado");

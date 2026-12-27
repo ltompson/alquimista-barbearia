@@ -640,8 +640,17 @@
                 >
                   {{ ag.status }}
                 </span>
+                @if (ag.comparecimento === 'REALIZADO') {
+                  <span class="ag-status" role="status">{{ ag.resgateFidelidade ? 'Corte grátis resgatado' : 'Realizado · Carimbado' }}</span>
+                } @else if (ag.comparecimento === 'NAO_REALIZADO') {
+                  <span class="ag-status cancelado">Não realizado</span>
+                } @else if (podeConfirmarComparecimento(ag)) {
+                  <button type="button" class="btn-acao btn-reagendar" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO')">Realizado</button>
+                  <button type="button" class="btn-acao btn-cancelar-ag" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'NAO_REALIZADO')">Não realizado</button>
+                  <button type="button" class="btn-acao btn-reagendar" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO', true)">Resgatar corte grátis</button>
+                }
                 <button
-                  *ngIf="ag.status !== 'CANCELADO'"
+                  *ngIf="ag.status !== 'CANCELADO' && (!ag.comparecimento || ag.comparecimento === 'PENDENTE')"
                   class="btn-acao btn-cancelar-ag"
                   (click)="cancelar(ag.id)"
                   [disabled]="cancelandoId !== null || enviandoReagendamento"
@@ -649,7 +658,7 @@
                   Cancelar
                 </button>
                 <button
-                  *ngIf="ag.status !== 'CANCELADO'"
+                  *ngIf="ag.status !== 'CANCELADO' && (!ag.comparecimento || ag.comparecimento === 'PENDENTE')"
                   class="btn-acao btn-reagendar"
                   (click)="reagendar(ag)"
                   [disabled]="cancelandoId !== null || enviandoReagendamento"
