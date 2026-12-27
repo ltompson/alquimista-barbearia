@@ -1,16 +1,24 @@
 :host{display:block;min-width:0}
-.cartao{background:#151515;color:#fff;border:1px solid #c9a05d;border-radius:18px;padding:clamp(15px,4vw,24px);display:grid;gap:14px;font-family:inherit;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
-.marca{display:flex;align-items:center;gap:10px;color:#c9a05d;font-size:.76rem;font-weight:700;letter-spacing:.06em}
-.marca img{object-fit:contain;flex:none}
-.cartao h3{font-size:clamp(1.45rem,5vw,1.8rem);line-height:1.18;color:#c9a05d;margin:0}
-.contagem,.incentivo,.nota-cartao{font-size:.9rem;line-height:1.45;margin:0}
-.carimbos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,2vw,12px)}
-.carimbo{aspect-ratio:1;border:1.5px solid #c9a05d;border-radius:50%;background:#252525;display:flex;align-items:center;justify-content:center;font-size:clamp(1rem,4vw,1.45rem);font-weight:700;box-sizing:border-box}
-.carimbo.concluido{color:#151515;background:#c9a05d}
-.carimbo.recompensa{background:#86652f;color:#fff}
-.carimbo svg{width:45%;height:45%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
-.barra{height:8px;background:#383838;border-radius:8px;overflow:hidden}.barra div{height:100%;background:#c9a05d;border-radius:8px}
+.cartao{background:#181614;color:#fff;border:1.5px solid #c79b50;border-radius:clamp(12px,3vw,22px);padding:clamp(10px,3.3vw,24px);display:grid;gap:clamp(8px,2vw,15px);font-family:inherit;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+.marca{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:clamp(8px,2.5vw,20px);margin:0 3%}
+.marca img{display:block;width:100%;height:auto;max-height:104px;object-fit:contain;justify-self:center}
+.cartao h3{font:700 clamp(.87rem,3.7vw,2rem)/1.04 Georgia,'Times New Roman',serif;color:#fff;margin:0;border-left:1.5px solid #c79b50;padding:4px 0 4px clamp(8px,3vw,21px)}
+.carimbos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,2.2vw,15px);margin:0 3%}
+.carimbo{aspect-ratio:1;border:2px solid #fffdf4;border-radius:50%;background:#f8f1df;color:#716e69;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;box-sizing:border-box;min-width:0;position:relative}
+.carimbo .numero{font-size:clamp(.66rem,2.8vw,1.22rem);line-height:1;position:absolute;top:19%}
+.carimbo.concluido{color:#231a0c;background:#c79b50;border-color:#f7e6bc}
+.carimbo.concluido .numero{top:12%;font-size:clamp(.53rem,1.8vw,.8rem)}
+.carimbo .marca-concluida{font-size:clamp(1rem,4.5vw,2rem);line-height:1;margin-top:12%}
+.carimbo.recompensa{background:#c79b50;color:#342b20;border-color:#c79b50;gap:2px}
+.recompensa strong{font:bold clamp(1.07rem,4.8vw,2.5rem)/.95 Georgia,serif}
+.recompensa small{font-size:clamp(.38rem,1.5vw,.78rem);font-weight:900;line-height:1}
+.regra{font-size:clamp(.66rem,2.45vw,1.05rem);line-height:1.25;margin:0;text-align:center;font-weight:800;color:#fff}
+.nome-cliente{display:flex;align-items:baseline;gap:5px;background:#f8f1df;color:#352e28;border-radius:7px;padding:clamp(6px,1.5vw,11px) clamp(8px,2vw,14px);font-size:clamp(.7rem,2.6vw,1.04rem);line-height:1.3;margin:0 1%;min-width:0}
+.nome-cliente strong{flex:none}.nome-cliente span{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.cartao-detalhes{margin-top:10px;background:#181614;color:#fff;border:1px solid #514638;border-radius:12px;padding:12px 14px;display:grid;gap:9px;min-width:0;overflow-wrap:anywhere}
+.contagem,.incentivo,.nota-cartao{font-size:.85rem;line-height:1.45;margin:0}
+.barra{height:7px;background:#383838;border-radius:8px;overflow:hidden}.barra div{height:100%;background:#c79b50;border-radius:8px}
 .incentivo{color:#e4bb7a;font-weight:600}
-.historico{border-top:1px solid #383838;padding-top:12px;display:grid;gap:9px}
-.historico h4{margin:0;font-size:.94rem}.servico{display:flex;justify-content:space-between;align-items:start;gap:10px;font-size:.85rem}.servico time{color:#c8c8c8;white-space:nowrap;font-size:.8rem}
-.nota-cartao{font-size:.78rem;color:#c8c8c8}
+.historico{border-top:1px solid #524437;padding-top:10px;display:grid;gap:8px}
+.historico h4{margin:0;font-size:.9rem;color:#fff}.servico{display:flex;justify-content:space-between;align-items:start;gap:9px;font-size:.83rem}.servico time{color:#c8c8c8;white-space:nowrap;font-size:.78rem}
+.nota-cartao{font-size:.78rem;color:#d7d2c9}
