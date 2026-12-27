@@ -342,30 +342,6 @@ describe('Agendamento público', () => {
     expect(component.horariosDisponiveis).toEqual([]);
   });
 
-  it('rola suavemente para os resultados apenas depois da confirmação da reserva', () => {
-    selecionar().flush(['09:00:00']);
-    fixture.detectChanges();
-    const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
-    const scroll = vi.fn();
-    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scroll });
-    vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    try {
-      component.form.patchValue({ nomeCliente: 'Cliente fictício', telefoneCliente: '(86) 99999-0000', horario: '09:00:00' });
-      component.confirmar();
-      expect(fixture.nativeElement.querySelector('.resultado-reserva')).toBeNull();
-      expect(scroll).not.toHaveBeenCalled();
-      http.expectOne(r => r.url === api + '/agendamentos' && r.method === 'POST').flush({ status: 'AGENDADO', duracaoMinutos: 45 });
-      fixture.detectChanges();
-      expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' });
-      const resultado = fixture.nativeElement.querySelector('.resultado-reserva');
-      expect(scroll.mock.contexts).toContain(resultado);
-    } finally {
-      if (descriptor) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', descriptor);
-      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
-      vi.unstubAllGlobals();
-    }
-  });
-
   it('envia a frequência de corte opcional escolhida e limpa a opção após sucesso', () => {
     selecionar().flush(['09:00:00']);
     component.form.patchValue({ nomeCliente: 'Cliente fictício', telefoneCliente: '(86) 99999-0000', horario: '09:00:00', frequenciaRetornoDias: 20 });

@@ -23,6 +23,15 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
          if(req.method!=='POST'||JSON.parse(body).token!==token){res.statusCode=404;return res.end('{}')}
          return res.end(JSON.stringify(data));
        }
+       if(path==='/api/barbeiros') return res.end(JSON.stringify([{id:27,nome:'Profissional QA'}]));
+       if(path==='/api/servicos') return res.end(JSON.stringify([{id:7,nome:'Corte QA',barbeiroId:27,preco:40,duracaoMinutos:45,ativo:true}]));
+       if(path==='/api/agendamentos/disponiveis') return res.end(JSON.stringify(['09:00:00','11:00:00']));
+       if(path==='/api/agendamentos'&&req.method==='POST'){
+         let body='';for await(const chunk of req)body+=chunk;
+         const pedido=JSON.parse(body);
+         if(pedido.nomeCliente!=='Cliente QA Design'){res.statusCode=400;return res.end('{}')}
+         return res.end(JSON.stringify({status:'AGENDADO',duracaoMinutos:45}));
+       }
        return res.end('[]');
      }
      const file=resolve(root,'.'+(path==='/'?'/index.html':path));
@@ -76,5 +85,39 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
    await page.close();
    console.log('PASS cartão responsivo '+width+'px');
   }
+  // Fluxo real do Angular, incluindo submit, estado de sucesso e rolagem no mobile.
+  const booking=await browser.newPage({viewport:{width:390,height:900},deviceScaleFactor:1});
+  await booking.addInitScript(()=>{
+    const original=Element.prototype.scrollIntoView;
+    window.__rolagensResultado=[];
+    Element.prototype.scrollIntoView=function(options){
+      if(this.classList.contains('resultado-reserva')) window.__rolagensResultado.push(options);
+      return original.call(this,options);
+    };
+  });
+  await booking.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+  await booking.goto(origin,{waitUntil:'domcontentloaded'});
+  await booking.locator('#alquimista-startup').waitFor({state:'detached',timeout:30000});
+  await booking.getByRole('button',{name:/Corte QA/}).click();
+  await booking.locator('input[formcontrolname=data]').click();
+  await booking.locator('button.mat-calendar-body-cell:not([disabled])').first().click();
+  await booking.getByRole('button',{name:'09:00',exact:true}).click();
+  await booking.locator('input[formcontrolname=nomeCliente]').fill('Cliente QA Design');
+  await booking.locator('input[formcontrolname=telefoneCliente]').fill('86999990000');
+  assert.equal(await booking.locator('.resultado-reserva').count(),0);
+  await booking.getByRole('button',{name:'Confirmar agendamento'}).click();
+  const result=booking.locator('.resultado-reserva');
+  await result.getByText('Agendamento confirmado',{exact:true}).waitFor({timeout:30000});
+  await result.locator('.nome-cliente').getByText('Cliente QA Design',{exact:true}).waitFor();
+  await booking.waitForFunction(()=>window.__rolagensResultado.some(r=>r?.behavior==='smooth'&&r?.block==='start'));
+  assert.equal(await result.locator('.carimbo.concluido').count(),0);
+  await booking.waitForFunction(()=>{
+    const r=document.querySelector('.resultado-reserva').getBoundingClientRect();
+    return r.top>=-2&&r.top<innerHeight/2;
+  });
+  assert.equal(await booking.evaluate(()=>localStorage.getItem('alquimista.reservas.v1').includes('Cliente QA Design')),false);
+  await result.locator('.cartao').screenshot({path:'qa-cartao-screenshots/cartao-nome-reserva-390.png'});
+  console.log('PASS reserva simulada, nome preservado no cartão e rolagem suave');
+  await booking.close();
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);process.exitCode=1});
