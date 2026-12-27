@@ -26,7 +26,7 @@ function check(desc, ok){assert.ok(ok,desc);console.log('PASS '+desc)}
   const correct=(row,decisao,resgate=false,token=admin)=>call(path(row.id)+'/correcao','PATCH',{decisao,resgate,esperadoEm:row.comparecimentoEm,motivo:'QA confirmação corrigida'},token);
   check('funcionario nao corrige',(await correct(absent,'REALIZADO',false,staff)).status===403);
   check('admin vinculado nao corrige alheio',(await correct(absent,'REALIZADO',false,other)).status===403);
-  r=await correct(absent,'REALIZADO');check('admin corrige ausencia e credita',r.status===200&&r.body.comparecimento==='REALIZADO');
+  r=await correct(absent,'REALIZADO');check('admin corrige ausencia e credita: HTTP '+r.status+' '+(r.status===200?'':JSON.stringify(r.body)),r.status===200&&r.body.comparecimento==='REALIZADO');
   check('versao antiga nao corrige novamente',(await correct(absent,'REALIZADO')).status===409);
   r=await cartao();check('saldo apos resgate e correcao',r.body.carimbos===1&&r.body.totalRealizados===11);
   const shared=await call(path(rows[0].id)+'/compartilhar','POST',{},staff);

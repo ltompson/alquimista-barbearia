@@ -722,7 +722,8 @@ public class AgendamentoService {
         if (!barbeiroId.equals(a.getBarbeiro().getId()) || !"AGENDADO".equals(a.getStatus())) {
             throw new ConflitoNegocioException("A reserva não está disponível para confirmação.");
         }
-        LocalDateTime agora = LocalDateTime.now(ZoneId.of("America/Fortaleza"));
+        LocalDateTime agora = LocalDateTime.now(ZoneId.of("America/Fortaleza"))
+                .truncatedTo(java.time.temporal.ChronoUnit.MICROS);
         if (a.getDataHora().plusMinutes(a.getDuracaoMinutos()).isAfter(agora)) {
             throw new ConflitoNegocioException("Aguarde o término do horário reservado.");
         }
