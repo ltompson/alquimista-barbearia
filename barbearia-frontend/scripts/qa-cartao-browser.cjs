@@ -100,7 +100,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
   await booking.locator('#alquimista-startup').waitFor({state:'detached',timeout:30000});
   await booking.getByRole('button',{name:/Corte QA/}).click();
   await booking.locator('input[formcontrolname=data]').click();
-  await booking.locator('button.mat-calendar-body-cell:not([disabled])').first().click();
+  await booking.locator('button.mat-calendar-body-cell:not(.mat-calendar-body-disabled):not([aria-disabled=true])').first().click();
   await booking.getByRole('button',{name:'09:00',exact:true}).click();
   await booking.locator('input[formcontrolname=nomeCliente]').fill('Cliente QA Design');
   await booking.locator('input[formcontrolname=telefoneCliente]').fill('86999990000');
