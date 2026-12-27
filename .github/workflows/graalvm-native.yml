@@ -31,7 +31,7 @@ jobs:
           docker run --rm --mount "type=bind,source=$RUNNER_TEMP/native-candidate.tar,target=/scan/candidate.tar,readonly" aquasec/trivy:0.76.2 image --input /scan/candidate.tar --scanners vuln --pkg-types os --exit-code 1
           rm -f "$RUNNER_TEMP/native-candidate.tar"
       - name: Publicar imagem experimental
-        if: github.ref_name != 'feat/cartao-fidelidade-digital' && ((github.event_name == 'workflow_dispatch' && inputs.publish == true) || (github.event_name == 'push' && github.ref_name != 'feat/lembretes-retorno' && github.ref_name != 'feat/painel-fidelizacao' && github.ref_name != 'feat/fidelizacao-clientes-antigos' && github.ref_name != 'feat/fidelizacao-marcos' && contains(github.event.head_commit.message, '[publish-native]')))
+        if: (github.ref_name == 'feat/cartao-fidelidade-digital' && github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-native]')) || (github.ref_name != 'feat/cartao-fidelidade-digital' && ((github.event_name == 'workflow_dispatch' && inputs.publish == true) || (github.event_name == 'push' && github.ref_name != 'feat/lembretes-retorno' && github.ref_name != 'feat/painel-fidelizacao' && github.ref_name != 'feat/fidelizacao-clientes-antigos' && github.ref_name != 'feat/fidelizacao-marcos' && contains(github.event.head_commit.message, '[publish-native]'))))
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}
