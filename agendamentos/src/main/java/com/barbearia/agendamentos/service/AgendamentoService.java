@@ -741,6 +741,61 @@ public class AgendamentoService {
         return agendamentoRepository.save(a);
     }
 
+    /** Correção explícita, restrita a administradores dentro do seu escopo. */
+    @Transactional
+    public Agendamento corrigirComparecimento(Long id, String decisao, boolean resgate,
+            LocalDateTime esperadoEm, String motivo, String usuario) {
+        Admin admin = adminService.buscarPorUsuario(usuario);
+        if (!Boolean.TRUE.equals(admin.getAtivo()) || !"ADMIN".equalsIgnoreCase(admin.getRole())) {
+            throw new AccessDeniedException("Somente um administrador pode corrigir comparecimento.");
+        }
+        if (!"REALIZADO".equals(decisao) && !"NAO_REALIZADO".equals(decisao)
+                || resgate && !"REALIZADO".equals(decisao)) {
+            throw new IllegalArgumentException("Informe uma decisão válida.");
+        }
+        if (motivo == null || motivo.strip().length() < 10 || motivo.strip().length() > 500 || esperadoEm == null) {
+            throw new IllegalArgumentException("Informe o motivo da correção (10 a 500 caracteres) e atualize a agenda.");
+        }
+        Long barbeiroId = buscarBarbeiroIdDaReserva(id);
+        if (admin.getBarbeiroId() != null && !admin.getBarbeiroId().equals(barbeiroId)) {
+            throw new AccessDeniedException("Atendimento fora do seu escopo.");
+        }
+        bloquearBarbeirosEmOrdem(barbeiroId);
+        Agendamento a = buscarPorId(id);
+        LocalDateTime agora = LocalDateTime.now(ZoneId.of("America/Fortaleza"))
+                .truncatedTo(java.time.temporal.ChronoUnit.MICROS);
+        if (!barbeiroId.equals(a.getBarbeiro().getId()) || !"AGENDADO".equals(a.getStatus())
+                || "PENDENTE".equals(a.getComparecimento())
+                || a.getDataHora().plusMinutes(a.getDuracaoMinutos()).isAfter(agora)
+                || !esperadoEm.equals(a.getComparecimentoEm())) {
+            throw new ConflitoNegocioException("Atendimento alterado ou indisponível. Atualize a agenda.");
+        }
+        if (decisao.equals(a.getComparecimento()) && resgate == a.isResgateFidelidade()) {
+            throw new IllegalArgumentException("Selecione uma decisão diferente da atual.");
+        }
+        clienteService.bloquearParaFidelidade(a.getCliente().getId());
+        long saldo = com.barbearia.agendamentos.dto.CartaoFidelidadeDTO.saldo(
+                agendamentoRepository.findByClienteId(a.getCliente().getId()));
+        long anterior = efeitoFidelidade(a.getComparecimento(), a.isResgateFidelidade());
+        long novo = efeitoFidelidade(decisao, resgate);
+        if (saldo - anterior + novo < 0) {
+            throw new ConflitoNegocioException("A correção comprometeria um corte gratuito já resgatado. Revise os atendimentos envolvidos.");
+        }
+        // A inserção preserva os dados anteriores antes da alteração, na mesma transação.
+        if (agendamentoRepository.auditarCorrecao(id, decisao, resgate, motivo.strip(), agora, usuario) != 1) {
+            throw new ConflitoNegocioException("Não foi possível registrar a auditoria.");
+        }
+        a.setComparecimento(decisao);
+        a.setResgateFidelidade(resgate);
+        a.setComparecimentoEm(agora);
+        a.setComparecimentoPor(usuario);
+        return agendamentoRepository.save(a);
+    }
+
+    private static long efeitoFidelidade(String decisao, boolean resgate) {
+        return "REALIZADO".equals(decisao) ? (resgate ? -9 : 1) : 0;
+    }
+
     // =========================================================
     // CONTROLE DE ACESSO
     // =========================================================

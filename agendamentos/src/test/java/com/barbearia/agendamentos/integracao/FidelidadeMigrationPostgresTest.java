@@ -31,6 +31,10 @@ class FidelidadeMigrationPostgresTest {
                     assertTrue(rs.next()); assertEquals(2L,rs.getLong(1)); assertEquals("CANCELADO",rs.getString(2));
                     assertEquals("PENDENTE",rs.getString(3)); assertFalse(rs.getBoolean(4)); assertFalse(rs.next());
                 }
+                st.execute("INSERT INTO fidelidade_correcoes (agendamento_id,decisao_anterior,resgate_anterior,registrado_em_anterior,registrado_por_anterior,decisao_nova,resgate_novo,motivo,corrigido_em,corrigido_por) VALUES (1,'REALIZADO',false,now(),'qa','NAO_REALIZADO',false,'Justificativa QA',now(),'qa-admin')");
+                try (var rs=st.executeQuery("SELECT count(*) FROM fidelidade_correcoes")) {
+                    assertTrue(rs.next()); assertEquals(1,rs.getInt(1));
+                }
                 try (var rs=st.executeQuery("SELECT fidelidade_token_hash FROM clientes WHERE id=1")) {
                     assertTrue(rs.next()); assertNull(rs.getString(1));
                 }

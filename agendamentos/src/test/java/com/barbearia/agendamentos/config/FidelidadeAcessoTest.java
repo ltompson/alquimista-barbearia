@@ -32,6 +32,8 @@ class FidelidadeAcessoTest {
         mvc.perform(patch("/api/fidelidade/atendimentos/1").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"decisao\":\"REALIZADO\",\"resgate\":false}"))
                 .andExpect(status().is4xxClientError());
+        mvc.perform(patch("/api/fidelidade/atendimentos/1/correcao").contentType(MediaType.APPLICATION_JSON)
+                .content("{}")).andExpect(status().is4xxClientError());
         mvc.perform(get("/api/fidelidade/atendimentos/1/cartao"))
                 .andExpect(status().is4xxClientError());
         mvc.perform(post("/api/fidelidade/atendimentos/1/compartilhar"))

@@ -72,6 +72,11 @@ export class AgendamentoService {
     return this.http.patch(`/api/fidelidade/atendimentos/${id}`, { decisao, resgate });
   }
 
+  corrigirComparecimento(id: number, decisao: Exclude<Comparecimento, 'PENDENTE'>,
+    resgate: boolean, esperadoEm: string, motivo: string): Observable<unknown> {
+    return this.http.patch(`/api/fidelidade/atendimentos/${id}/correcao`, { decisao, resgate, esperadoEm, motivo });
+  }
+
   cartaoInterno(id: number): Observable<CartaoFidelidade> {
     return this.http.get<CartaoFidelidade>(`/api/fidelidade/atendimentos/${id}/cartao`);
   }

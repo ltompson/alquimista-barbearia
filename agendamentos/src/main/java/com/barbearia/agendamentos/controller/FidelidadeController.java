@@ -27,6 +27,17 @@ public class FidelidadeController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(AgendamentoAdminResponseDTO.fromEntity(a));
     }
 
+    public record CorrecaoRequest(String decisao, boolean resgate,
+                                  java.time.LocalDateTime esperadoEm, String motivo) {}
+
+    @PatchMapping("/atendimentos/{id}/correcao")
+    public ResponseEntity<AgendamentoAdminResponseDTO> corrigir(@PathVariable Long id,
+            @RequestBody CorrecaoRequest request, Authentication auth) {
+        var a = agenda.corrigirComparecimento(id, request.decisao(), request.resgate(),
+                request.esperadoEm(), request.motivo(), auth.getName());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(AgendamentoAdminResponseDTO.fromEntity(a));
+    }
+
     @GetMapping("/atendimentos/{id}/cartao")
     public ResponseEntity<CartaoFidelidadeDTO> cartao(@PathVariable Long id, Authentication auth) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(fidelidade.cartaoInterno(id, auth.getName()));

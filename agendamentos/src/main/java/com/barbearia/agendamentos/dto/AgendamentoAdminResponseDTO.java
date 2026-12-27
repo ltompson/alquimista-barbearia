@@ -13,12 +13,13 @@ public record AgendamentoAdminResponseDTO(
         String status,
         String comparecimento,
         boolean resgateFidelidade,
-        Integer duracaoMinutos
+        Integer duracaoMinutos,
+        LocalDateTime comparecimentoEm
 ) {
 
     public AgendamentoAdminResponseDTO(Long id, ClienteResumo cliente, BarbeiroResumo barbeiro,
             ServicoResumo servico, LocalDateTime dataHora, String status) {
-        this(id, cliente, barbeiro, servico, dataHora, status, "PENDENTE", false, null);
+        this(id, cliente, barbeiro, servico, dataHora, status, "PENDENTE", false, null, null);
     }
 
     public static AgendamentoAdminResponseDTO fromEntity(Agendamento agendamento) {
@@ -32,7 +33,7 @@ public record AgendamentoAdminResponseDTO(
         return new AgendamentoAdminResponseDTO(
                 agendamento.getId(), cliente, barbeiro, servico,
                 agendamento.getDataHora(), agendamento.getStatus(),
-                agendamento.getComparecimento(), agendamento.isResgateFidelidade(), agendamento.getDuracaoMinutos());
+                agendamento.getComparecimento(), agendamento.isResgateFidelidade(), agendamento.getDuracaoMinutos(), agendamento.getComparecimentoEm());
     }
 
     public record ClienteResumo(String nome, String telefone) { }

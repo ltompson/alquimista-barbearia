@@ -649,6 +649,25 @@
                   <button type="button" class="btn-acao btn-cancelar-ag" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'NAO_REALIZADO')">Não realizado</button>
                   <button type="button" class="btn-acao btn-reagendar" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO', true)">Resgatar corte grátis</button>
                 }
+                @if (isAdmin() && ag.status === 'AGENDADO' && ag.comparecimentoEm && ag.comparecimento !== 'PENDENTE') {
+                  <button type="button" class="btn-acao btn-editar" [disabled]="registrandoComparecimento !== null" (click)="abrirCorrecao(ag)">Corrigir comparecimento</button>
+                }
+                @if (correcao; as c) {
+                  @if (c.id === ag.id) {
+                    <div class="form-card" role="region" aria-label="Correção de comparecimento">
+                      <label [attr.for]="'decisao-' + ag.id">Nova decisão</label>
+                      <select [id]="'decisao-' + ag.id" [(ngModel)]="c.escolha">
+                        <option value="REALIZADO">Realizado · adicionar carimbo</option>
+                        <option value="NAO_REALIZADO">Não realizado</option>
+                        <option value="RESGATE">Corte gratuito realizado</option>
+                      </select>
+                      <label [attr.for]="'motivo-' + ag.id">Justificativa obrigatória (10–500 caracteres)</label>
+                      <textarea [id]="'motivo-' + ag.id" [(ngModel)]="c.motivo" maxlength="500" rows="3"></textarea>
+                      <button type="button" class="btn-acao btn-reagendar" [disabled]="registrandoComparecimento !== null || c.motivo.trim().length < 10" (click)="salvarCorrecao()">Registrar correção</button>
+                      <button type="button" class="btn-acao" [disabled]="registrandoComparecimento !== null" (click)="correcao = null">Fechar</button>
+                    </div>
+                  }
+                }
                 <button
                   *ngIf="ag.status !== 'CANCELADO' && (!ag.comparecimento || ag.comparecimento === 'PENDENTE')"
                   class="btn-acao btn-cancelar-ag"

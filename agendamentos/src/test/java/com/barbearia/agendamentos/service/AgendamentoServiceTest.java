@@ -685,6 +685,49 @@ class AgendamentoServiceTest {
         verify(agendamentoRepository, never()).save(any(Agendamento.class));
     }
 
+    @Test
+    void correcaoAdministrativaAuditaAntesDeAlterarERecusaVersaoAntiga() {
+        var a = agendamento(10L, barbeiroAtivo(1L), "AGENDADO");
+        a.setCliente(cliente(3L)); a.setDataHora(LocalDateTime.now().minusDays(2));
+        var anterior = LocalDateTime.now().minusDays(1);
+        a.setComparecimento("REALIZADO"); a.setComparecimentoEm(anterior); a.setComparecimentoPor("barbeiro");
+        when(agendamentoRepository.findBarbeiroIdByAgendamentoId(10L)).thenReturn(Optional.of(1L));
+        when(barbeiroService.buscarPorIdParaAgendamento(1L)).thenReturn(a.getBarbeiro());
+        when(agendamentoRepository.findById(10L)).thenReturn(Optional.of(a));
+        when(adminService.buscarPorUsuario("admin")).thenReturn(adminAtivo());
+        when(agendamentoRepository.findByClienteId(3L)).thenReturn(List.of(a));
+        when(agendamentoRepository.auditarCorrecao(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any(), any(), any()))
+                .thenAnswer(i -> { assertEquals("REALIZADO", a.getComparecimento()); return 1; });
+        when(agendamentoRepository.save(a)).thenReturn(a);
+        assertEquals("NAO_REALIZADO", agendamentoService.corrigirComparecimento(10L, "NAO_REALIZADO", false,
+                anterior, "Confirmação equivocada", "admin").getComparecimento());
+        assertEquals("admin", a.getComparecimentoPor());
+        assertThrows(ConflitoNegocioException.class, () -> agendamentoService.corrigirComparecimento(10L, "REALIZADO", false,
+                anterior, "Tentativa desatualizada", "admin"));
+        verify(agendamentoRepository).save(a);
+    }
+
+    @Test
+    void correcaoNaoPermiteFuncionarioNemSaldoNegativo() {
+        var a = agendamento(10L, barbeiroAtivo(1L), "AGENDADO");
+        a.setCliente(cliente(3L)); a.setDataHora(LocalDateTime.now().minusDays(2));
+        var anterior = LocalDateTime.now().minusDays(1);
+        a.setComparecimento("REALIZADO"); a.setComparecimentoEm(anterior);
+        when(adminService.buscarPorUsuario("barbeiro")).thenReturn(funcionarioAtivo(1L));
+        assertThrows(AccessDeniedException.class, () -> agendamentoService.corrigirComparecimento(10L, "NAO_REALIZADO", false,
+                anterior, "Confirmação equivocada", "barbeiro"));
+        when(adminService.buscarPorUsuario("admin")).thenReturn(adminAtivo());
+        when(agendamentoRepository.findBarbeiroIdByAgendamentoId(10L)).thenReturn(Optional.of(1L));
+        when(barbeiroService.buscarPorIdParaAgendamento(1L)).thenReturn(a.getBarbeiro());
+        when(agendamentoRepository.findById(10L)).thenReturn(Optional.of(a));
+        when(agendamentoRepository.findByClienteId(3L)).thenReturn(List.of(a));
+        assertThrows(ConflitoNegocioException.class, () -> agendamentoService.corrigirComparecimento(10L, "REALIZADO", true,
+                anterior, "Resgate não disponível", "admin"));
+        verify(agendamentoRepository, never()).auditarCorrecao(any(), any(),
+                org.mockito.ArgumentMatchers.anyBoolean(), any(), any(), any());
+        verify(agendamentoRepository, never()).save(any(Agendamento.class));
+    }
+
     private Barbeiro barbeiroAtivo(Long id) {
         Barbeiro barbeiro = new Barbeiro();
         barbeiro.setId(id);

@@ -96,6 +96,36 @@ export class Admin implements OnInit {
   cancelandoId: number | null = null;
   registrandoComparecimento: number | null = null;
 
+  correcao: { id: number; esperadoEm: string; escolha: string; motivo: string } | null = null;
+
+  abrirCorrecao(ag: any): void {
+    if (!this.isAdmin() || !ag.comparecimentoEm || this.registrandoComparecimento !== null) return;
+    this.correcao = { id: ag.id, esperadoEm: ag.comparecimentoEm,
+      escolha: ag.comparecimento === "NAO_REALIZADO" ? "REALIZADO" : "NAO_REALIZADO", motivo: "" };
+  }
+
+  salvarCorrecao(): void {
+    const c = this.correcao;
+    if (!c || !this.isAdmin() || this.registrandoComparecimento !== null || c.motivo.trim().length < 10) return;
+    this.registrandoComparecimento = c.id;
+    this.erroAgenda = "";
+    this.mensagemAgenda = "";
+    this.agendamentoService.corrigirComparecimento(c.id, c.escolha === "NAO_REALIZADO" ? "NAO_REALIZADO" : "REALIZADO",
+      c.escolha === "RESGATE", c.esperadoEm, c.motivo.trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.correcao = null;
+        this.registrandoComparecimento = null;
+        this.mensagemAgenda = "Correção registrada e cartão atualizado.";
+        this.carregarAgendamentos();
+      },
+      error: err => {
+        this.registrandoComparecimento = null;
+        this.erroAgenda = err.error?.erro ?? "Não foi possível corrigir o comparecimento.";
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   podeConfirmarComparecimento(ag: any): boolean {
     return ag.status === "AGENDADO" && ag.comparecimento === "PENDENTE" &&
       Number.isFinite(Date.parse(String(ag.dataHora) + "-03:00")) &&
@@ -108,7 +138,7 @@ export class Admin implements OnInit {
     const pergunta = resgate ? "Confirmar que este corte gratuito foi realizado e resgatar a recompensa?"
       : decisao === "REALIZADO" ? "Confirmar atendimento realizado e adicionar um carimbo?"
       : "Confirmar que o atendimento NÃO foi realizado? Nenhum carimbo será adicionado.";
-    if (!confirm(pergunta + " Esta decisão não poderá ser alterada nesta tela.")) return;
+    if (!confirm(pergunta + " Correções posteriores exigem administrador e justificativa.")) return;
     this.registrandoComparecimento = ag.id;
     this.mensagemAgenda = "";
     this.agendamentoService.registrarComparecimento(ag.id, decisao, resgate).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

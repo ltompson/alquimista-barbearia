@@ -5,7 +5,7 @@
 - Agendamentos antigos e novos começam PENDENTE: a data passada não conta como realização.
 - Após o fim do horário reservado, o profissional autorizado registra REALIZADO ou NAO_REALIZADO. Uma decisão repetida é idempotente, e decisões conflitantes são recusadas.
 - Cada atendimento realizado e pago gera um carimbo, independentemente de quantos serviços compõem o atendimento. Após nove, o profissional pode registrar o próximo corte realizado como resgate, consumindo nove carimbos sem gerar outro. Não há desconto financeiro automático.
-- A confirmação é irreversível na interface desta primeira versão; correções exigem procedimento administrativo auditado, ainda a definir. Não utilizar edição direta na produção.
+- A correção é disponível apenas a ADMIN no seu escopo, com motivo obrigatório (10–500 caracteres), confirmação da versão do registro, e auditoria transacional com autor, data e valores anteriores e novos. O saldo não pode ficar negativo após resgates. Não utilizar edição direta na produção.
 - Nenhum registro já marcado deve ser cancelado ou reagendado. A regra de lembretes de retorno existente é independente do cartão.
 
 ## Privacidade
