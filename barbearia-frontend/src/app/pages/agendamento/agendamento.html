@@ -86,16 +86,10 @@
               <input matInput [matDatepicker]="picker" formControlName="data" (click)="picker.open()" (dateChange)="registrarEscolhaData($event.value)" readonly
                 style="cursor:pointer" [matDatepickerFilter]="filtroDataFn" [min]="hoje">
               <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-              <mat-datepicker #picker [calendarHeaderComponent]="cabecalhoCalendario" [dateClass]="classeLotacao" [disabled]="!calendarioPronto || enviando" (closed)="rolarParaHorariosAposCalendario()"></mat-datepicker>
+              <mat-datepicker #picker [calendarHeaderComponent]="cabecalhoCalendario" [dateClass]="classeLotacao" [disabled]="!calendarioPronto || !servicoSelecionado || enviando" (opened)="abrirCalendario()" (closed)="fecharCalendario()"></mat-datepicker>
             </mat-form-field>
 
 
-            <p *ngIf="form.get('servicoId')?.value && calendarioPronto" class="legenda-lotacao" role="status">
-              <span class="legenda-lotacao-marca" aria-hidden="true"></span>
-              Dias destacados: sem horários para o serviço e profissional selecionados.
-              <span *ngIf="carregandoLotacao">Consultando calendário…</span>
-              <span *ngIf="erroLotacao">Não foi possível verificar o mês. Consulte a data desejada.</span>
-            </p>
             <div #horariosTitle tabindex="-1" class="horarios-opcoes" role="group" aria-label="Horários disponíveis">
               <p class="nota-label" role="status" aria-live="polite" *ngIf="mensagemHorarios">{{ mensagemHorarios }}</p>
               <ng-container *ngFor="let turno of turnos">

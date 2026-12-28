@@ -26,7 +26,11 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
        }
        if(path==='/api/barbeiros') return res.end(JSON.stringify([{id:27,nome:'Profissional QA'}]));
        if(path==='/api/servicos') return res.end(JSON.stringify([{id:7,nome:'Corte QA',barbeiroId:27,preco:40,duracaoMinutos:45,ativo:true}]));
-       if(path==='/api/agendamentos/dias-sem-horarios') return res.end(JSON.stringify([]));
+       if(path==='/api/agendamentos/dias-sem-horarios') {
+         const inicio=new URL(req.url,'http://localhost').searchParams.get('inicio');
+         const d=new Date(inicio+'T12:00:00Z'); while(d.getUTCDay()!==1)d.setUTCDate(d.getUTCDate()+1);
+         return res.end(JSON.stringify([d.toISOString().slice(0,10)]));
+       }
        if(path==='/api/agendamentos/disponiveis') return res.end(JSON.stringify(['09:00:00','11:00:00']));
        if(path==='/api/agendamentos'&&req.method==='GET') return res.end(JSON.stringify([ficha,{...ficha,id:811,dataHora:'2026-12-27T10:00:00',comparecimento:'REALIZADO',comparecimentoEm:'2026-12-27T13:00:00Z'}]));
        if(path==='/api/agendamentos/fidelizacao') return res.end(JSON.stringify([{...ficha,ultimoAgendamento:'2026-12-27',frequenciaRetornoDias:null,proximoLembrete:null}]));
@@ -123,6 +127,20 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
   const consultaMes = booking.waitForResponse(r => r.url().includes('/api/agendamentos/dias-sem-horarios') && r.ok());
   await booking.locator('input[formcontrolname=data]').click();
   await consultaMes;
+  await booking.getByText('Escolha uma data disponível.',{exact:true}).waitFor();
+  const proximoMes=booking.waitForResponse(r=>r.url().includes('/api/agendamentos/dias-sem-horarios')&&r.ok());
+  await booking.getByRole('button',{name:'Next month'}).click();
+  await proximoMes;
+  await booking.getByText('Escolha uma data disponível.',{exact:true}).waitFor();
+  const datasLotadas=await (await proximoMes).json();
+  const dataLotada=new Date(datasLotadas[0]+'T12:00:00');
+  const rotulo=dataLotada.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+  const indisponivel=booking.locator('button.mat-calendar-body-cell.dia-sem-horarios.mat-calendar-body-disabled').filter({hasText:String(dataLotada.getDate())}).and(booking.locator('[aria-label="'+rotulo+'"]'));
+  await indisponivel.waitFor();
+  assert.equal(await indisponivel.getAttribute('aria-disabled'),'true');
+  assert.equal(await indisponivel.isEnabled(),false);
+  await booking.getByText('Datas riscadas estão indisponíveis.',{exact:true}).waitFor();
+  await booking.screenshot({path:'qa-cartao-screenshots/calendario-indisponivel-390.png'});
   await booking.locator('button.mat-calendar-body-cell:not(.mat-calendar-body-disabled):not([aria-disabled=true])').first().click();
   await booking.getByRole('button',{name:'09:00',exact:true}).click();
   await booking.locator('input[formcontrolname=nomeCliente]').fill('Cliente QA Design');
