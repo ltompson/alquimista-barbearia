@@ -14,11 +14,16 @@ class RegrasDisponibilidadeTest {
     private static final LocalDate DIA = LocalDate.of(2030, 1, 7);
 
     @Test
-    void gradeDeCincoMinutosRespeitaFimDoDia() {
-        List<LocalTime> slots = RegrasDisponibilidade.gerarSlots(45);
-        assertEquals(LocalTime.of(8, 0), slots.get(0));
-        assertEquals(LocalTime.of(8, 5), slots.get(1));
-        assertEquals(LocalTime.of(18, 15), slots.get(slots.size()-1));
+    void gradeDeQuarentaECincoReiniciaPorTurnoERespeitaDuracao() {
+        var slots = RegrasDisponibilidade.gerarSlots(DIA, 45, false, Set.of());
+        assertEquals(List.of(LocalTime.of(9,0), LocalTime.of(9,45), LocalTime.of(10,30),
+                LocalTime.of(11,15), LocalTime.of(14,0), LocalTime.of(14,45),
+                LocalTime.of(15,30), LocalTime.of(16,15), LocalTime.of(17,0), LocalTime.of(17,45)), slots);
+        assertFalse(RegrasDisponibilidade.gerarSlots(DIA, 60, false, Set.of()).contains(LocalTime.of(11,15)));
+        assertTrue(RegrasDisponibilidade.gerarSlots(DIA, 15, false, Set.of()).contains(LocalTime.of(18,30)));
+        assertEquals(LocalTime.of(8,45), RegrasDisponibilidade.gerarSlots(DIA, 45, true, Set.of()).get(1));
+        assertEquals(List.of(LocalTime.of(10,0)), RegrasDisponibilidade.gerarSlots(
+                DIA.plusDays(6), 30, false, Set.of(LocalTime.of(10,0))));
     }
 
     @Test

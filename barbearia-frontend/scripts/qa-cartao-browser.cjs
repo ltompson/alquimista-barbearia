@@ -26,6 +26,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
        }
        if(path==='/api/barbeiros') return res.end(JSON.stringify([{id:27,nome:'Profissional QA'}]));
        if(path==='/api/servicos') return res.end(JSON.stringify([{id:7,nome:'Corte QA',barbeiroId:27,preco:40,duracaoMinutos:45,ativo:true}]));
+       if(path==='/api/agendamentos/dias-sem-horarios') return res.end(JSON.stringify([]));
        if(path==='/api/agendamentos/disponiveis') return res.end(JSON.stringify(['09:00:00','11:00:00']));
        if(path==='/api/agendamentos'&&req.method==='GET') return res.end(JSON.stringify([ficha,{...ficha,id:811,dataHora:'2026-12-27T10:00:00',comparecimento:'REALIZADO',comparecimentoEm:'2026-12-27T13:00:00Z'}]));
        if(path==='/api/agendamentos/fidelizacao') return res.end(JSON.stringify([{...ficha,ultimoAgendamento:'2026-12-27',frequenciaRetornoDias:null,proximoLembrete:null}]));
@@ -119,7 +120,9 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
   await booking.goto(origin,{waitUntil:'domcontentloaded'});
   await booking.locator('#alquimista-startup').waitFor({state:'detached',timeout:30000});
   await booking.getByRole('button',{name:/Corte QA/}).click();
+  const consultaMes = booking.waitForResponse(r => r.url().includes('/api/agendamentos/dias-sem-horarios') && r.ok());
   await booking.locator('input[formcontrolname=data]').click();
+  await consultaMes;
   await booking.locator('button.mat-calendar-body-cell:not(.mat-calendar-body-disabled):not([aria-disabled=true])').first().click();
   await booking.getByRole('button',{name:'09:00',exact:true}).click();
   await booking.locator('input[formcontrolname=nomeCliente]').fill('Cliente QA Design');

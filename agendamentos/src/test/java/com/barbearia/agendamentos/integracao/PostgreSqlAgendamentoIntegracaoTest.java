@@ -334,10 +334,10 @@ class PostgreSqlAgendamentoIntegracaoTest {
         LocalDate segunda = LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY));
         if (segunda.equals(DATA_TESTE)) segunda = segunda.plusWeeks(1);
         List<LocalTime> slots = agendamentoService.getHorariosDisponiveis(segunda, barbeiroA.getId(), servico30.getId());
-        assertEquals(86, slots.size());
+        assertEquals(11, slots.size());
         assertTrue(slots.contains(LocalTime.of(9, 0)));
         assertFalse(slots.contains(LocalTime.of(12, 30)));
-        assertTrue(slots.contains(LocalTime.of(18, 15)));
+        assertFalse(slots.contains(LocalTime.of(18, 15)));
         assertTrue(slots.contains(LocalTime.of(18, 30)));
         assertFalse(slots.contains(LocalTime.of(18, 35)));
         LocalDateTime inicio = segunda.atTime(11, 15);
@@ -364,7 +364,7 @@ class PostgreSqlAgendamentoIntegracaoTest {
         );
 
         LocalDateTime primeiroHorario =
-                DATA_TESTE.atTime(10, 0);
+                DATA_TESTE.atTime(10, 15);
 
         HttpResult criada = criarReserva(
                 barbeiroA.getId(),
@@ -456,7 +456,7 @@ class PostgreSqlAgendamentoIntegracaoTest {
         );
 
         LocalDateTime novoHorario =
-                DATA_TESTE.atTime(11, 30);
+                DATA_TESTE.atTime(11, 45);
 
         HttpResult reagendada = requisitar(
                 HttpMethod.POST,
@@ -505,7 +505,7 @@ class PostgreSqlAgendamentoIntegracaoTest {
 
         assertTrue(
                 horariosDisponiveis(barbeiroA, servico45)
-                        .contains(LocalTime.of(10, 45))
+                        .contains(LocalTime.of(11, 0))
         );
     }
 
@@ -532,15 +532,15 @@ class PostgreSqlAgendamentoIntegracaoTest {
 
         assertFalse(horarios30.contains(LocalTime.of(9, 0)));
         assertFalse(horarios30.contains(LocalTime.of(9, 30)));
-        assertTrue(horarios30.contains(LocalTime.of(9, 45)));
-        assertTrue(horarios30.contains(LocalTime.of(10, 0)));
+        assertTrue(horarios30.contains(LocalTime.of(10, 15)));
+        assertFalse(horarios30.contains(LocalTime.of(10, 0)));
 
         List<LocalTime> horarios45 =
                 horariosDisponiveis(barbeiroB, servico45);
 
-        assertTrue(horarios45.contains(LocalTime.of(18, 0)));
+        assertTrue(horarios45.contains(LocalTime.of(17, 45)));
         assertFalse(horarios45.contains(LocalTime.of(18, 30)));
-        assertTrue(horarios45.contains(LocalTime.of(18, 15)));
+        assertFalse(horarios45.contains(LocalTime.of(18, 15)));
 
         HttpResult foraDoExpediente = criarReserva(
                 barbeiroB.getId(),
@@ -592,13 +592,13 @@ class PostgreSqlAgendamentoIntegracaoTest {
         assertFalse(slotsA.contains(LocalTime.of(11, 30)));
 
         assertTrue(
-                slotsA.contains(LocalTime.NOON),
+                slotsA.contains(LocalTime.of(12, 30)),
                 "O fim do segundo intervalo é exclusivo."
         );
 
         assertTrue(
                 horariosDisponiveis(barbeiroB, servico30)
-                        .contains(LocalTime.of(10, 0)),
+                        .contains(LocalTime.of(10, 15)),
                 "Bloqueio individual não afeta outro barbeiro."
         );
 
@@ -617,7 +617,7 @@ class PostgreSqlAgendamentoIntegracaoTest {
 
         assertFalse(slotsB.contains(LocalTime.of(8, 0)));
         assertFalse(slotsB.contains(LocalTime.of(11, 30)));
-        assertTrue(slotsB.contains(LocalTime.NOON));
+        assertTrue(slotsB.contains(LocalTime.of(12, 30)));
 
         bloqueioService.criar(new BloqueioRequestDTO(
                 DATA_TESTE,

@@ -149,9 +149,9 @@ class AgendamentoServiceTest {
 
         assertFalse(horarios.contains(LocalTime.of(8, 0)));
         assertFalse(horarios.contains(LocalTime.of(8, 55)));
-        assertTrue(horarios.contains(LocalTime.of(9, 0)));
-        assertTrue(horarios.contains(LocalTime.of(18, 0)));
-        assertTrue(horarios.contains(LocalTime.of(18, 15)));
+        assertTrue(horarios.contains(LocalTime.of(9, 30)));
+        assertTrue(horarios.contains(LocalTime.of(17, 45)));
+        assertFalse(horarios.contains(LocalTime.of(18, 15)));
         assertFalse(horarios.contains(LocalTime.of(18, 20)));
         assertFalse(horarios.contains(LocalTime.of(18, 30)));
     }
@@ -167,7 +167,7 @@ class AgendamentoServiceTest {
         );
 
         assertFalse(horarios.contains(LocalTime.of(8, 0)));
-        assertTrue(horarios.contains(LocalTime.of(8, 30)));
+        assertTrue(horarios.contains(LocalTime.of(8, 45)));
     }
 
     @Test
@@ -181,7 +181,7 @@ class AgendamentoServiceTest {
         );
 
         assertFalse(horarios.contains(LocalTime.of(8, 30)));
-        assertTrue(horarios.contains(LocalTime.of(9, 0)));
+        assertTrue(horarios.contains(LocalTime.of(9, 30)));
     }
 
     @Test
@@ -537,26 +537,26 @@ class AgendamentoServiceTest {
         when(servicoService.buscarPorId(2L)).thenReturn(servicoAtivo(2L, 45));
 
         List<LocalTime> segundaSlots = agendamentoService.getHorariosDisponiveis(segunda, 1L, 2L);
-        assertEquals(80, segundaSlots.size());
+        assertEquals(10, segundaSlots.size());
         assertEquals(LocalTime.of(9, 0), segundaSlots.get(0));
         assertTrue(segundaSlots.contains(LocalTime.of(11, 15)));
         assertFalse(segundaSlots.contains(LocalTime.of(11, 30)));
         assertTrue(segundaSlots.contains(LocalTime.of(9, 45)));
-        assertTrue(segundaSlots.contains(LocalTime.of(10, 5)));
+        assertFalse(segundaSlots.contains(LocalTime.of(10, 5)));
         assertFalse(segundaSlots.contains(LocalTime.of(11, 20)));
         assertFalse(segundaSlots.contains(LocalTime.of(12, 0)));
         assertFalse(segundaSlots.contains(LocalTime.of(13, 30)));
         assertTrue(segundaSlots.contains(LocalTime.of(14, 0)));
-        assertEquals(LocalTime.of(18, 15), segundaSlots.get(segundaSlots.size() - 1));
+        assertEquals(LocalTime.of(17, 45), segundaSlots.get(segundaSlots.size() - 1));
 
         List<LocalTime> terca = agendamentoService.getHorariosDisponiveis(segunda.plusDays(1), 1L, 2L);
-        assertEquals(52, terca.size());
+        assertEquals(6, terca.size());
         assertEquals(LocalTime.of(14, 0), terca.get(0));
         assertEquals(segundaSlots, agendamentoService.getHorariosDisponiveis(segunda.plusDays(2), 1L, 2L));
         assertEquals(segundaSlots, agendamentoService.getHorariosDisponiveis(segunda.plusDays(3), 1L, 2L));
         assertEquals(segundaSlots, agendamentoService.getHorariosDisponiveis(segunda.plusDays(4), 1L, 2L));
         List<LocalTime> sabado = agendamentoService.getHorariosDisponiveis(segunda.plusDays(5), 1L, 2L);
-        assertEquals(100, sabado.size());
+        assertEquals(12, sabado.size());
         assertEquals(LocalTime.of(9, 0), sabado.get(0));
         assertEquals(LocalTime.of(17, 15), sabado.get(sabado.size() - 1));
         assertTrue(agendamentoService.getHorariosDisponiveis(segunda.plusDays(6), 1L, 2L).isEmpty());
@@ -602,6 +602,22 @@ class AgendamentoServiceTest {
         bloqueio.setFimHorario(LocalTime.of(10, 30));
         when(bloqueioRepository.findByDataAndBarbeiroId(domingo, 1L)).thenReturn(List.of(bloqueio));
         assertTrue(agendamentoService.getHorariosDisponiveis(domingo, 1L, 2L).isEmpty());
+    }
+
+    @Test
+    void calendarioMensalDistingueDuracaoEIndisponibilidade() {
+        LocalDate segunda = LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY));
+        LocalDate terca = segunda.plusDays(1);
+        when(barbeiroService.buscarPorId(1L)).thenReturn(barbeiroAtivo(1L));
+        when(servicoService.buscarPorId(2L)).thenReturn(servicoAtivo(2L, 45));
+        Bloqueio bloqueio = new Bloqueio();
+        bloqueio.setData(terca);
+        bloqueio.setHorario(null);
+        when(bloqueioRepository.findByBarbeiroIdAndDataBetween(1L, segunda, terca))
+                .thenReturn(List.of(bloqueio));
+        assertEquals(List.of(terca), agendamentoService.getDiasSemHorarios(segunda, terca, 1L, 2L));
+        assertThrows(IllegalArgumentException.class,
+                () -> agendamentoService.getDiasSemHorarios(segunda, segunda.plusDays(31), 1L, 2L));
     }
 
     private List<LocalTime> horariosComReservaExistente(

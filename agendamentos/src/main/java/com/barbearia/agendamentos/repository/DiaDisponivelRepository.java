@@ -56,4 +56,5 @@ public interface DiaDisponivelRepository
             Long barbeiroId,
             LocalTime horario
     );
+    List<DiaDisponivel> findByBarbeiroIdAndDataBetween(Long barbeiroId, LocalDate inicio, LocalDate fim);
 }

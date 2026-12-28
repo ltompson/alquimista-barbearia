@@ -36,6 +36,25 @@ describe('Agendamento público', () => {
     http.expectOne(api + '/servicos').flush([{ id: 7, nome: 'Corte', preco: 40, duracaoMinutos: 45 }]);
   }
 
+  it('destaca somente dias retornados para o mês e limpa estado ao trocar serviço', () => {
+    catalogo();
+    component.selecionarServico(7);
+    http.expectOne(api + '/dias-disponiveis/barbeiro/27').flush([]);
+    http.expectOne(api + '/agendamentos/dias-bloqueados?barbeiroId=27').flush([]);
+    const dia = segunda();
+    component.consultarLotacao(dia);
+    const req = http.expectOne(r => r.url === api + '/agendamentos/dias-sem-horarios');
+    expect(req.request.params.get('barbeiroId')).toBe('27');
+    expect(req.request.params.get('servicoId')).toBe('7');
+    const iso = [dia.getFullYear(), String(dia.getMonth()+1).padStart(2,'0'), String(dia.getDate()).padStart(2,'0')].join('-');
+    req.flush([iso]);
+    expect(component.classeLotacao(dia, 'month')).toBe('dia-sem-horarios');
+    component.consultarLotacao(dia);
+    http.expectOne(r => r.url === api + '/agendamentos/dias-sem-horarios').flush({}, {status: 500, statusText: 'Erro'});
+    expect(component.classeLotacao(dia, 'month')).toBe('');
+    expect(component.erroLotacao).toBe(true);
+  });
+
   it('aceita somente a incorporação oficial do Google Maps e mantém o link de rotas', () => {
     catalogo();
     const doc = document.implementation.createHTMLDocument();
@@ -250,7 +269,7 @@ describe('Agendamento público', () => {
     liberacoes.flush([]);
     bloqueios.flush([]);
     http.expectOne(r => r.url === api + '/agendamentos/disponiveis').flush([]);
-    expect(component.mensagemHorarios).toContain('Nenhum horário disponível');
+    expect(component.mensagemHorarios).toContain('Agenda sem horários');
     expect(component.form.get('horario')!.value).toBe('');
   });
 

@@ -109,6 +109,14 @@ public class AgendamentoController {
         return ResponseEntity.ok(horarios);
     }
 
+    @GetMapping("/dias-sem-horarios")
+    public ResponseEntity<List<LocalDate>> getDiasSemHorarios(
+            @RequestParam String inicio, @RequestParam String fim,
+            @RequestParam Long barbeiroId, @RequestParam Long servicoId) {
+        return ResponseEntity.ok(agendamentoService.getDiasSemHorarios(
+                LocalDate.parse(inicio), LocalDate.parse(fim), barbeiroId, servicoId));
+    }
+
     // =========================================================
     // VERIFICAR SE O DIA ESTÁ DISPONÍVEL
     // =========================================================

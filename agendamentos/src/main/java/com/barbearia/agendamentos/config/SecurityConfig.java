@@ -76,6 +76,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/agendamentos/disponiveis",
+                                "/api/agendamentos/dias-sem-horarios",
                                 "/api/agendamentos/dia-disponivel",
                                 "/api/agendamentos/dias-bloqueados"
                         ).permitAll()
