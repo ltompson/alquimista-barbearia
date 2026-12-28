@@ -117,6 +117,26 @@ A fidelidade por carimbos é independente dos lembretes de retorno. As regras de
 
 [Regras e operação do cartão](docs/cartao-fidelidade.md) · [Implementação e homologação (PR #14)](https://github.com/ltompson/alquimista-barbearia/pull/14)
 
+### Galeria do cartão fidelidade
+
+Capturas reais da homologação automatizada, com dados fictícios e sem informações pessoais de clientes.
+
+**Cartão digital — PNG personalizado para WhatsApp (1200 × 882 px)**
+
+<p align="center"><img src="docs/screenshots/fidelidade-cartao-whatsapp.png" alt="Cartão Alquimista com seis carimbos confirmados, dez cortes pagos e o décimo primeiro grátis"></p>
+
+**Experiência do cliente — cartão personalizado após a reserva no celular**
+
+<p align="center"><img src="docs/screenshots/fidelidade-cartao-reserva-mobile.png" alt="Cartão fidelidade novo com o nome do cliente de demonstração preenchido após o agendamento"></p>
+
+**Painel de fidelização — progresso, histórico e envio direto pelo WhatsApp**
+
+<p align="center"><img src="docs/screenshots/fidelidade-painel-envio-whatsapp.png" alt="Painel de fidelização com seis carimbos, histórico de serviços e botão Copiar imagem e abrir WhatsApp"></p>
+
+**Agendamentos — confirmação de comparecimento em lote**
+
+<p align="center"><img src="docs/screenshots/fidelidade-confirmacao-lote.png" alt="Selecionar todos os atendimentos elegíveis, desmarcar exceções e confirmar os selecionados"></p>
+
 ## Diferenciais de engenharia
 
 O desafio central é manter as reservas consistentes mesmo quando clientes selecionam horários simultaneamente, sem comprometer a independência dos profissionais.
