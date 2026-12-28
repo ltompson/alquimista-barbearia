@@ -6,10 +6,7 @@
 
 Sistema Full Stack desenvolvido para atender a uma necessidade real de uma barbearia em Teresina (PI): organizar a agenda, evitar conflitos de horários e facilitar o atendimento. A aplicação está publicada em produção, com agendamento público e painel individual por profissional.
 
-**[Aplicação em produção](https://alquimista-barbearia.onrender.com/)** · **[Vídeo demonstrativo](https://youtu.be/Fw21hxwDbWc)** · [English](README.en.md) · [API REST](docs/API.md) · [Fidelização de clientes](#fidelização-de-clientes--lembretes-de-retorno) · [Cartão fidelidade](#cartão-fidelidade-digital--10-cortes--1-grátis) · [Executar localmente](#executar-localmente)
-
-### Grade de horários e calendário
-Os horários oferecidos ao cliente seguem uma grade de 45 minutos a partir da abertura de cada turno (09:00, 09:45, 10:30, 11:15; 14:00, 14:45, …). A duração real do serviço determina quais inícios cabem no expediente; reservas anteriores mantêm seu horário e duração histórica. Liberações excepcionais e bloqueios continuam respeitados. O calendário risca e desabilita datas sem horários para o profissional e serviço escolhidos, sem divulgar dados de clientes. Durante a consulta mensal, a seleção aguarda a confirmação; em caso de falha, o próprio calendário oferece nova tentativa. A disponibilidade diária é reconsultada antes da escolha. O painel e os clientes antigos da API mantêm a validação de sobreposição e compatibilidade com horários previamente aceitos; não há alteração de dados ou schema.
+**[Aplicação em produção](https://alquimista-barbearia.onrender.com/)** · **[Vídeo demonstrativo](https://youtu.be/Fw21hxwDbWc)** · [English](README.en.md) · [API REST](docs/API.md) · [Calendário de disponibilidade](#calendário--dias-indisponíveis) · [Fidelização de clientes](#fidelização-de-clientes--lembretes-de-retorno) · [Cartão fidelidade](#cartão-fidelidade-digital--10-cortes--1-grátis) · [Executar localmente](#executar-localmente)
 
 ## Demonstração
 
@@ -25,9 +22,20 @@ Escolha de profissional, serviço e horário com disponibilidade calculada confo
 
 ### Calendário — dias indisponíveis
 
-Datas sem horários para o profissional e o serviço selecionados aparecem riscadas e não podem ser selecionadas. A legenda orienta o cliente a escolher uma data disponível. A captura abaixo foi gerada no teste automatizado de navegador, com dados fictícios e sem efetuar reservas reais.
+O cliente só consegue selecionar datas com horários disponíveis para o profissional e serviço escolhidos. Dias lotados, bloqueados ou sem horários compatíveis aparecem riscados e desabilitados, com um informativo no próprio calendário, sem divulgar dados de clientes.
 
 <p align="center"><img src="docs/screenshots/calendario-indisponivel-390.png" alt="Calendário de agendamento no celular com datas indisponíveis riscadas e desabilitadas e legenda explicativa"></p>
+
+*Captura do teste automatizado de navegador, com dados fictícios e sem reservas reais.*
+
+**Regras de disponibilidade:**
+
+- Grade de 45 minutos ancorada na abertura de cada turno (09:00, 09:45, 10:30, 11:15; 14:00, 14:45, …), respeitando a duração real do serviço e os limites do expediente.
+- Reservas existentes mantêm seus horários e durações históricas; bloqueios e liberações excepcionais são respeitados.
+- O calendário aguarda a consulta mensal antes de habilitar datas; se houver falha, oferece nova tentativa. A disponibilidade diária é reconsultada antes da escolha.
+- A validação de sobreposição e a compatibilidade com horários anteriormente aceitos são mantidas no painel e na API, sem alteração dos dados ou do schema.
+
+### Interface responsiva
 
 **Desktop — tema escuro**
 

@@ -6,7 +6,7 @@
 
 Full-stack booking system built for a real barbershop in Teresina, Brazil, to organize appointments, prevent scheduling conflicts and simplify customer service. The application is deployed to production with public booking and individual staff dashboards.
 
-**[Live application](https://alquimista-barbearia.onrender.com/)** · **[Watch the demo](https://youtu.be/Fw21hxwDbWc)** · [Português](README.md) · [API reference](docs/API.md) · [Customer retention](#customer-retention--return-reminders) · [Digital loyalty card](#digital-loyalty-card--10-paid-visits--1-free-haircut) · [Run locally](#run-locally)
+**[Live application](https://alquimista-barbearia.onrender.com/)** · **[Watch the demo](https://youtu.be/Fw21hxwDbWc)** · [Português](README.md) · [API reference](docs/API.md) · [Availability calendar](#calendar--unavailable-dates) · [Customer retention](#customer-retention--return-reminders) · [Digital loyalty card](#digital-loyalty-card--10-paid-visits--1-free-haircut) · [Run locally](#run-locally)
 
 ## Video demo
 
@@ -18,15 +18,24 @@ Booking, confirmation, individual dashboards, desktop and mobile layouts, and li
 
 ## Public booking
 
-Start times follow a 45-minute grid anchored to the opening of each shift (09:00, 09:45, 10:30, 11:15; 14:00, 14:45, …). Service duration, historical appointment snapshots, administrative releases and blocks determine availability. The calendar strikes through and disables dates with no available slots for the selected service and professional; selection waits for the monthly check and an inline retry is available on failure. The daily query refreshes availability before booking. Existing appointments and database schema remain unchanged.
-
 Professional, service and available time selection with availability calculated from service duration. Responsive interface in light and dark themes.
 
 ### Calendar — unavailable dates
 
-Dates with no available slots for the selected professional and service are struck through and cannot be selected. An inline legend guides the customer toward an available date. The screenshot below was captured during automated browser testing using fictional data, without creating real appointments.
+Customers can select only dates with available slots for the chosen professional and service. Fully booked, blocked or otherwise unavailable dates are struck through and disabled, with an inline explanation and no disclosure of customer data.
 
 <p align="center"><img src="docs/screenshots/calendario-indisponivel-390.png" alt="Mobile booking calendar with unavailable dates struck through and disabled, and an explanatory legend"></p>
+
+*Screenshot captured during automated browser testing with fictional data, without creating real appointments.*
+
+**Availability rules:**
+
+- A 45-minute grid anchored to each shift's opening time (09:00, 09:45, 10:30, 11:15; 14:00, 14:45, …) respects actual service duration and business hours.
+- Existing appointment times and historical duration snapshots are preserved; administrative blocks and exceptional releases are respected.
+- Dates remain disabled until the monthly availability check succeeds; an inline retry is offered on failure. Daily availability is refreshed before time selection.
+- Overlap validation and compatibility with previously accepted times are retained in the staff dashboard and API, without changing existing data or the database schema.
+
+### Responsive interface
 
 **Desktop — dark theme**
 
