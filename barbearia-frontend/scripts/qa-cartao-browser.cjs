@@ -27,7 +27,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
        if(path==='/api/barbeiros') return res.end(JSON.stringify([{id:27,nome:'Profissional QA'}]));
        if(path==='/api/servicos') return res.end(JSON.stringify([{id:7,nome:'Corte QA',barbeiroId:27,preco:40,duracaoMinutos:45,ativo:true}]));
        if(path==='/api/agendamentos/disponiveis') return res.end(JSON.stringify(['09:00:00','11:00:00']));
-       if(path==='/api/agendamentos'&&req.method==='GET') return res.end(JSON.stringify([ficha,{...ficha,id:811,dataHora:'2026-12-27T10:00:00',comparecimento:'REALIZADO',comparecimentoEm:'2026-12-27T13:00:00Z'}]));
+       if(path==='/api/agendamentos'&&req.method==='GET') return res.end(JSON.stringify([ficha,{...ficha,id:811,dataHora:'2026-12-27T10:00:00',comparecimento:'REALIZADO',comparecimentoEm:'2026-12-27T13:00:00Z'},{...ficha,id:812,dataHora:'2026-12-27T18:00:00'}]));
        if(path==='/api/agendamentos/fidelizacao') return res.end(JSON.stringify([{...ficha,ultimoAgendamento:'2026-12-27',frequenciaRetornoDias:null,proximoLembrete:null}]));
        if(path==='/api/fidelidade/atendimentos/810/cartao') return res.end(JSON.stringify(data));
        if(path==='/api/fidelidade/atendimentos/810/compartilhar'&&req.method==='POST') return res.end(JSON.stringify({token,cartao:data}));
@@ -144,21 +144,26 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
     await realizado.waitFor();
     const nao=grupo.getByRole('button',{name:'Não realizado',exact:true});
     assert.equal(await nao.isVisible(),true);
-    assert.equal(await ag.getByRole('button',{name:'Reagendar',exact:true}).isVisible(),false);
+    for (const nome of ['Reagendar','Cancelar reserva','Resgatar corte grátis']) {
+      await ag.getByRole('button',{name:nome,exact:true}).waitFor({state:'visible'});
+    }
+    assert.equal(await ag.locator('details').count(),0);
     await ag.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
     await admin.waitForFunction(()=>{const el=document.querySelector('.agendamentos-list .agendamento-card');const r=el?.getBoundingClientRect();if(!r)return false;const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===el||el.contains(hit);});
     assert.ok(await ag.evaluate(el=>{
       const r=el.getBoundingClientRect();
       return r.left>=-1 && r.right<=innerWidth+1 && el.scrollWidth<=el.clientWidth+2 &&
-        [...el.querySelectorAll('.ag-confirmacoes button')].every(b=>b.getBoundingClientRect().height>=44);
+        [...el.querySelectorAll('.ag-confirmacoes button,.ag-acoes-secundarias button')].every(b=>b.getBoundingClientRect().height>=44);
     }),'overflow/tamanho de toque na agenda '+width);
     await ag.screenshot({path:'qa-cartao-screenshots/agenda-acoes-'+width+'.png'});
-    await ag.locator('summary').focus();
-    await admin.keyboard.press('Enter');
-    await ag.getByRole('button',{name:'Resgatar corte grátis'}).waitFor();
-    await ag.getByRole('button',{name:'Cancelar reserva'}).waitFor();
-    await ag.locator('summary').click();
-    assert.equal(await ag.getByRole('button',{name:'Cancelar reserva'}).isVisible(),false);
+    const futuro=admin.locator('.agendamentos-list .agendamento-card').last();
+    await futuro.getByRole('button',{name:'Reagendar',exact:true}).waitFor({state:'visible'});
+    await futuro.getByRole('button',{name:'Cancelar reserva',exact:true}).waitFor({state:'visible'});
+    assert.equal(await futuro.getByRole('button',{name:'Realizado',exact:true}).count(),0);
+    assert.equal(await futuro.getByRole('button',{name:'Resgatar corte grátis',exact:true}).count(),0);
+    assert.equal(await futuro.locator('details').count(),0);
+    await futuro.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await futuro.screenshot({path:'qa-cartao-screenshots/agenda-futura-'+width+'.png'});
     const menu=admin.getByRole('button',{name:'Fidelização',exact:true});
     if(!await menu.isVisible()) await admin.getByRole('button',{name:'Menu administrativo'}).click();
     await menu.click();
@@ -194,7 +199,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
       await baixar.waitFor({state:'hidden',timeout:5000});
     }
     await admin.close();
-    console.log('PASS agenda, menu de ações e imagem para WhatsApp '+width+'px');
+    console.log('PASS agenda, ações visíveis e imagem para WhatsApp '+width+'px');
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);process.exitCode=1});

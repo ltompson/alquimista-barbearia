@@ -651,16 +651,13 @@
                   </div>
                 }
                 @if (ag.status !== 'CANCELADO' && (!ag.comparecimento || ag.comparecimento === 'PENDENTE')) {
-                  <details class="ag-mais-acoes">
-                    <summary>Mais ações</summary>
-                    <div class="ag-acoes-secundarias">
-                      @if (podeConfirmarComparecimento(ag)) {
-                        <button type="button" class="btn-acao btn-reagendar" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO', true)">Resgatar corte grátis</button>
-                      }
-                      <button type="button" class="btn-acao btn-reagendar" (click)="reagendar(ag)" [disabled]="cancelandoId !== null || enviandoReagendamento">Reagendar</button>
-                      <button type="button" class="btn-acao btn-cancelar-ag" (click)="cancelar(ag.id)" [disabled]="cancelandoId !== null || enviandoReagendamento">Cancelar reserva</button>
-                    </div>
-                  </details>
+                  <div class="ag-acoes-secundarias" role="group" aria-label="Ações da reserva">
+                    @if (podeConfirmarComparecimento(ag)) {
+                      <button type="button" class="btn-acao btn-reagendar ag-resgate" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO', true)">Resgatar corte grátis</button>
+                    }
+                    <button type="button" class="btn-acao btn-reagendar" (click)="reagendar(ag)" [disabled]="cancelandoId !== null || enviandoReagendamento">Reagendar</button>
+                    <button type="button" class="btn-acao btn-cancelar-ag" (click)="cancelar(ag.id)" [disabled]="cancelandoId !== null || enviandoReagendamento">Cancelar reserva</button>
+                  </div>
                 }
                 @if (isAdmin() && ag.status === 'AGENDADO' && ag.comparecimentoEm && ag.comparecimento !== 'PENDENTE') {
                   <button type="button" class="btn-acao btn-editar" [disabled]="registrandoComparecimento !== null" (click)="abrirCorrecao(ag)">Corrigir comparecimento</button>
