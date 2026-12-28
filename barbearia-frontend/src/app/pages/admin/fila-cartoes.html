@@ -1,0 +1,73 @@
+<section class="fila" aria-label="Envio de cartões em lote">
+  @if (!ativa()) {
+    <div class="fila-topo">
+      <div>
+        <h3>Enviar cartões em lote</h3>
+        <p>Selecione clientes desta lista. Cada cartão será preparado individualmente.</p>
+      </div>
+      <label class="selecao-todos">
+        <input type="checkbox" [checked]="todos()" [indeterminate]="selecionados().length > 0 && !todos()"
+          [disabled]="!elegiveis().length" (change)="alternarTodos()">
+        Selecionar todos os elegíveis
+      </label>
+    </div>
+    <div class="fila-acoes">
+      <span aria-live="polite">{{ selecionados().length }} de {{ elegiveis().length }} selecionados</span>
+      <button type="button" class="secundario" (click)="limparSelecao()" [disabled]="!selecionados().length">Desmarcar todos</button>
+      <button type="button" class="principal" (click)="iniciar()" [disabled]="!selecionados().length">Iniciar fila de envio</button>
+    </div>
+    @if (elegiveis().length < visiveis().length) {
+      <p>Clientes com telefone ausente ou compartilhado não entram no lote. Use o cartão individual após conferir o destinatário.</p>
+    }
+  } @else {
+    <div class="fila-topo">
+      <div><h3>Fila de envio de cartões</h3><p aria-live="polite">{{ progresso() }} de {{ itens().length }} processados · {{ confirmados() }} confirmados · {{ pulados() }} pulados</p></div>
+      <div class="fila-acoes">
+        @if (atual()) { <button type="button" class="secundario" (click)="alternarPausa()" [disabled]="ocupado()">{{ pausada() ? 'Retomar fila' : 'Pausar fila' }}</button> }
+        <button type="button" class="secundario" (click)="encerrar()" [disabled]="ocupado()">{{ atual() ? 'Encerrar fila' : 'Concluir fila' }}</button>
+      </div>
+    </div>
+    <progress [value]="progresso()" [max]="itens().length" aria-label="Progresso da fila"></progress>
+    @if (pausada()) {
+      <p role="status">Fila pausada. Retome nesta aba para continuar.</p>
+    } @else if (atual(); as item) {
+      @if (clienteAtual(); as c) {
+        <div class="fila-destino">
+          <div><strong>{{ c.cliente }}</strong><p>{{ c.profissional }} · {{ c.whatsapp?.split('/').pop() }}</p></div>
+          <span class="fila-estado">{{ item.estado === 'AGUARDANDO' ? 'Aguardando sua confirmação' : 'Pendente' }}</span>
+        </div>
+        @if (item.estado === 'AGUARDANDO') {
+          <p>Confirme apenas se você realmente enviou a imagem e a mensagem ao cliente acima. O site não verifica a entrega pelo WhatsApp.</p>
+          <div class="fila-acoes">
+            <button type="button" class="principal" (click)="confirmarEnvio()" [disabled]="ocupado()">Confirmar envio e avançar</button>
+            <button type="button" class="secundario" (click)="tentarNovamente()" [disabled]="ocupado()">Não enviei · tentar novamente</button>
+            <button type="button" class="secundario" (click)="pular()" [disabled]="ocupado()">Pular sem confirmar</button>
+          </div>
+        } @else {
+          @if (preparado(); as p) {
+            <div class="fila-cartao"><app-cartao-fidelidade [cartao]="p.cartao" [nomeCliente]="p.nome"></app-cartao-fidelidade></div>
+            <div class="fila-acoes">
+              @if (podeCopiar()) { <button type="button" class="principal" (click)="copiarEAbrir()" [disabled]="ocupado()">Copiar cartão e abrir WhatsApp</button> }
+              <button type="button" class="secundario" (click)="baixar()" [disabled]="ocupado()">Baixar PNG deste cliente</button>
+              <button type="button" class="secundario" (click)="abrirConversa()" [disabled]="ocupado()">Abrir conversa para anexar PNG</button>
+            </div>
+            <p>O WhatsApp abre em outra aba. Cole ou anexe a imagem, confirme o envio e volte à fila.</p>
+          }
+          <div class="fila-acoes">
+            <button type="button" [class.principal]="!preparado()" [class.secundario]="!!preparado()" (click)="preparar()" [disabled]="ocupado()">
+              {{ ocupado() && !preparado() ? 'Preparando cartão…' : preparado() ? 'Atualizar cartão' : 'Preparar cartão deste cliente' }}
+            </button>
+            <button type="button" class="secundario" (click)="pular()" [disabled]="ocupado()">Pular cliente</button>
+          </div>
+        }
+      } @else {
+        <p role="alert">Este registro não está mais disponível ou possui um telefone compartilhado. Nenhuma mensagem será preparada.</p>
+        <button type="button" class="secundario" (click)="pular()" [disabled]="ocupado()">Pular registro indisponível</button>
+      }
+    } @else {
+      <p role="status">Fila concluída: {{ confirmados() }} envios confirmados pelo barbeiro e {{ pulados() }} pulados.</p>
+    }
+    <p>O progresso fica nesta sessão do navegador por até 24 horas. Imagens, mensagens e links privados não são armazenados na fila.</p>
+  }
+  @if (aviso()) { <p role="status" class="fila-aviso">{{ aviso() }}</p> }
+</section>
