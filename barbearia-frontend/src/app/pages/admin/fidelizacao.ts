@@ -168,7 +168,7 @@ export class Fidelizacao implements OnInit {
         const progresso = cartao.recompensasDisponiveis > 0
           ? 'Você já tem corte gratuito disponível!'
           : 'Você tem ' + cartao.carimbos + ' de 10 carimbos. Faltam ' + cartao.faltam + ' para ganhar seu corte gratuito.';
-        url.searchParams.set('text', 'Olá, ' + nome + '! 💈 Seu cartão fidelidade da Alquimista Barbearia foi atualizado. ' +
+        url.searchParams.set('text', 'Olá, ' + nome + '! Seu cartão fidelidade da Alquimista Barbearia foi atualizado. ' +
           progresso + '\nVeja seu cartão privado: ' + location.origin + '/#cartao=' + encodeURIComponent(token) +
           '\nAlquimista Barbearia — Estilo em cada detalhe.');
         this.linkCartao.set(url.href);
