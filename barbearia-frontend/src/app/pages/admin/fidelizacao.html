@@ -92,11 +92,24 @@
                 @if (cartao(); as dados) {
                   <app-cartao-fidelidade [cartao]="dados" [nomeCliente]="c.cliente"></app-cartao-fidelidade>
                   @if (c.whatsapp) {
-                    <button type="button" class="contato-registro" (click)="prepararEnvio(c)" [disabled]="cartaoCarregando()">Preparar mensagem do cartão</button>
-                    @if (linkCartao(); as link) {
-                      <a class="whatsapp" [href]="link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir WhatsApp e enviar cartão</a>
-                      <p class="nota">O link é privado, válido por 90 dias. Confirme o envio no WhatsApp.</p>
-                    }
+                    <div class="envio-cartao" role="group" aria-label="Enviar cartão ao cliente">
+                      <button type="button" class="contato-registro" (click)="prepararEnvio(c)" [disabled]="cartaoCarregando() || gerandoImagem() || compartilhandoImagem()">{{ linkCartao() ? 'Atualizar cartão para envio' : 'Preparar cartão para WhatsApp' }}</button>
+                      @if (linkCartao(); as link) {
+                        @if (gerandoImagem()) { <p class="nota" role="status">Gerando imagem do cartão…</p> }
+                        @if (imagemCartao()) {
+                          @if (podeCompartilharImagem()) {
+                            <button type="button" class="whatsapp" (click)="compartilharImagem(c)" [disabled]="compartilhandoImagem()">Compartilhar imagem e mensagem</button>
+                            <p class="nota">Escolha WhatsApp no menu do celular e confirme o contato de {{ c.cliente }}.</p>
+                          }
+                          <button type="button" class="contato-registro" (click)="baixarImagem(c)">Baixar imagem (PNG)</button>
+                        } @else if (!gerandoImagem()) {
+                          <button type="button" class="contato-registro" (click)="prepararImagem(c, dados)">Tentar gerar imagem novamente</button>
+                        }
+                        <a class="whatsapp" [class.envio-secundario]="podeCompartilharImagem()" [href]="link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir conversa no WhatsApp</a>
+                        <p class="nota">No computador, baixe o PNG e anexe à conversa. O link privado vale 90 dias; a imagem é uma cópia do progresso atual.</p>
+                        @if (avisoImagem()) { <p class="nota" role="status">{{ avisoImagem() }}</p> }
+                      }
+                    </div>
                   }
                 }
               </section>

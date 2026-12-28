@@ -633,21 +633,34 @@
                   <span>WhatsApp</span>
                 </a>
               </div>
-              <div class="ag-acoes">
-                <span
-                  class="ag-status"
-                  [class.cancelado]="ag.status === 'CANCELADO'"
-                >
-                  {{ ag.status }}
-                </span>
-                @if (ag.comparecimento === 'REALIZADO') {
-                  <span class="ag-status" role="status">{{ ag.resgateFidelidade ? 'Corte grátis resgatado' : 'Realizado · Carimbado' }}</span>
-                } @else if (ag.comparecimento === 'NAO_REALIZADO') {
-                  <span class="ag-status cancelado">Não realizado</span>
-                } @else if (podeConfirmarComparecimento(ag)) {
-                  <button type="button" class="btn-acao btn-reagendar" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO')">Realizado</button>
-                  <button type="button" class="btn-acao btn-cancelar-ag" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'NAO_REALIZADO')">Não realizado</button>
-                  <button type="button" class="btn-acao btn-reagendar" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO', true)">Resgatar corte grátis</button>
+              <div class="ag-acoes ag-acoes-atendimento">
+                <div class="ag-estados" aria-label="Estado do atendimento">
+                  @if (ag.comparecimento === 'REALIZADO') {
+                    <span class="ag-status" role="status">{{ ag.resgateFidelidade ? 'Corte grátis resgatado' : 'Realizado · Carimbado' }}</span>
+                  } @else if (ag.comparecimento === 'NAO_REALIZADO') {
+                    <span class="ag-status cancelado">Não realizado</span>
+                  } @else {
+                    <span class="ag-status" [class.cancelado]="ag.status === 'CANCELADO'">{{ ag.status }}</span>
+                    @if (podeConfirmarComparecimento(ag)) { <span class="ag-pendente">Confirmar presença</span> }
+                  }
+                </div>
+                @if (podeConfirmarComparecimento(ag)) {
+                  <div class="ag-confirmacoes" role="group" aria-label="Confirmar comparecimento">
+                    <button type="button" class="btn-acao btn-realizado" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO')"><span aria-hidden="true">✓</span> Realizado</button>
+                    <button type="button" class="btn-acao btn-nao-realizado" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'NAO_REALIZADO')"><span aria-hidden="true">×</span> Não realizado</button>
+                  </div>
+                }
+                @if (ag.status !== 'CANCELADO' && (!ag.comparecimento || ag.comparecimento === 'PENDENTE')) {
+                  <details class="ag-mais-acoes">
+                    <summary>Mais ações</summary>
+                    <div class="ag-acoes-secundarias">
+                      @if (podeConfirmarComparecimento(ag)) {
+                        <button type="button" class="btn-acao btn-reagendar" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO', true)">Resgatar corte grátis</button>
+                      }
+                      <button type="button" class="btn-acao btn-reagendar" (click)="reagendar(ag)" [disabled]="cancelandoId !== null || enviandoReagendamento">Reagendar</button>
+                      <button type="button" class="btn-acao btn-cancelar-ag" (click)="cancelar(ag.id)" [disabled]="cancelandoId !== null || enviandoReagendamento">Cancelar reserva</button>
+                    </div>
+                  </details>
                 }
                 @if (isAdmin() && ag.status === 'AGENDADO' && ag.comparecimentoEm && ag.comparecimento !== 'PENDENTE') {
                   <button type="button" class="btn-acao btn-editar" [disabled]="registrandoComparecimento !== null" (click)="abrirCorrecao(ag)">Corrigir comparecimento</button>
@@ -668,22 +681,6 @@
                     </div>
                   }
                 }
-                <button
-                  *ngIf="ag.status !== 'CANCELADO' && (!ag.comparecimento || ag.comparecimento === 'PENDENTE')"
-                  class="btn-acao btn-cancelar-ag"
-                  (click)="cancelar(ag.id)"
-                  [disabled]="cancelandoId !== null || enviandoReagendamento"
-                >
-                  Cancelar
-                </button>
-                <button
-                  *ngIf="ag.status !== 'CANCELADO' && (!ag.comparecimento || ag.comparecimento === 'PENDENTE')"
-                  class="btn-acao btn-reagendar"
-                  (click)="reagendar(ag)"
-                  [disabled]="cancelandoId !== null || enviandoReagendamento"
-                >
-                  Reagendar
-                </button>
               </div>
             </div>
           </div>
