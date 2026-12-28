@@ -117,6 +117,26 @@ The stamp-based loyalty program is independent of return reminders. Authorizatio
 
 [Card business rules and operation](docs/cartao-fidelidade.md) · [Implementation and qualification (PR #14)](https://github.com/ltompson/alquimista-barbearia/pull/14)
 
+### Loyalty card gallery
+
+Actual screenshots from automated qualification, with fictional data and no real customer information.
+
+**Digital card — personalized WhatsApp PNG (1200 × 882 px)**
+
+<p align="center"><img src="docs/screenshots/fidelidade-cartao-whatsapp.png" alt="Alquimista loyalty card showing six confirmed stamps, ten paid visits and a free eleventh haircut"></p>
+
+**Customer experience — personalized card after booking on mobile**
+
+<p align="center"><img src="docs/screenshots/fidelidade-cartao-reserva-mobile.png" alt="New loyalty card personalized with the demonstration customer's name after booking"></p>
+
+**Loyalty dashboard — progress, service history and direct WhatsApp delivery**
+
+<p align="center"><img src="docs/screenshots/fidelidade-painel-envio-whatsapp.png" alt="Loyalty dashboard with six stamps, confirmed services and the copy image and open WhatsApp button"></p>
+
+**Schedule — bulk attendance confirmation**
+
+<p align="center"><img src="docs/screenshots/fidelidade-confirmacao-lote.png" alt="Select all eligible appointments, deselect exceptions and confirm selected appointments"></p>
+
 ## Engineering highlights
 
 | Challenge | Implemented solution |
