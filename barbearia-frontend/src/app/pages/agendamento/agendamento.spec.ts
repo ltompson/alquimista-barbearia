@@ -330,13 +330,18 @@ describe('Agendamento público', () => {
     req.flush({ status: 'AGENDADO', duracaoMinutos: 45 });
     expect(component.enviando).toBe(false);
     expect(component.ultimaReserva).toEqual({ profissional: 'Profissional fictício', servico: 'Corte', data: segunda(), horario: '09:00', duracaoMinutos: 45 });
-    expect(component.nomeClienteCartao).toBe('Cliente fictício');
+    expect(component.nomeClienteCartao).toBe(component.cartaoAtivo ? 'Cliente fictício' : '');
     fixture.detectChanges();
     const resultado = fixture.nativeElement.querySelector('.resultado-reserva');
-    expect(resultado.querySelector('.nome-cliente').textContent).toContain('Cliente fictício');
+    if (component.cartaoAtivo) expect(resultado.querySelector('.nome-cliente').textContent).toContain('Cliente fictício');
+    else {
+      expect(resultado.querySelector('app-cartao-fidelidade')).toBeNull();
+      expect(component.cartaoVisivel).toBe(false);
+      http.expectNone(req => req.url.includes('/api/fidelidade/'));
+    }
     expect(resultado.querySelector('.reserva-feedback').textContent).toContain('Agendamento confirmado');
     expect(resultado.querySelectorAll('.carimbo.concluido').length).toBe(0);
-    expect(resultado.querySelector('.cartao-detalhes').textContent).toContain('Seu progresso é privado');
+    if (component.cartaoAtivo) expect(resultado.querySelector('.cartao-detalhes').textContent).toContain('Seu progresso é privado');
     expect(localStorage.getItem(component.chaveReservas)).not.toContain('Cliente fictício');
     expect(component.form.get('horario')!.value).toBeNull();
     expect(component.horariosDisponiveis).toEqual([]);

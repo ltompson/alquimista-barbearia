@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, computed, signal, inject, DestroyRef, OnInit } from '@angular/core';
+import { CARTAO_FIDELIDADE_ATIVO } from '../../utils/cartao-fidelidade-config';
+import { Component, ChangeDetectionStrategy, computed, signal, inject, DestroyRef, OnInit, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,6 +19,8 @@ import { ciclosRetorno, dataRetornoBR, ReservaFidelizacao, FiltroFidelizacao, Cl
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Fidelizacao implements OnInit {
+  readonly cartaoAtivo = CARTAO_FIDELIDADE_ATIVO;
+  readonly fila = viewChild(FilaCartoes);
   private agenda = inject(AgendamentoService);
   private destroyRef = inject(DestroyRef);
   private auth = inject(AuthService);
@@ -131,6 +134,7 @@ export class Fidelizacao implements OnInit {
   }
 
   abrirCartao(c: ClientePainel): void {
+    if (!this.cartaoAtivo) return;
     if (this.cartaoId() === c.id) { this.fecharCartao(); return; }
     const versao = ++this.versaoCartao;
     this.cartaoId.set(c.id);
@@ -152,6 +156,7 @@ export class Fidelizacao implements OnInit {
   }
 
   prepararEnvio(c: ClientePainel): void {
+    if (!this.cartaoAtivo) return;
     if (this.cartaoId() !== c.id || this.cartaoCarregando() || this.gerandoImagem() || this.compartilhandoImagem() || this.copiandoImagem() || !c.whatsapp) return;
     const url = new URL(c.whatsapp);
     if (url.origin !== 'https://wa.me' || !/^\/55\d{10,11}$/.test(url.pathname)) return;

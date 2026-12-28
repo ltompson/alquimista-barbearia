@@ -598,7 +598,7 @@
               <button type="button" class="btn-acao btn-realizado agenda-lote-confirmar" (click)="confirmarSelecionadosLote()"
                 [disabled]="!podeSelecionarLote || quantidadeSelecionadaLote === 0">Confirmar selecionados</button>
               @if (loteTotal) { <p class="agenda-lote-nota" role="status">Confirmando {{ loteProcessados }} de {{ loteTotal }}…</p> }
-              @else { <p class="agenda-lote-nota">Somente atendimentos encerrados e pendentes. Desmarque faltas e confirme cortes gratuitos individualmente.</p> }
+              @else { <p class="agenda-lote-nota">Somente atendimentos encerrados e pendentes. Desmarque faltas. @if (cartaoAtivo) { Confirme cortes gratuitos individualmente. }</p> }
             </section>
           }
           <p *ngIf="carregando" class="empty-msg">Carregando agenda…</p>
@@ -662,7 +662,7 @@
               <div class="ag-acoes ag-acoes-atendimento">
                 <div class="ag-estados" aria-label="Estado do atendimento">
                   @if (ag.comparecimento === 'REALIZADO') {
-                    <span class="ag-status" role="status">{{ ag.resgateFidelidade ? 'Corte grátis resgatado' : 'Realizado · Carimbado' }}</span>
+                    <span class="ag-status" role="status">{{ !cartaoAtivo ? 'Realizado' : ag.resgateFidelidade ? 'Corte grátis resgatado' : 'Realizado · Carimbado' }}</span>
                   } @else if (ag.comparecimento === 'NAO_REALIZADO') {
                     <span class="ag-status cancelado">Não realizado</span>
                   } @else {
@@ -680,7 +680,7 @@
                   <details class="ag-mais-acoes">
                     <summary>Mais ações</summary>
                     <div class="ag-acoes-secundarias">
-                      @if (podeConfirmarComparecimento(ag)) {
+                      @if (cartaoAtivo && podeConfirmarComparecimento(ag)) {
                         <button type="button" class="btn-acao btn-reagendar" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO', true)">Resgatar corte grátis</button>
                       }
                       <button type="button" class="btn-acao btn-reagendar" (click)="reagendar(ag)" [disabled]="cancelandoId !== null || enviandoReagendamento || loteTotal > 0">Reagendar</button>
@@ -696,9 +696,9 @@
                     <div class="form-card" role="region" aria-label="Correção de comparecimento">
                       <label [attr.for]="'decisao-' + ag.id">Nova decisão</label>
                       <select [id]="'decisao-' + ag.id" [(ngModel)]="c.escolha">
-                        <option value="REALIZADO">Realizado · adicionar carimbo</option>
+                        <option value="REALIZADO">{{ cartaoAtivo ? 'Realizado · adicionar carimbo' : 'Realizado' }}</option>
                         <option value="NAO_REALIZADO">Não realizado</option>
-                        <option value="RESGATE">Corte gratuito realizado</option>
+                        @if (cartaoAtivo) { <option value="RESGATE">Corte gratuito realizado</option> }
                       </select>
                       <label [attr.for]="'motivo-' + ag.id">Justificativa obrigatória (10–500 caracteres)</label>
                       <textarea [id]="'motivo-' + ag.id" [(ngModel)]="c.motivo" maxlength="500" rows="3"></textarea>

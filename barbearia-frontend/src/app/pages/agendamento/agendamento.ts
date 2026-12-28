@@ -1,3 +1,4 @@
+import { CARTAO_FIDELIDADE_ATIVO } from '../../utils/cartao-fidelidade-config';
 import { duracaoLegivel, calcularFim, filtrarTurno } from "./agendamento-utils";
 import { linkConfirmacaoWhatsApp, mensagemComprovante } from "./confirmacao-utils";
 import { dataLocalISO } from "../../utils/datas";
@@ -88,6 +89,8 @@ export class Agendamento {
   enviando = false;
   erroCatalogo = false;
   erroHorarios = false;
+  readonly cartaoAtivo = CARTAO_FIDELIDADE_ATIVO;
+  cartaoIndisponivel = false;
   cartaoVisivel = false;
   nomeClienteCartao = "";
   cartaoFidelidade: CartaoFidelidade | null = null;
@@ -98,6 +101,14 @@ export class Agendamento {
 
   private restaurarCartao(): void {
     const tokenLink = new URLSearchParams(window.location.hash.slice(1)).get("cartao");
+    if (!this.cartaoAtivo) {
+      if (tokenLink) {
+        window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+        this.cartaoIndisponivel = true;
+        this.rolarParaResultado();
+      }
+      return;
+    }
     if (tokenLink) {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
       if (/^[A-Za-z0-9_-]{43}$/.test(tokenLink)) {
@@ -113,6 +124,7 @@ export class Agendamento {
   }
 
   carregarCartao(telefoneReserva?: string): void {
+    if (!this.cartaoAtivo) return;
     this.consultaCartao?.unsubscribe();
     this.cartaoVisivel = true;
     this.cartaoFidelidade = null;
@@ -897,8 +909,10 @@ export class Agendamento {
           this.persistirReservas();
           // Falhar na consulta do cartão nunca invalida a reserva já confirmada.
           // Nome apenas em memória, capturado antes de limpar o formulário.
-          this.nomeClienteCartao = payload.nomeCliente;
-          this.carregarCartao(payload.telefoneCliente);
+          if (this.cartaoAtivo) {
+            this.nomeClienteCartao = payload.nomeCliente;
+            this.carregarCartao(payload.telefoneCliente);
+          }
           this.enviando = false;
           this.form.enable({ emitEvent: false });
           if (this.formDirective) this.formDirective.resetForm();

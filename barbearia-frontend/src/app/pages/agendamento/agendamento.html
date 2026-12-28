@@ -139,7 +139,7 @@
                 <span>{{ enviando ? 'CONFIRMANDO…' : 'CONFIRMAR AGENDAMENTO' }}</span>
               </span>
             </button>
-            <section *ngIf="reservasSalvas.length || cartaoVisivel" #reservaConfirmada tabindex="-1" class="comprovantes-reservas resultado-reserva" aria-label="Comprovante e cartão fidelidade">
+            <section *ngIf="reservasSalvas.length || (cartaoAtivo && cartaoVisivel) || cartaoIndisponivel" #reservaConfirmada tabindex="-1" class="comprovantes-reservas resultado-reserva" [attr.aria-label]="cartaoAtivo ? 'Comprovante e cartão fidelidade' : 'Comprovante de reserva'">
               <ng-template #comprovante let-reserva>
               <article class="reserva-feedback">
                 <mat-icon aria-hidden="true">check_circle</mat-icon>
@@ -165,7 +165,8 @@
                 <div class="comprovantes-cabecalho"><span class="eyebrow">SEUS AGENDAMENTOS</span><h3>Comprovante de reserva</h3></div>
                 <ng-container *ngTemplateOutlet="comprovante; context: {$implicit: reserva}"></ng-container>
               </ng-container>
-              <section *ngIf="cartaoVisivel" class="resultado-cartao" aria-label="Seu cartão fidelidade">
+              <p *ngIf="cartaoIndisponivel" class="booking-footnote" role="status">O cartão fidelidade está temporariamente indisponível.</p>
+              <section *ngIf="cartaoAtivo && cartaoVisivel" class="resultado-cartao" aria-label="Seu cartão fidelidade">
                 <app-cartao-fidelidade [cartao]="cartaoFidelidade" [nomeCliente]="nomeClienteCartao" [carregando]="carregandoCartao"></app-cartao-fidelidade>
                 <p class="booking-footnote">O carimbo é registrado pelo barbeiro após confirmar que o serviço foi realizado. Agendar não adiciona um carimbo.</p>
                 <button type="button" mat-button (click)="ocultarCartao()">Ocultar cartão deste dispositivo</button>
