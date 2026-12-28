@@ -47,6 +47,10 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const origin='http://127.0.0.1:'+server.address().port;
+ const cfg=await readFile('src/app/utils/cartao-fidelidade-config.ts','utf8');
+ const flag=cfg.match(/CARTAO_FIDELIDADE_ATIVO:\s*boolean\s*=\s*(true|false);/);
+ assert.ok(flag,'flag do cartão ausente');
+ const cartaoAtivo=flag[1]==='true';
  let browser;
  try {
   browser=await chromium.launch({headless:true,channel:'chrome',args:['--no-sandbox']});
@@ -54,8 +58,19 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
   for(const width of [320,390,768,1440]){
    const page=await browser.newPage({viewport:{width,height:1000},deviceScaleFactor:1});
    await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+   const consultas=[];
+   page.on('request',r=>{if(new URL(r.url()).pathname==='/api/fidelidade/cartao') consultas.push(r.url());});
    await page.goto(origin+'/#cartao='+token,{waitUntil:'domcontentloaded'});
    await page.locator('#alquimista-startup').waitFor({state:'detached',timeout:30000});
+   if(!cartaoAtivo){
+    await page.getByText('O cartão fidelidade está temporariamente indisponível.',{exact:true}).waitFor();
+    assert.equal(await page.locator('app-cartao-fidelidade').count(),0);
+    assert.deepEqual(consultas,[]);
+    assert.equal(new URL(page.url()).hash,'');
+    await page.close();
+    console.log('PASS pausa do cartão privado '+width+'px');
+    continue;
+   }
    const card=page.locator('app-cartao-fidelidade .cartao');
    await card.waitFor({state:'visible',timeout:30000});
    const component=page.locator('app-cartao-fidelidade');
@@ -113,7 +128,8 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
   await booking.getByRole('button',{name:'Confirmar agendamento'}).click();
   const result=booking.locator('.resultado-reserva');
   await result.getByText('Agendamento confirmado',{exact:true}).waitFor({timeout:30000});
-  await result.locator('.nome-cliente').getByText('Cliente QA Design',{exact:true}).waitFor();
+  if(cartaoAtivo) await result.locator('.nome-cliente').getByText('Cliente QA Design',{exact:true}).waitFor();
+  else assert.equal(await result.locator('app-cartao-fidelidade').count(),0);
   await booking.waitForFunction(()=>window.__rolagensResultado.some(r=>r?.behavior==='smooth'&&r?.block==='start'));
   assert.equal(await result.locator('.carimbo.concluido').count(),0);
   await booking.waitForFunction(()=>{
@@ -121,7 +137,8 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
     return r.top>=-2&&r.top<innerHeight/2;
   });
   assert.equal(await booking.evaluate(()=>localStorage.getItem('alquimista.reservas.v1').includes('Cliente QA Design')),false);
-  await result.locator('.cartao').screenshot({path:'qa-cartao-screenshots/cartao-nome-reserva-390.png'});
+  if(cartaoAtivo) await result.locator('.cartao').screenshot({path:'qa-cartao-screenshots/cartao-nome-reserva-390.png'});
+  else await result.screenshot({path:'qa-cartao-screenshots/comprovante-sem-cartao-390.png'});
   console.log('PASS reserva simulada, nome preservado no cartão e rolagem suave');
   await booking.close();
   // Agenda e compartilhamento: navegador real com cliente, autenticação e API fictícios.
@@ -186,7 +203,8 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
     await ag.screenshot({path:'qa-cartao-screenshots/agenda-acoes-'+width+'.png'});
     await ag.locator('summary').focus();
     await admin.keyboard.press('Enter');
-    await ag.getByRole('button',{name:'Resgatar corte grátis'}).waitFor();
+    if(cartaoAtivo) await ag.getByRole('button',{name:'Resgatar corte grátis'}).waitFor();
+    else assert.equal(await ag.getByRole('button',{name:'Resgatar corte grátis'}).count(),0);
     await ag.getByRole('button',{name:'Cancelar reserva'}).waitFor();
     await ag.locator('summary').click();
     assert.equal(await ag.getByRole('button',{name:'Cancelar reserva'}).isVisible(),false);
@@ -213,6 +231,15 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
     if(!await menu.isVisible()) await admin.getByRole('button',{name:'Menu administrativo'}).click();
     await menu.click();
     await admin.getByRole('button',{name:/Todos os clientes/}).click();
+    if(!cartaoAtivo){
+      await admin.locator('app-fidelizacao .cliente').first().waitFor();
+      assert.equal(await admin.getByRole('button',{name:'Cartão fidelidade',exact:true}).count(),0);
+      assert.equal(await admin.locator('app-fila-cartoes').count(),0);
+      assert.ok(await admin.locator('app-fidelizacao .cliente .whatsapp').first().isVisible());
+      await admin.close();
+      console.log('PASS agenda e fidelização sem cartão, fila ou resgate '+width+'px');
+      continue;
+    }
     await admin.getByRole('button',{name:'Cartão fidelidade',exact:true}).click();
     await admin.getByRole('button',{name:'Preparar cartão para WhatsApp'}).waitFor();
     admin.once('dialog',d=>d.accept());
@@ -261,6 +288,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
     await admin.close();
     console.log('PASS agenda, menu de ações e imagem para WhatsApp '+width+'px');
   }
+  if(cartaoAtivo){
   // Fila: três clientes fictícios, seleção parcial, dois PNGs e destinos independentes.
   const filaPage=await browser.newPage({viewport:{width:390,height:950},timezoneId:'America/Fortaleza',acceptDownloads:true});
   await filaPage.clock.setFixedTime(new Date('2026-12-27T18:00:00Z'));
@@ -343,5 +371,6 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
   await filaPainel.getByRole('button',{name:'Concluir fila'}).click();
   await filaPage.close();
   console.log('PASS fila de cartões: seleção parcial, consentimento, dois PNGs e destinos, pausa, recuperação e confirmação manual');
+  }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);process.exitCode=1});
