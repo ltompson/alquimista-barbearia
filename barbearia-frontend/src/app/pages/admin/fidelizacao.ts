@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AgendamentoService, type CartaoFidelidade } from '../../services/agendamento';
 import { CartaoFidelidadeComponent } from '../../components/cartao-fidelidade/cartao-fidelidade';
+import { FilaCartoes } from './fila-cartoes';
 import { gerarImagemCartao } from '../../components/cartao-fidelidade/cartao-imagem';
 import { AuthService } from '../../services/auth.service';
 import { chaveContato, lerContatos, linkRetorno, ContatosLocais } from './contatos-retorno';
@@ -11,7 +12,7 @@ import { ciclosRetorno, dataRetornoBR, ReservaFidelizacao, FiltroFidelizacao, Cl
 
 @Component({
   selector: 'app-fidelizacao',
-  imports: [CommonModule, FormsModule, CartaoFidelidadeComponent],
+  imports: [CommonModule, FormsModule, CartaoFidelidadeComponent, FilaCartoes],
   templateUrl: './fidelizacao.html',
   styleUrl: './fidelizacao.css',
   changeDetection: ChangeDetectionStrategy.OnPush

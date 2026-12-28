@@ -26,6 +26,7 @@ describe('Reagendamento administrativo', () => {
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
         { provide: AuthService, useValue: {
           isAdmin: () => administrador, getBarbeiroId: () => barbeiroVinculado,
+          getRole: () => administrador ? 'ADMIN' : 'FUNCIONARIO',
           getUsuario: () => 'teste', logout: vi.fn()
         }}]
     }).compileComponents();
