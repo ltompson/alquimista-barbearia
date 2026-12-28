@@ -189,7 +189,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
       await download.saveAs('qa-cartao-screenshots/cartao-compartilhado.png');
       await admin.locator('.cartao-area').screenshot({path:'qa-cartao-screenshots/envio-cartao-390.png'});
       await admin.getByRole('button',{name:'Fechar cartão'}).click();
-      assert.equal(await baixar.isVisible(),false);
+      await baixar.waitFor({state:'hidden',timeout:5000});
     }
     await admin.close();
     console.log('PASS agenda, menu de ações e imagem para WhatsApp '+width+'px');
