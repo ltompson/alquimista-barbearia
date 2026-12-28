@@ -261,5 +261,87 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
     await admin.close();
     console.log('PASS agenda, menu de ações e imagem para WhatsApp '+width+'px');
   }
+  // Fila: três clientes fictícios, seleção parcial, dois PNGs e destinos independentes.
+  const filaPage=await browser.newPage({viewport:{width:390,height:950},timezoneId:'America/Fortaleza',acceptDownloads:true});
+  await filaPage.clock.setFixedTime(new Date('2026-12-27T18:00:00Z'));
+  const filaCtx=filaPage.context();
+  await filaCtx.route('https://wa.me/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<html>WhatsApp simulado - fila</html>'}));
+  await filaPage.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+  await filaPage.addInitScript(()=>{
+    localStorage.setItem('jwt','qa.'+btoa(JSON.stringify({sub:'qa-fila',role:'ADMIN',exp:2000000000}))+'.mock');
+    localStorage.setItem('role','ADMIN');
+    Object.defineProperty(navigator.clipboard,'write',{configurable:true,value:async itens=>{
+      const png=await itens[0].getType('image/png');
+      window.__filaPNG=Array.from(new Uint8Array(await png.arrayBuffer()));
+    }});
+  });
+  const filaClientes=[
+    {...ficha,id:820,cliente:{nome:'Ana QA Fila',telefone:'86999990001'},ultimoAgendamento:'2026-12-27',frequenciaRetornoDias:null,proximoLembrete:null},
+    {...ficha,id:821,cliente:{nome:'Bruno QA Fila',telefone:'86999990002'},ultimoAgendamento:'2026-12-27',frequenciaRetornoDias:null,proximoLembrete:null},
+    {...ficha,id:822,cliente:{nome:'Clara QA Fila',telefone:'86999990003'},ultimoAgendamento:'2026-12-27',frequenciaRetornoDias:null,proximoLembrete:null}
+  ];
+  await filaPage.route(origin+'/api/agendamentos/fidelizacao',route=>route.fulfill({json:filaClientes}));
+  const filaChamadas=[];
+  await filaPage.route(origin+'/api/fidelidade/atendimentos/*/compartilhar',route=>{
+    const id=Number(new URL(route.request().url()).pathname.split('/').at(-2));
+    filaChamadas.push(id);
+    const carimbos=id===820?2:8;
+    return route.fulfill({json:{token:(id===820?'b':'c').repeat(43),cartao:{...data,carimbos,totalRealizados:carimbos,faltam:10-carimbos}}});
+  });
+  const abrirFidelizacao=async()=>{
+    const menu=filaPage.getByRole('button',{name:'Fidelização',exact:true});
+    if(!await menu.isVisible()) await filaPage.getByRole('button',{name:'Menu administrativo'}).click();
+    await menu.click();
+    await filaPage.getByRole('button',{name:/Todos os clientes/}).click();
+  };
+  await filaPage.goto(origin+'/admin/painel',{waitUntil:'domcontentloaded'});
+  await filaPage.locator('#alquimista-startup').waitFor({state:'detached',timeout:30000});
+  await abrirFidelizacao();
+  const filaPainel=filaPage.getByRole('region',{name:'Envio de cartões em lote'});
+  await filaPainel.getByRole('checkbox',{name:'Selecionar todos os elegíveis'}).check();
+  await filaPainel.getByText('3 de 3 selecionados',{exact:true}).waitFor();
+  await filaPage.getByRole('checkbox',{name:'Selecionar cartão de Clara QA Fila'}).uncheck();
+  await filaPainel.getByText('2 de 3 selecionados',{exact:true}).waitFor();
+  filaPage.once('dialog',d=>d.accept());
+  await filaPainel.getByRole('button',{name:'Iniciar fila de envio'}).click();
+  assert.deepEqual(filaChamadas,[],'não rotacionar links antes de preparar individualmente');
+  await filaPainel.getByText('Ana QA Fila',{exact:true}).waitFor();
+  await filaPainel.getByRole('button',{name:'Preparar cartão deste cliente'}).click();
+  await filaPainel.locator('.carimbo.concluido').first().waitFor();
+  assert.equal(await filaPainel.locator('.carimbo.concluido').count(),2);
+  await filaPainel.locator('.nome-cliente').getByText('Ana QA Fila',{exact:true}).waitFor();
+  const [popupA]=await Promise.all([filaCtx.waitForEvent('page'),filaPainel.getByRole('button',{name:'Copiar cartão e abrir WhatsApp'}).click()]);
+  await popupA.waitForURL(url=>url.origin==='https://wa.me'&&url.pathname==='/5586999990001');
+  const msgA=new URL(popupA.url()).searchParams.get('text');
+  assert.ok(msgA.includes('Olá, Ana!')&&msgA.includes('2 de 10 carimbos')&&msgA.includes('b'.repeat(43)));
+  const pngA=Buffer.from(await filaPage.evaluate(()=>window.__filaPNG));assert.equal(pngA.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  await popupA.close();
+  await filaPainel.getByRole('button',{name:'Confirmar envio e avançar'}).click();
+  await filaPainel.getByText('Bruno QA Fila',{exact:true}).waitFor();
+  await filaPainel.getByRole('button',{name:'Pausar fila'}).click();
+  await filaPainel.getByText('Fila pausada. Retome nesta aba para continuar.').waitFor();
+  const salvo=await filaPage.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('alquimista.fila-cartoes.v1.')).map(k=>sessionStorage.getItem(k)).join(''));
+  assert.ok(salvo.includes('CONFIRMADO')&&salvo.includes('PENDENTE')&&!salvo.includes('Ana')&&!salvo.includes('8699999')&&!salvo.includes('b'.repeat(43)));
+  await filaPage.reload({waitUntil:'domcontentloaded'});
+  await filaPage.locator('#alquimista-startup').waitFor({state:'detached',timeout:30000});
+  await abrirFidelizacao();
+  await filaPainel.getByRole('button',{name:'Retomar fila'}).click();
+  await filaPainel.getByText('Bruno QA Fila',{exact:true}).waitFor();
+  await filaPainel.getByRole('button',{name:'Preparar cartão deste cliente'}).click();
+  await filaPainel.locator('.nome-cliente').getByText('Bruno QA Fila',{exact:true}).waitFor();
+  assert.equal(await filaPainel.locator('.carimbo.concluido').count(),8);
+  const [popupB]=await Promise.all([filaCtx.waitForEvent('page'),filaPainel.getByRole('button',{name:'Copiar cartão e abrir WhatsApp'}).click()]);
+  await popupB.waitForURL(url=>url.origin==='https://wa.me'&&url.pathname==='/5586999990002');
+  const msgB=new URL(popupB.url()).searchParams.get('text');
+  assert.ok(msgB.includes('Olá, Bruno!')&&msgB.includes('8 de 10 carimbos')&&msgB.includes('c'.repeat(43))&&!msgB.includes('Ana'));
+  const pngB=Buffer.from(await filaPage.evaluate(()=>window.__filaPNG));assert.equal(pngB.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.ok(!pngA.equals(pngB),'cada destinatário deve receber bytes distintos do PNG');
+  await popupB.close();
+  await filaPainel.getByRole('button',{name:'Confirmar envio e avançar'}).click();
+  await filaPainel.getByText('Fila concluída: 2 envios confirmados pelo barbeiro e 0 pulados.').waitFor();
+  assert.deepEqual(filaChamadas,[820,821]);
+  await filaPainel.getByRole('button',{name:'Concluir fila'}).click();
+  await filaPage.close();
+  console.log('PASS fila de cartões: seleção parcial, consentimento, dois PNGs e destinos, pausa, recuperação e confirmação manual');
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);process.exitCode=1});
