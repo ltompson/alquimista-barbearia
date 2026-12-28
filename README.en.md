@@ -6,7 +6,7 @@
 
 Full-stack booking system built for a real barbershop in Teresina, Brazil, to organize appointments, prevent scheduling conflicts and simplify customer service. The application is deployed to production with public booking and individual staff dashboards.
 
-**[Live application](https://alquimista-barbearia.onrender.com/)** · **[Watch the demo](https://youtu.be/Fw21hxwDbWc)** · [Português](README.md) · [API reference](docs/API.md) · [Customer retention](#customer-retention--return-reminders) · [Run locally](#run-locally)
+**[Live application](https://alquimista-barbearia.onrender.com/)** · **[Watch the demo](https://youtu.be/Fw21hxwDbWc)** · [Português](README.md) · [API reference](docs/API.md) · [Customer retention](#customer-retention--return-reminders) · [Digital loyalty card](#digital-loyalty-card--10-paid-visits--1-free-haircut) · [Run locally](#run-locally)
 
 ## Video demo
 
@@ -95,6 +95,28 @@ Processing is configured to run daily at 08:00, 14:30 and 20:45 (Fortaleza time)
 
 [Business rules, tests and release conditions](docs/LEMBRETES_RETORNO.md). Recurring reminders, no-frequency milestones and the action dashboard are live.
 
+## Digital loyalty card — 10 paid visits + 1 free haircut
+
+**Live loyalty program:** each paid appointment confirmed by the assigned professional earns one stamp, regardless of the number of services in the booking. After 10 stamps, the customer may redeem the 11th haircut for free. Redemption consumes 10 stamps without earning another; no automatic financial discount is applied.
+
+- **Customer experience:** after booking, the interface scrolls to the receipt and presents a personalized card with the customer's name, barbershop branding, progress and confirmed service history when card access is authorized. Without a valid credential, the card remains protected and prompts the customer to request a private link.
+- **Individual or bulk attendance confirmation:** from the schedule dashboard, staff can select all eligible completed-time pending bookings on the selected date, deselect exceptions and confirm paid attendance through a single interface operation. Free redemptions and no-shows are recorded individually. Partial failures remain selected for review; each record is validated independently by the API.
+- **WhatsApp image delivery:** the retention dashboard prepares a personalized PNG and a message containing the customer's progress. Compatible browsers copy the image and open the correct chat directly; staff paste and send it manually. Native sharing and PNG download remain available as fallbacks. No automatic messaging or paid messaging API is used.
+- **Privacy and auditability:** card access uses a random 256-bit token, stored as a SHA-256 hash, with a 90-day validity and phone verification where applicable. Attendance corrections require an authorized ADMIN, the record version and a justification; previous and new values, actor and timestamp are recorded transactionally.
+
+| Event | Loyalty card effect |
+| --- | --- |
+| Booking created or scheduled time elapsed without confirmation | No stamp |
+| Paid attendance confirmed | +1 stamp |
+| No-show recorded | No stamp |
+| 10 paid visits confirmed | 1 reward available |
+| 11th haircut redeemed | Consumes 10 stamps, no new stamp |
+| Authorized correction | Balance recalculated according to the rules, with an audit trail |
+
+The stamp-based loyalty program is independent of return reminders. Authorization, concurrency controls and idempotency prevent duplicate confirmations and out-of-scope bookings from generating improper credits. Historical bookings are not automatically treated as attended.
+
+[Card business rules and operation](docs/cartao-fidelidade.md) · [Implementation and qualification (PR #14)](https://github.com/ltompson/alquimista-barbearia/pull/14)
+
 ## Engineering highlights
 
 | Challenge | Implemented solution |
@@ -104,6 +126,7 @@ Processing is configured to run daily at 08:00, 14:30 and 20:45 (Fortaleza time)
 | Data isolation | Server-side role and professional-scope checks; individual schedules, catalogs, blocks and exceptions. Global customer records are restricted to maintenance. |
 | Staff communication | Asynchronous Web Push after commit, authorized recipients, VAPID and encrypted per-subscription payloads. Booking success does not depend on push delivery. |
 | Customer retention | Optional 15-, 20- or 30-day haircut frequency; recurring reminders for selected frequencies and exact day-15/20/25/30 milestones without a frequency, with per-professional isolation, logical invalidation and persistent attempt tracking. |
+| Auditable attendance and loyalty | Backend-calculated stamp balance, validated redemption, bulk confirmation with per-record validation, audited corrections and private card access. |
 | Resource-constrained hosting | Qualified GraalVM Native Image pinned by digest; connection pool sized for the establishment's workload. |
 
 Rescheduling cancels the original appointment and creates the new one atomically. Catalog changes do not retroactively alter bookings. The frontend handles transient failures without automatically resending writes.
@@ -149,6 +172,7 @@ Staff manage schedules, service catalogs and individual professional availabilit
 | Professional, service and available time selection | Individual schedules, cancellation and rescheduling |
 | Confirmation, local receipt and calendar export | Individual catalog and ADMIN team management |
 | Location, WhatsApp and smooth scrolling to customer details | Schedule blocks, exceptions and manual WhatsApp contact |
+| Personalized loyalty card and protected access | Individual/bulk attendance confirmation, redemption and WhatsApp PNG delivery |
 | Responsive layout and light/dark themes | Administrative PWA, notifications and account recovery |
 
 [Full screenshot gallery, visual notification guide and establishment feedback](docs/GALERIA.md). Interface screenshots use demonstration data.
@@ -176,6 +200,22 @@ flowchart LR
 A layered monolith separates HTTP contracts, business rules and transactions from persistence. The SPA and API are deployed independently. Free hosting trades off cold starts and resource quotas against monthly cost. See the [architecture and relational model](docs/ARQUITETURA.md), [OpenAPI](docs/openapi.json) and [security notes](SECURITY.md) for details and limitations.
 
 ## Tests and quality
+
+**Loyalty release qualification — December 27, 2026 (Fortaleza time)**
+
+| Evidence | Result |
+| --- | --- |
+| Backend (JUnit, Mockito and isolated PostgreSQL) | 200 passed, 1 skipped, 0 failures |
+| Frontend (Vitest) | 87 passed |
+| Browser QA (Chromium) | Card and schedule at 320, 390, 768 and 1440 px; scrolling, bulk confirmation, partial failures, PNG and simulated WhatsApp redirect |
+| GraalVM Native Image | Qualified with disposable PostgreSQL and TLS, including redemption rules, idempotency, authorization and corrections |
+| Security audits | Frontend dependencies and native runtime approved |
+
+[Java/Angular and browser QA pipeline](https://github.com/ltompson/alquimista-barbearia/actions/runs/52199599413) · [Native qualification](https://github.com/ltompson/alquimista-barbearia/actions/runs/52198471038)
+
+Integration was tested using fictional data, without sending real customer messages. The release was deployed with a preventive Neon backup, no additional migration and no changes to real bookings.
+
+**Previous qualification record**
 
 | Evidence | Qualification recorded on December 4, 2026 |
 | --- | ---: |
@@ -210,6 +250,7 @@ docker compose -f compose.demo.yml down
 - [Architecture and data model](docs/ARQUITETURA.md) · [API reference](docs/API.md) · [OpenAPI](docs/openapi.json)
 - [Per-professional schedules and catalogs](docs/CATALOGO_E_AGENDA_POR_BARBEIRO.md)
 - [Security and privacy](SECURITY.md) · [Account management](docs/CONTAS_E_RECUPERACAO.md)
+- [Digital loyalty card: business rules, security and operation](docs/cartao-fidelidade.md)
 - [Web Push](docs/WEB_PUSH.md) · [Return reminders](docs/LEMBRETES_RETORNO.md) · [Visual gallery](docs/GALERIA.md)
 - [Local demo and tests](docs/DEMO_LOCAL.md) · [Native qualification](native/README.md) · [Deployment](docs/NEON_FREE_DEPLOY.md) · [Migrations](docs/migrations-proposta)
 

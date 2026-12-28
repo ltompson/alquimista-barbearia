@@ -6,7 +6,7 @@
 
 Sistema Full Stack desenvolvido para atender a uma necessidade real de uma barbearia em Teresina (PI): organizar a agenda, evitar conflitos de horários e facilitar o atendimento. A aplicação está publicada em produção, com agendamento público e painel individual por profissional.
 
-**[Aplicação em produção](https://alquimista-barbearia.onrender.com/)** · **[Vídeo demonstrativo](https://youtu.be/Fw21hxwDbWc)** · [English](README.en.md) · [API REST](docs/API.md) · [Fidelização de clientes](#fidelização-de-clientes--lembretes-de-retorno) · [Executar localmente](#executar-localmente)
+**[Aplicação em produção](https://alquimista-barbearia.onrender.com/)** · **[Vídeo demonstrativo](https://youtu.be/Fw21hxwDbWc)** · [English](README.en.md) · [API REST](docs/API.md) · [Fidelização de clientes](#fidelização-de-clientes--lembretes-de-retorno) · [Cartão fidelidade](#cartão-fidelidade-digital--10-cortes--1-grátis) · [Executar localmente](#executar-localmente)
 
 ## Demonstração
 
@@ -95,6 +95,28 @@ O processamento é configurado para ocorrer diariamente às 08:00, 14:30 e 20:45
 
 [Regras, testes e condições de publicação](docs/LEMBRETES_RETORNO.md). Os lembretes recorrentes, os marcos sem frequência e o painel de ação estão em produção.
 
+## Cartão fidelidade digital — 10 cortes + 1 grátis
+
+**Programa de fidelidade em produção:** cada atendimento pago e confirmado pelo barbeiro gera um carimbo, independentemente da quantidade de serviços que compõem a reserva. Ao acumular 10 carimbos, o cliente pode resgatar o 11º corte gratuitamente. O resgate consome 10 carimbos e não gera um novo; não há desconto financeiro automático.
+
+- **Experiência do cliente:** após a reserva, a interface rola até o comprovante e apresenta o cartão personalizado com o nome do cliente, identidade visual da barbearia, progresso e histórico de serviços confirmados quando o acesso ao cartão está autorizado. Sem credencial válida, o cartão permanece protegido e orienta o cliente a solicitar seu link.
+- **Confirmação individual ou em lote:** no painel de agendamentos, o profissional seleciona todas as reservas pendentes já encerradas da data, desmarca as que não devem ser confirmadas e registra os atendimentos pagos em uma única operação de interface. Resgates gratuitos e ausências são registrados individualmente. Falhas parciais permanecem selecionadas para revisão; cada registro é validado separadamente pela API.
+- **Envio pelo WhatsApp:** em Fidelização, o barbeiro prepara um PNG personalizado e uma mensagem com o progresso do cliente. Em navegadores compatíveis, copia a imagem e abre diretamente a conversa correta; basta colar e enviar. Compartilhamento nativo e download do PNG permanecem disponíveis como alternativas. Não há envio automático nem contratação de API de mensagens.
+- **Privacidade e auditoria:** a consulta do cartão é protegida por token aleatório de 256 bits, com hash SHA-256 armazenado, validade de 90 dias e verificação do telefone quando aplicável. A correção de comparecimento exige ADMIN autorizado, versão do registro e justificativa; os valores anterior e novo, autor e data são registrados em auditoria transacional.
+
+| Evento | Efeito no cartão |
+| --- | --- |
+| Reserva criada ou horário passado sem confirmação | Nenhum carimbo |
+| Atendimento pago confirmado | +1 carimbo |
+| Atendimento não realizado | Nenhum carimbo |
+| 10 atendimentos pagos confirmados | 1 recompensa disponível |
+| Resgate do 11º corte | Consome 10 carimbos, sem gerar outro |
+| Correção autorizada | Saldo recalculado conforme as regras, com trilha de auditoria |
+
+A fidelidade por carimbos é independente dos lembretes de retorno. As regras de autorização, concorrência e idempotência impedem que confirmações duplicadas ou reservas de outro profissional gerem créditos indevidos. Agendamentos históricos não são considerados realizados automaticamente.
+
+[Regras e operação do cartão](docs/cartao-fidelidade.md) · [Implementação e homologação (PR #14)](https://github.com/ltompson/alquimista-barbearia/pull/14)
+
 ## Diferenciais de engenharia
 
 O desafio central é manter as reservas consistentes mesmo quando clientes selecionam horários simultaneamente, sem comprometer a independência dos profissionais.
@@ -106,6 +128,7 @@ O desafio central é manter as reservas consistentes mesmo quando clientes selec
 | Isolamento de dados | Validação de papel e vínculo na API; agendas, catálogos, bloqueios e liberações individuais. Cadastro global de clientes restrito à manutenção. |
 | Comunicação com a equipe | Web Push após commit, com destinatários autorizados, VAPID e payload criptografado por inscrição. A reserva não depende da entrega do aviso. |
 | Retenção de clientes | Frequência opcional de 15, 20 ou 30 dias; recorrência para frequência escolhida e marcos exatos de 15, 20, 25 e 30 dias sem frequência, com isolamento por profissional, cancelamento lógico e controle persistente de tentativas. |
+| Fidelidade e comparecimento auditado | Saldo de carimbos calculado no backend, resgate validado, confirmação em lote com validação individual, correções com trilha de auditoria e link privado para consulta. |
 | Hospedagem com recursos limitados | GraalVM Native Image homologada e fixada por digest, com pool de conexões dimensionado para a carga do estabelecimento. |
 
 Reagendamentos cancelam a reserva original e criam a nova na mesma transação. Alterações no catálogo não modificam retroativamente as reservas. A interface trata falhas transitórias sem reenviar gravações automaticamente.
@@ -151,6 +174,7 @@ A equipe administra a agenda, os serviços e a disponibilidade de cada profissio
 | Escolha de profissional, serviço e horário disponível | Agenda individual, cancelamento e reagendamento |
 | Confirmação, comprovante local e exportação para calendário | Catálogo individual e gestão da equipe por ADMIN |
 | Localização, WhatsApp e rolagem suave até os dados | Bloqueios, liberações e contato manual via WhatsApp |
+| Cartão fidelidade personalizado e consulta protegida | Confirmação individual/em lote, resgate e envio de PNG pelo WhatsApp |
 | Layout responsivo e temas claro/escuro | PWA administrativa, notificações e recuperação de conta |
 
 [Ver galeria completa, guia visual de notificações e feedback do estabelecimento](docs/GALERIA.md). As capturas da interface utilizam dados de demonstração.
@@ -180,6 +204,22 @@ Monólito em camadas: controllers e DTOs definem os contratos HTTP, services con
 Os planos gratuitos do Render e Neon evitam mensalidade, com o trade-off de retomadas após inatividade e limites de recursos. Consulte [arquitetura e modelo relacional](docs/ARQUITETURA.md), [OpenAPI](docs/openapi.json) e [segurança e privacidade](SECURITY.md) para detalhes e limitações.
 
 ## Testes e qualidade
+
+**Homologação da entrega de fidelidade — 27/12/2026 (horário de Fortaleza)**
+
+| Evidência | Resultado |
+| --- | --- |
+| Backend (JUnit, Mockito e PostgreSQL isolado) | 200 aprovados, 1 ignorado, 0 falhas |
+| Frontend (Vitest) | 87 aprovados |
+| QA de navegador (Chromium) | Cartão e agenda em 320, 390, 768 e 1440 px; rolagem, confirmação em lote, falhas parciais, PNG e redirecionamento simulado para o WhatsApp |
+| GraalVM Native Image | Homologação com PostgreSQL descartável e TLS, incluindo regra de resgate, idempotência, autorização e correções |
+| Auditorias | Dependências do frontend e runtime nativo aprovados |
+
+[Pipeline Java/Angular e QA de navegador](https://github.com/ltompson/alquimista-barbearia/actions/runs/52199599413) · [Homologação nativa](https://github.com/ltompson/alquimista-barbearia/actions/runs/52198471038)
+
+A integração foi testada com dados fictícios, sem envio real de mensagens a clientes. A entrega foi publicada com backup preventivo do Neon, sem migração adicional nem alteração dos agendamentos reais.
+
+**Histórico de homologação anterior**
 
 | Evidência | Homologação registrada em 04/12/2026 |
 | --- | ---: |
@@ -219,6 +259,7 @@ docker compose -f compose.demo.yml down
 | API REST | [Referência](docs/API.md) · [OpenAPI](docs/openapi.json) |
 | Agenda e catálogo individual | [Regras por barbeiro](docs/CATALOGO_E_AGENDA_POR_BARBEIRO.md) |
 | Segurança e contas | [Segurança e privacidade](SECURITY.md) · [Contas](docs/CONTAS_E_RECUPERACAO.md) |
+| Cartão fidelidade | [Regras, segurança e operação](docs/cartao-fidelidade.md) |
 | Notificações | [Web Push](docs/WEB_PUSH.md) · [Lembretes de retorno](docs/LEMBRETES_RETORNO.md) · [Galeria](docs/GALERIA.md) |
 | Desenvolvimento, testes e deploy | [Demo local](docs/DEMO_LOCAL.md) · [Homologação nativa](native/README.md) · [Infraestrutura](docs/NEON_FREE_DEPLOY.md) · [Migrations](docs/migrations-proposta) |
 
