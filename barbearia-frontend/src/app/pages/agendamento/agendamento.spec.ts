@@ -36,23 +36,40 @@ describe('Agendamento público', () => {
     http.expectOne(api + '/servicos').flush([{ id: 7, nome: 'Corte', preco: 40, duracaoMinutos: 45 }]);
   }
 
-  it('destaca somente dias retornados para o mês e limpa estado ao trocar serviço', () => {
+  it('desabilita dias lotados e não permite escolher enquanto o mês não foi confirmado', () => {
     catalogo();
     component.selecionarServico(7);
     http.expectOne(api + '/dias-disponiveis/barbeiro/27').flush([]);
     http.expectOne(api + '/agendamentos/dias-bloqueados?barbeiroId=27').flush([]);
     const dia = segunda();
+    dia.setDate(1);
+    dia.setMonth(dia.getMonth()+1);
+    while (dia.getDay() !== 1) dia.setDate(dia.getDate()+1);
+    const livre = new Date(dia); livre.setDate(livre.getDate()+1);
+    component.abrirCalendario();
     component.consultarLotacao(dia);
+    expect(component.filtroDataFn(livre)).toBe(false);
     const req = http.expectOne(r => r.url === api + '/agendamentos/dias-sem-horarios');
     expect(req.request.params.get('barbeiroId')).toBe('27');
     expect(req.request.params.get('servicoId')).toBe('7');
     const iso = [dia.getFullYear(), String(dia.getMonth()+1).padStart(2,'0'), String(dia.getDate()).padStart(2,'0')].join('-');
     req.flush([iso]);
     expect(component.classeLotacao(dia, 'month')).toBe('dia-sem-horarios');
+    expect(component.filtroDataFn(dia)).toBe(false);
+    expect(component.filtroDataFn(livre)).toBe(true);
+    component.form.get('data')!.setValue(dia);
+    http.expectNone(r => r.url === api + '/agendamentos/disponiveis');
+    expect(component.mensagemHorarios).toContain('Agenda sem horários');
     component.consultarLotacao(dia);
     http.expectOne(r => r.url === api + '/agendamentos/dias-sem-horarios').flush({}, {status: 500, statusText: 'Erro'});
     expect(component.classeLotacao(dia, 'month')).toBe('');
     expect(component.erroLotacao).toBe(true);
+    expect(component.filtroDataFn(livre)).toBe(false);
+    component.consultarLotacao(dia);
+    http.expectOne(r => r.url === api + '/agendamentos/dias-sem-horarios').flush([]);
+    expect(component.filtroDataFn(dia)).toBe(true);
+    expect(component.erroLotacao).toBe(false);
+    component.fecharCalendario();
   });
 
   it('aceita somente a incorporação oficial do Google Maps e mantém o link de rotas', () => {

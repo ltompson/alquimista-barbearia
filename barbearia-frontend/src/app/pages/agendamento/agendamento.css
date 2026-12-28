@@ -673,11 +673,13 @@ app-agendamento .header-icon {
 .servico-duracao { display: block; font-size: .76rem; opacity: .8; font-weight: 500; margin-top: 4px; }
 @media (max-width: 540px) { .marca-publica img { width: 150px; } }
 
-/* Calendar lives in the Material overlay outside the component host. */
-::ng-deep .mat-calendar-body-cell.dia-sem-horarios .mat-calendar-body-cell-content {
-  border: 2px dashed #c47a32;
-  border-radius: 50%;
-  font-weight: 700;
+/* Datas indisponíveis: o risco complementa o estado desabilitado nativo. */
+::ng-deep .mat-calendar-body-cell.mat-calendar-body-disabled.dia-sem-horarios .mat-calendar-body-cell-content {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  color: #796443;
+  opacity: .82;
 }
-.legenda-lotacao { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .8rem; margin: 0 0 .75rem; }
-.legenda-lotacao-marca { display: inline-block; width: .9rem; height: .9rem; border: 2px dashed #c47a32; border-radius: 50%; }
+::ng-deep body.dark-theme .mat-calendar-body-cell.mat-calendar-body-disabled.dia-sem-horarios .mat-calendar-body-cell-content {
+  color: #b6a58a;
+}

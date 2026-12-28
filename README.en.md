@@ -18,7 +18,7 @@ Booking, confirmation, individual dashboards, desktop and mobile layouts, and li
 
 ## Public booking
 
-Start times follow a 45-minute grid anchored to the opening of each shift (09:00, 09:45, 10:30, 11:15; 14:00, 14:45, …). Service duration, historical appointment snapshots, administrative releases and blocks determine availability. The calendar highlights dates with no available slots for the selected service and professional; the daily query refreshes availability before booking. Existing appointments and database schema remain unchanged.
+Start times follow a 45-minute grid anchored to the opening of each shift (09:00, 09:45, 10:30, 11:15; 14:00, 14:45, …). Service duration, historical appointment snapshots, administrative releases and blocks determine availability. The calendar strikes through and disables dates with no available slots for the selected service and professional; selection waits for the monthly check and an inline retry is available on failure. The daily query refreshes availability before booking. Existing appointments and database schema remain unchanged.
 
 Professional, service and available time selection with availability calculated from service duration. Responsive interface in light and dark themes.
 

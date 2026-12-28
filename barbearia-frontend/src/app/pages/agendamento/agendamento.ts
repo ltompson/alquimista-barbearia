@@ -5,6 +5,7 @@ import { dataLocalISO } from "../../utils/datas";
 import {
   Component,
   Injectable,
+  signal,
   OnInit,
   inject,
   ChangeDetectorRef,
@@ -57,17 +58,49 @@ type ReservaLocal = {
 class CalendarioLotacao {
   readonly mes = new Subject<Date>();
   readonly atualizar = new Subject<void>();
+  readonly estado = signal<"inicial" | "carregando" | "pronto" | "erro">("inicial");
 }
 
 @Component({
   selector: 'app-calendario-lotacao-header',
   imports: [MatDatepickerModule],
-  template: '<mat-calendar-header></mat-calendar-header>',
+  template: `
+    <mat-calendar-header></mat-calendar-header>
+    <div class="calendario-legenda">
+      <span class="calendario-indisponivel" aria-hidden="true"></span>
+      <span>Datas riscadas estão indisponíveis.</span>
+    </div>
+    <div class="calendario-status" role="status" aria-live="polite">
+      @if (estado() === 'carregando' || estado() === 'inicial') {
+        Consultando vagas…
+      } @else if (estado() === 'erro') {
+        Não foi possível consultar as vagas.
+      } @else {
+        Escolha uma data disponível.
+      }
+    </div>
+    @if (estado() === 'erro') {
+      <button type="button" class="calendario-retry" (click)="tentarNovamente()">Tentar novamente</button>
+    }
+  `,
+  styles: [`
+    .calendario-legenda { display:flex; align-items:center; gap:8px; margin:0 16px; padding:0 0 6px; font-size:12px; line-height:1.4; }
+    .calendario-indisponivel { width:16px; height:16px; flex:0 0 16px; border:1px solid currentColor; border-radius:50%; position:relative; opacity:.75; }
+    .calendario-indisponivel::after { content:''; position:absolute; top:7px; left:2px; right:2px; border-top:1px solid currentColor; transform:rotate(-45deg); }
+    .calendario-status { margin:0 16px 8px; font-size:12px; line-height:1.4; min-height:17px; }
+    .calendario-retry { display:block; min-height:44px; margin:0 16px 8px; padding:6px 12px; border:1px solid currentColor; border-radius:6px; font:inherit; color:inherit; background:transparent; cursor:pointer; }
+    .calendario-retry:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+  `],
 })
 export class CalendarioLotacaoHeader implements OnInit {
   private readonly calendario = inject<MatCalendar<Date>>(MatCalendar);
   private readonly canal = inject(CalendarioLotacao);
   private readonly destroyRef = inject(DestroyRef);
+  readonly estado = this.canal.estado.asReadonly();
+
+  tentarNovamente() {
+    this.canal.mes.next(this.calendario.activeDate);
+  }
 
   ngOnInit() {
     this.calendario.stateChanges.pipe(
@@ -118,10 +151,13 @@ export class Agendamento {
   private readonly canalLotacao = inject(CalendarioLotacao);
   private consultaLotacao?: Subscription;
   private diasSemHorarios = new Set<string>();
+  private mesConsultado: string | null = null;
+  private calendarioAberto = false;
   carregandoLotacao = false;
   erroLotacao = false;
   readonly classeLotacao: MatCalendarCellClassFunction<Date> = (data, view) =>
-    view === 'month' && this.filtroDataFn(data) && this.diasSemHorarios.has(this.formatarData(data))
+    view === 'month' && this.formatarData(data) >= this.formatarData(this.hoje)
+      && (!this.dataBaseValida(data) || this.diasSemHorarios.has(this.formatarData(data)))
       ? 'dia-sem-horarios' : '';
 
   filtroDataFn: (data: Date | null) => boolean = () => true;
@@ -448,7 +484,9 @@ export class Agendamento {
       return "Selecione a data para consultar os horários.";
     if (this.carregandoHorarios) return "Consultando horários disponíveis…";
     if (this.erroHorarios) return "";
-    if (!this.filtroDataFn(this.form.get("data")?.value))
+    if (this.diasSemHorarios.has(this.formatarData(this.form.get("data")?.value)))
+      return "Agenda sem horários para este serviço e profissional nesta data. Escolha outro dia.";
+    if (!this.dataBaseValida(this.form.get("data")?.value))
       return "Esta data não está disponível. Escolha outra.";
     if (!this.horariosDisponiveis.length)
       return "Agenda sem horários para este serviço e profissional nesta data. Escolha outro dia.";
@@ -810,6 +848,7 @@ export class Agendamento {
       !this.erroCatalogo &&
       !this.carregandoHorarios &&
       this.form.valid &&
+      this.filtroDataFn(this.form.get("data")?.value) &&
       !!this.servicoSelecionado &&
       this.horariosDisponiveis.includes(this.form.get("horario")?.value)
     );
@@ -823,24 +862,43 @@ export class Agendamento {
     this.themeService.toggle();
   }
 
+  private dataBaseValida(data: Date | null): boolean {
+    if (!data || !this.calendarioPronto) return false;
+    const dataISO = this.formatarData(data);
+    if (dataISO < this.formatarData(this.hoje) || this.diasBloqueados.has(dataISO)) return false;
+    return data.getDay() !== 0 || this.diasExcecao.has(dataISO);
+  }
+
   private atualizarFiltroData() {
     this.filtroDataFn = (data: Date | null): boolean => {
-      if (!data || !this.calendarioPronto) return false;
-      const dataISO = this.formatarData(data);
-      if (
-        dataISO < this.formatarData(this.hoje) ||
-        this.diasBloqueados.has(dataISO)
-      )
-        return false;
-      return data.getDay() !== 0 || this.diasExcecao.has(dataISO);
+      if (!data || !this.dataBaseValida(data)) return false;
+      const iso = this.formatarData(data);
+      // Enquanto o calendário está aberto, somente um mês confirmado pode ser escolhido.
+      if (this.calendarioAberto && this.mesConsultado !== iso.slice(0, 7)) return false;
+      return !this.diasSemHorarios.has(iso);
     };
+  }
+
+  abrirCalendario() {
+    this.calendarioAberto = true;
+    this.limparLotacao();
+    this.canalLotacao.atualizar.next();
+  }
+
+  fecharCalendario() {
+    this.calendarioAberto = false;
+    this.form.get("data")?.updateValueAndValidity({ emitEvent: false });
+    this.rolarParaHorariosAposCalendario();
   }
 
   limparLotacao() {
     this.consultaLotacao?.unsubscribe();
+    this.consultaLotacao = undefined;
     this.diasSemHorarios.clear();
+    this.mesConsultado = null;
     this.carregandoLotacao = false;
     this.erroLotacao = false;
+    this.canalLotacao.estado.set("inicial");
   }
 
   consultarLotacao(mes: Date) {
@@ -850,19 +908,33 @@ export class Agendamento {
     const inicio = this.formatarData(new Date(mes.getFullYear(), mes.getMonth(), 1));
     const fim = this.formatarData(new Date(mes.getFullYear(), mes.getMonth() + 1, 0));
     this.carregandoLotacao = true;
+    this.canalLotacao.estado.set("carregando");
     this.canalLotacao.atualizar.next();
     this.consultaLotacao = this.agendamentoService.getDiasSemHorarios(inicio, fim, barbeiroId, servicoId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: dias => {
           this.diasSemHorarios = new Set(dias);
+          this.mesConsultado = inicio.slice(0, 7);
           this.carregandoLotacao = false;
+          this.canalLotacao.estado.set("pronto");
+          const selecionada = this.form.get("data")?.value;
+          if (selecionada && this.diasSemHorarios.has(this.formatarData(selecionada))) {
+            // A vaga pode ter acabado desde a escolha anterior.
+            this.consultaHorarios?.unsubscribe();
+            this.horariosDisponiveis = [];
+            this.carregandoHorarios = false;
+            this.form.patchValue({ horario: "" }, { emitEvent: false });
+          }
+          this.form.get("data")?.updateValueAndValidity({ emitEvent: false });
           this.canalLotacao.atualizar.next();
           this.cdr.markForCheck();
         },
         error: () => {
           this.erroLotacao = true;
           this.carregandoLotacao = false;
+          this.canalLotacao.estado.set("erro");
+          this.canalLotacao.atualizar.next();
           this.cdr.markForCheck();
         },
       });
@@ -921,6 +993,7 @@ export class Agendamento {
       this.carregandoCatalogo ||
       this.erroCatalogo ||
       this.form.invalid ||
+      !this.filtroDataFn(this.form.get("data")?.value) ||
       this.carregandoHorarios ||
       !this.horariosDisponiveis.includes(this.form.value.horario)
     ) {
