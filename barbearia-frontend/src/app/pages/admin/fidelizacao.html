@@ -38,6 +38,8 @@
         <input type="search" [ngModel]="busca()" (ngModelChange)="busca.set($event)" placeholder="Nome ou profissional">
       </label>
     </div>
+    <app-fila-cartoes #fila [clientes]="ciclos()" [visiveis]="visiveis()" (iniciada)="fecharCartao()"></app-fila-cartoes>
+    @if (!fila.ativa()) {
     @if (!ciclos().length) {
       <p class="estado">Nenhum cliente com agendamento válido encontrado.</p>
     } @else if (!visiveis().length) {
@@ -54,6 +56,9 @@
         @for (c of visiveis(); track c.id) {
           <article class="cliente" [class.prioritario]="c.acaoHoje">
             <div class="identidade">
+              @if (fila.elegivel(c)) {
+                <label class="selecao-cartao"><input type="checkbox" [checked]="fila.selecionado(c.id)" (change)="fila.alternar(c)" [attr.aria-label]="'Selecionar cartão de ' + c.cliente"> Selecionar cartão</label>
+              }
               <h4>{{ c.cliente }}</h4><p>{{ c.profissional }}</p>
               <span class="status" [class.urgente]="c.acaoHoje" [class.futuro]="c.agendamentoFuturo">{{ rotulo(c) }}</span>
               <span class="tipo">{{ c.frequencia === null ? 'Sem frequência' : 'Frequência de ' + c.frequencia + ' dias' }}</span>
@@ -121,6 +126,7 @@
           </article>
         }
       </div>
+    }
     }
     <p class="nota">A contagem usa a última data agendada em Fortaleza, não a confirmação de comparecimento. Uma nova reserva válida substitui o ciclo anterior. Marcos são datas exatas; não representam avisos acumulados. A aceitação pelo provedor não garante recebimento no celular. O WhatsApp não envia mensagens automaticamente.</p>
   }
