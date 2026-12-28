@@ -22,6 +22,12 @@ Start times follow a 45-minute grid anchored to the opening of each shift (09:00
 
 Professional, service and available time selection with availability calculated from service duration. Responsive interface in light and dark themes.
 
+### Calendar — unavailable dates
+
+Dates with no available slots for the selected professional and service are struck through and cannot be selected. An inline legend guides the customer toward an available date. The screenshot below was captured during automated browser testing using fictional data, without creating real appointments.
+
+<p align="center"><img src="docs/screenshots/calendario-indisponivel-390.png" alt="Mobile booking calendar with unavailable dates struck through and disabled, and an explanatory legend"></p>
+
 **Desktop — dark theme**
 
 <p align="center"><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" alt="Desktop — dark theme"></p>

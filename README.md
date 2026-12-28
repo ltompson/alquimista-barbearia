@@ -23,6 +23,12 @@ Reserva, confirmação, painel individual, responsividade e temas claro e escuro
 
 Escolha de profissional, serviço e horário com disponibilidade calculada conforme a duração do atendimento. Interface responsiva com temas claro e escuro.
 
+### Calendário — dias indisponíveis
+
+Datas sem horários para o profissional e o serviço selecionados aparecem riscadas e não podem ser selecionadas. A legenda orienta o cliente a escolher uma data disponível. A captura abaixo foi gerada no teste automatizado de navegador, com dados fictícios e sem efetuar reservas reais.
+
+<p align="center"><img src="docs/screenshots/calendario-indisponivel-390.png" alt="Calendário de agendamento no celular com datas indisponíveis riscadas e desabilitadas e legenda explicativa"></p>
+
 **Desktop — tema escuro**
 
 <p align="center"><img src="docs/screenshots/agendamento-escuro-desktop-ouro.png" alt="Desktop — tema escuro"></p>
