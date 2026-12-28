@@ -1,3 +1,4 @@
+import { CARTAO_FIDELIDADE_ATIVO } from '../../utils/cartao-fidelidade-config';
 import {
   BloqueioService,
   Bloqueio,
@@ -84,6 +85,7 @@ registerLocaleData(localePt);
   ],
 })
 export class Admin implements OnInit {
+  readonly cartaoAtivo = CARTAO_FIDELIDADE_ATIVO;
   private themeService = inject(ThemeService);
   private destroyRef = inject(DestroyRef);
 
@@ -135,7 +137,7 @@ export class Admin implements OnInit {
     const ids = this.elegiveisLote.filter(a => this.selecionadosLote.has(a.id)).map(a => a.id as number);
     if (!ids.length) return;
     if (!confirm("Confirmar " + ids.length + " atendimento(s) selecionado(s) como realizados e pagos? " +
-      "Cada atendimento confirmado adiciona um carimbo. Cortes gratuitos devem ser registrados individualmente. " +
+      (this.cartaoAtivo ? "Cada atendimento confirmado adiciona um carimbo. Cortes gratuitos devem ser registrados individualmente. " : "") +
       "Verifique os clientes que não compareceram antes de continuar.")) return;
     this.registrandoComparecimento = -1;
     this.loteTotal = ids.length;
@@ -162,7 +164,7 @@ export class Admin implements OnInit {
         this.loteTotal = 0;
         this.loteProcessados = 0;
         this.mensagemAgenda = sucessos + " atendimento(s) confirmado(s)." +
-          (falhas ? " " + falhas + " não confirmado(s). Revise a seleção restante e tente novamente." : " Cartões atualizados.");
+          (falhas ? " " + falhas + " não confirmado(s). Revise a seleção restante e tente novamente." : this.cartaoAtivo ? " Cartões atualizados." : "");
         this.carregarAgendamentos();
         this.cdr.markForCheck();
       }
@@ -179,7 +181,7 @@ export class Admin implements OnInit {
 
   salvarCorrecao(): void {
     const c = this.correcao;
-    if (!c || !this.isAdmin() || this.registrandoComparecimento !== null || c.motivo.trim().length < 10) return;
+    if (!c || !this.isAdmin() || this.registrandoComparecimento !== null || c.motivo.trim().length < 10 || (!this.cartaoAtivo && c.escolha === "RESGATE")) return;
     this.registrandoComparecimento = c.id;
     this.erroAgenda = "";
     this.mensagemAgenda = "";
@@ -188,7 +190,7 @@ export class Admin implements OnInit {
       next: () => {
         this.correcao = null;
         this.registrandoComparecimento = null;
-        this.mensagemAgenda = "Correção registrada e cartão atualizado.";
+        this.mensagemAgenda = this.cartaoAtivo ? "Correção registrada e cartão atualizado." : "Correção registrada.";
         this.carregarAgendamentos();
       },
       error: err => {
@@ -207,17 +209,17 @@ export class Admin implements OnInit {
   }
 
   confirmarComparecimento(ag: any, decisao: Exclude<Comparecimento, "PENDENTE">, resgate = false): void {
-    if (this.registrandoComparecimento !== null || !this.podeConfirmarComparecimento(ag)) return;
+    if (this.registrandoComparecimento !== null || !this.podeConfirmarComparecimento(ag) || (resgate && !this.cartaoAtivo)) return;
     const pergunta = resgate ? "Confirmar que este corte gratuito foi realizado e resgatar a recompensa?"
-      : decisao === "REALIZADO" ? "Confirmar atendimento realizado e adicionar um carimbo?"
-      : "Confirmar que o atendimento NÃO foi realizado? Nenhum carimbo será adicionado.";
+      : decisao === "REALIZADO" ? (this.cartaoAtivo ? "Confirmar atendimento realizado e adicionar um carimbo?" : "Confirmar atendimento realizado?")
+      : (this.cartaoAtivo ? "Confirmar que o atendimento NÃO foi realizado? Nenhum carimbo será adicionado." : "Confirmar que o atendimento NÃO foi realizado?");
     if (!confirm(pergunta + " Correções posteriores exigem administrador e justificativa.")) return;
     this.registrandoComparecimento = ag.id;
     this.mensagemAgenda = "";
     this.agendamentoService.registrarComparecimento(ag.id, decisao, resgate).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.registrandoComparecimento = null;
-        this.mensagemAgenda = resgate ? "Corte gratuito resgatado." : decisao === "REALIZADO" ? "Atendimento confirmado. Cartão atualizado." : "Atendimento não realizado.";
+        this.mensagemAgenda = resgate ? "Corte gratuito resgatado." : decisao === "REALIZADO" ? (this.cartaoAtivo ? "Atendimento confirmado. Cartão atualizado." : "Atendimento confirmado.") : "Atendimento não realizado.";
         this.carregarAgendamentos();
       },
       error: err => {
