@@ -136,6 +136,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
     },{native:width===390});
     await admin.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await admin.goto(origin+'/admin/painel',{waitUntil:'domcontentloaded'});
+    await admin.locator('#alquimista-startup').waitFor({state:'detached',timeout:30000});
     const ag=admin.locator('.agendamentos-list .agendamento-card').first();
     await ag.waitFor({timeout:30000});
     const grupo=ag.getByRole('group',{name:'Confirmar comparecimento'});
@@ -144,7 +145,8 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
     const nao=grupo.getByRole('button',{name:'Não realizado',exact:true});
     assert.equal(await nao.isVisible(),true);
     assert.equal(await ag.getByRole('button',{name:'Reagendar',exact:true}).isVisible(),false);
-    await grupo.scrollIntoViewIfNeeded();
+    await ag.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await admin.waitForFunction(()=>{const el=document.querySelector('.agendamentos-list .agendamento-card');const r=el?.getBoundingClientRect();if(!r)return false;const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===el||el.contains(hit);});
     assert.ok(await ag.evaluate(el=>{
       const r=el.getBoundingClientRect();
       return r.left>=-1 && r.right<=innerWidth+1 && el.scrollWidth<=el.clientWidth+2 &&
