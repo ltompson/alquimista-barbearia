@@ -38,8 +38,10 @@
         <input type="search" [ngModel]="busca()" (ngModelChange)="busca.set($event)" placeholder="Nome ou profissional">
       </label>
     </div>
-    <app-fila-cartoes #fila [clientes]="ciclos()" [visiveis]="visiveis()" (iniciada)="fecharCartao()"></app-fila-cartoes>
-    @if (!fila.ativa()) {
+    @if (cartaoAtivo) {
+      <app-fila-cartoes [clientes]="ciclos()" [visiveis]="visiveis()" (iniciada)="fecharCartao()"></app-fila-cartoes>
+    }
+    @if (!fila()?.ativa()) {
     @if (!ciclos().length) {
       <p class="estado">Nenhum cliente com agendamento válido encontrado.</p>
     } @else if (!visiveis().length) {
@@ -56,8 +58,8 @@
         @for (c of visiveis(); track c.id) {
           <article class="cliente" [class.prioritario]="c.acaoHoje">
             <div class="identidade">
-              @if (fila.elegivel(c)) {
-                <label class="selecao-cartao"><input type="checkbox" [checked]="fila.selecionado(c.id)" (change)="fila.alternar(c)" [attr.aria-label]="'Selecionar cartão de ' + c.cliente"> Selecionar cartão</label>
+              @if (cartaoAtivo && fila()?.elegivel(c)) {
+                <label class="selecao-cartao"><input type="checkbox" [checked]="fila()?.selecionado(c.id) ?? false" (change)="fila()?.alternar(c)" [attr.aria-label]="'Selecionar cartão de ' + c.cliente"> Selecionar cartão</label>
               }
               <h4>{{ c.cliente }}</h4><p>{{ c.profissional }}</p>
               <span class="status" [class.urgente]="c.acaoHoje" [class.futuro]="c.agendamentoFuturo">{{ rotulo(c) }}</span>
@@ -82,7 +84,7 @@
               @if (c.ultimoAviso) { <small>Último aviso aceito: {{ data(c.ultimoAviso) }}</small> }
             </div>
             <div class="contato-acoes">
-              <button type="button" class="cartao-acao" [attr.aria-expanded]="cartaoId() === c.id" (click)="abrirCartao(c)">{{ cartaoId() === c.id ? 'Fechar cartão' : 'Cartão fidelidade' }}</button>
+              @if (cartaoAtivo) { <button type="button" class="cartao-acao" [attr.aria-expanded]="cartaoId() === c.id" (click)="abrirCartao(c)">{{ cartaoId() === c.id ? 'Fechar cartão' : 'Cartão fidelidade' }}</button> }
               @if (linkContato(c); as link) {
                 <a class="whatsapp" [href]="link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" [attr.aria-label]="'Abrir WhatsApp de ' + c.cliente + ' (nova aba)'">{{ c.acaoHoje ? 'Contatar' : 'WhatsApp' }}</a>
               } @else { <span class="sem-contato">Telefone indisponível</span> }
@@ -90,7 +92,7 @@
                 <button type="button" class="contato-registro" [attr.aria-pressed]="contatoRegistrado(c)" (click)="alternarContato(c)">{{ contatoRegistrado(c) ? 'Contatado · Desfazer' : 'Marcar como contatado' }}</button>
               }
             </div>
-            @if (cartaoId() === c.id) {
+            @if (cartaoAtivo && cartaoId() === c.id) {
               <section class="cartao-area" aria-label="Cartão do cliente">
                 @if (cartaoCarregando()) { <p role="status" class="nota">Carregando cartão…</p> }
                 @if (erroCartao()) { <p role="alert" class="nota">{{ erroCartao() }}</p> }
