@@ -76,7 +76,7 @@ registerLocaleData(localePt);
     Conta,
   ],
   templateUrl: "./admin.html",
-  styleUrls: ["./admin.css", "./admin-operacional.css"],
+  styleUrls: ["./admin.css", "./admin-operacional.css", "./admin-lote.css"],
   changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     { provide: LOCALE_ID, useValue: "pt-BR" },

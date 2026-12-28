@@ -1,0 +1,14 @@
+/* Confirmação de comparecimento em lote, somente para os atendimentos elegíveis da data. */
+.agenda-lote{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 15px;background:var(--card-bg);border:1px solid var(--card-borda);border-radius:12px;padding:12px 14px;margin-bottom:12px;min-width:0}
+.agenda-lote-controle{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;min-width:0}
+.agenda-lote-checkbox{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--texto);font-size:.82rem;font-weight:600;overflow-wrap:anywhere}
+.agenda-lote-checkbox input{width:20px;height:20px;flex:none;accent-color:#278758;margin:0;cursor:pointer}
+.agenda-lote-checkbox input:focus-visible{outline:2px solid var(--dourado);outline-offset:3px}
+.agenda-lote-checkbox:has(input:disabled){opacity:.55;cursor:not-allowed}
+.agenda-lote-contagem,.agenda-lote-nota{font-size:.76rem;color:var(--texto-sec);line-height:1.45}
+.agenda-lote-nota{grid-column:1/-1;margin:0}
+.agenda-lote-confirmar{min-height:44px;background:#17633f;border:1px solid #278758;color:#fff;border-radius:8px;font-weight:700;letter-spacing:0;padding:8px 14px}
+.agenda-lote-confirmar:disabled{opacity:.5;cursor:not-allowed}
+.ag-checkbox-item{min-height:34px;font-size:.75rem;margin-top:3px}
+.agendamentos-list .agendamento-card.ag-selecionado{border-color:#278758;box-shadow:inset 3px 0 #278758}
+@container(max-width:490px){.agenda-lote{grid-template-columns:minmax(0,1fr)}.agenda-lote-confirmar{width:100%}.ag-checkbox-item{min-height:44px}}
