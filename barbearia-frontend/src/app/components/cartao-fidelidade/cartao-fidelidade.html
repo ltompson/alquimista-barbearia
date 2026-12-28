@@ -5,9 +5,9 @@
   </div>
   <div class="carimbos" role="group" aria-label="Carimbos do ciclo">
     @for (n of posicoes; track n) {
-      <div class="carimbo" [class.concluido]="n <= progresso" [class.recompensa]="n === 10"
-           [attr.aria-label]="n === 10 ? 'Décimo corte grátis' : 'Carimbo ' + n + (n <= progresso ? ' concluído' : cartao ? ' por conquistar' : ' não consultado')">
-        @if (n === 10) { <strong aria-hidden="true">10</strong><small aria-hidden="true">GRÁTIS</small> }
+      <div class="carimbo" [class.concluido]="n <= progresso" [class.recompensa]="n === 11"
+           [attr.aria-label]="n === 11 ? 'Décimo primeiro corte grátis' : 'Carimbo ' + n + (n <= progresso ? ' concluído' : cartao ? ' por conquistar' : ' não consultado')">
+        @if (n === 11) { <strong aria-hidden="true">11</strong><small aria-hidden="true">GRÁTIS</small> }
         @else {
           <span class="numero" aria-hidden="true">{{ n < 10 ? '0' + n : n }}</span>
           @if (n <= progresso) { <span class="marca-concluida" aria-hidden="true">✓</span> }
@@ -15,15 +15,15 @@
       </div>
     }
   </div>
-  <p class="regra">A cada 9 cortes, o 10º é por nossa conta.</p>
+  <p class="regra">A cada 10 cortes, o 11º é por nossa conta.</p>
   <div class="nome-cliente"><strong>Nome:</strong><span>{{ nomeCliente || 'Cliente Alquimista' }}</span></div>
 </section>
 <section class="cartao-detalhes" aria-label="Progresso e histórico da fidelidade" [attr.aria-busy]="carregando">
   @if (carregando) {
     <p class="nota-cartao" role="status">Atualizando seu progresso…</p>
   } @else if (cartao) {
-    <p class="contagem"><strong>{{ progresso }} de 9</strong> atendimentos realizados no ciclo</p>
-    <div class="barra" role="progressbar" aria-label="Progresso da fidelidade" [attr.aria-valuenow]="progresso" aria-valuemin="0" aria-valuemax="9"><div [style.width.%]="progresso / 9 * 100"></div></div>
+    <p class="contagem"><strong>{{ progresso }} de 10</strong> atendimentos realizados no ciclo</p>
+    <div class="barra" role="progressbar" aria-label="Progresso da fidelidade" [attr.aria-valuenow]="progresso" aria-valuemin="0" aria-valuemax="10"><div [style.width.%]="progresso / 10 * 100"></div></div>
     @if (cartao.recompensasDisponiveis > 0) {
       <p class="incentivo">Você tem {{ cartao.recompensasDisponiveis }} {{ cartao.recompensasDisponiveis === 1 ? 'corte gratuito disponível!' : 'cortes gratuitos disponíveis!' }}</p>
     } @else {

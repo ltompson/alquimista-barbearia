@@ -584,6 +584,23 @@
               ><strong>{{ agendamentosFiltrados.length }}</strong>
             </div>
           </div>
+          @if (!carregando && !erroAgenda && elegiveisLote.length > 0) {
+            <section class="agenda-lote" aria-label="Confirmação em lote">
+              <div class="agenda-lote-controle">
+                <label class="agenda-lote-checkbox">
+                  <input type="checkbox" [checked]="quantidadeSelecionadaLote === elegiveisLote.length"
+                    [indeterminate]="quantidadeSelecionadaLote > 0 && quantidadeSelecionadaLote < elegiveisLote.length"
+                    [disabled]="!podeSelecionarLote" (change)="selecionarTodosLote($any($event.target).checked)">
+                  <span>Selecionar todos os elegíveis</span>
+                </label>
+                <span class="agenda-lote-contagem">{{ quantidadeSelecionadaLote }} de {{ elegiveisLote.length }} selecionados</span>
+              </div>
+              <button type="button" class="btn-acao btn-realizado agenda-lote-confirmar" (click)="confirmarSelecionadosLote()"
+                [disabled]="!podeSelecionarLote || quantidadeSelecionadaLote === 0">Confirmar selecionados</button>
+              @if (loteTotal) { <p class="agenda-lote-nota" role="status">Confirmando {{ loteProcessados }} de {{ loteTotal }}…</p> }
+              @else { <p class="agenda-lote-nota">Somente atendimentos encerrados e pendentes. Desmarque faltas e confirme cortes gratuitos individualmente.</p> }
+            </section>
+          }
           <p *ngIf="carregando" class="empty-msg">Carregando agenda…</p>
           <p
             *ngIf="!carregando && !erroAgenda && agendamentosFiltrados.length === 0"
@@ -600,6 +617,7 @@
             <div
               *ngFor="let ag of agendamentosFiltrados"
               class="agendamento-card"
+              [class.ag-selecionado]="selecionadosLote.has(ag.id)"
             >
               <div class="ag-horario-badge">
                 {{ ag.dataHora | date:'HH:mm' }}
@@ -609,6 +627,14 @@
                 <p class="ag-detalhe">
                   {{ ag.servico?.nome }} · {{ ag.barbeiro?.nome }}
                 </p>
+                @if (podeConfirmarComparecimento(ag)) {
+                  <label class="agenda-lote-checkbox ag-checkbox-item">
+                    <input type="checkbox" [checked]="selecionadosLote.has(ag.id)" [disabled]="!podeSelecionarLote"
+                      [attr.aria-label]="'Selecionar atendimento de ' + ag.cliente?.nome + ' às ' + (ag.dataHora | date:'HH:mm')"
+                      (change)="alternarSelecaoLote(ag, $any($event.target).checked)">
+                    <span>Selecionar</span>
+                  </label>
+                }
               </div>
               <div class="ag-contato-cliente">
                 <p class="ag-telefone">
@@ -657,8 +683,8 @@
                       @if (podeConfirmarComparecimento(ag)) {
                         <button type="button" class="btn-acao btn-reagendar" [disabled]="registrandoComparecimento !== null" (click)="confirmarComparecimento(ag, 'REALIZADO', true)">Resgatar corte grátis</button>
                       }
-                      <button type="button" class="btn-acao btn-reagendar" (click)="reagendar(ag)" [disabled]="cancelandoId !== null || enviandoReagendamento">Reagendar</button>
-                      <button type="button" class="btn-acao btn-cancelar-ag" (click)="cancelar(ag.id)" [disabled]="cancelandoId !== null || enviandoReagendamento">Cancelar reserva</button>
+                      <button type="button" class="btn-acao btn-reagendar" (click)="reagendar(ag)" [disabled]="cancelandoId !== null || enviandoReagendamento || loteTotal > 0">Reagendar</button>
+                      <button type="button" class="btn-acao btn-cancelar-ag" (click)="cancelar(ag.id)" [disabled]="cancelandoId !== null || enviandoReagendamento || loteTotal > 0">Cancelar reserva</button>
                     </div>
                   </details>
                 }

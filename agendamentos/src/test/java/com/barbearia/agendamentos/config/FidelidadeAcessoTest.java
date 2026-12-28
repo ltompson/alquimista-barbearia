@@ -43,7 +43,7 @@ class FidelidadeAcessoTest {
 
     @Test void consultaPublicaUsaTokenNoCorpoSemCache() throws Exception {
         String token = "a".repeat(43);
-        when(fidelidade.consultar(token,null)).thenReturn(new CartaoFidelidadeDTO(0,0,0,9,List.of()));
+        when(fidelidade.consultar(token,null)).thenReturn(new CartaoFidelidadeDTO(0,0,0,10,List.of()));
         mvc.perform(post("/api/fidelidade/cartao").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"token\":\"" + token + "\"}"))
                 .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"))

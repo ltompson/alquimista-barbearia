@@ -93,20 +93,24 @@
                   <app-cartao-fidelidade [cartao]="dados" [nomeCliente]="c.cliente"></app-cartao-fidelidade>
                   @if (c.whatsapp) {
                     <div class="envio-cartao" role="group" aria-label="Enviar cartão ao cliente">
-                      <button type="button" class="contato-registro" (click)="prepararEnvio(c)" [disabled]="cartaoCarregando() || gerandoImagem() || compartilhandoImagem()">{{ linkCartao() ? 'Atualizar cartão para envio' : 'Preparar cartão para WhatsApp' }}</button>
+                      <button type="button" class="contato-registro" (click)="prepararEnvio(c)" [disabled]="cartaoCarregando() || gerandoImagem() || compartilhandoImagem() || copiandoImagem()">{{ linkCartao() ? 'Atualizar cartão para envio' : 'Preparar cartão para WhatsApp' }}</button>
                       @if (linkCartao(); as link) {
                         @if (gerandoImagem()) { <p class="nota" role="status">Gerando imagem do cartão…</p> }
                         @if (imagemCartao()) {
+                          @if (podeCopiarImagem()) {
+                            <button type="button" class="whatsapp" (click)="copiarImagemEAbrirWhatsApp(c)" [disabled]="copiandoImagem() || compartilhandoImagem()">{{ copiandoImagem() ? 'Copiando imagem…' : 'Copiar imagem e abrir WhatsApp' }}</button>
+                            <p class="nota">A conversa de {{ c.cliente }} abre diretamente. Cole a imagem (Ctrl+V ou Colar) e confirme o envio.</p>
+                          }
                           @if (podeCompartilharImagem()) {
-                            <button type="button" class="whatsapp" (click)="compartilharImagem(c)" [disabled]="compartilhandoImagem()">Compartilhar imagem e mensagem</button>
+                            <button type="button" class="whatsapp" [class.envio-secundario]="podeCopiarImagem()" (click)="compartilharImagem(c)" [disabled]="compartilhandoImagem() || copiandoImagem()">Compartilhar imagem e mensagem</button>
                             <p class="nota">Escolha WhatsApp no menu do celular e confirme o contato de {{ c.cliente }}.</p>
                           }
-                          <button type="button" class="contato-registro" (click)="baixarImagem(c)">Baixar imagem (PNG)</button>
+                          <button type="button" class="contato-registro" (click)="baixarImagem(c)" [disabled]="copiandoImagem()">Baixar imagem (PNG)</button>
                         } @else if (!gerandoImagem()) {
                           <button type="button" class="contato-registro" (click)="prepararImagem(c, dados)">Tentar gerar imagem novamente</button>
                         }
-                        <a class="whatsapp" [class.envio-secundario]="podeCompartilharImagem()" [href]="link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir conversa no WhatsApp</a>
-                        <p class="nota">No computador, baixe o PNG e anexe à conversa. O link privado vale 90 dias; a imagem é uma cópia do progresso atual.</p>
+                        <a class="whatsapp" [class.envio-secundario]="podeCompartilharImagem() || podeCopiarImagem()" [href]="link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir conversa no WhatsApp</a>
+                        <p class="nota">Se não conseguir colar, baixe o PNG e anexe à conversa. O link privado vale 90 dias; a imagem é uma cópia do progresso atual.</p>
                         @if (avisoImagem()) { <p class="nota" role="status">{{ avisoImagem() }}</p> }
                       }
                     </div>
