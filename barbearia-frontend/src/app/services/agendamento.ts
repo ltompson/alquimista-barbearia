@@ -114,6 +114,12 @@ export class AgendamentoService {
     });
   }
 
+  getDiasSemHorarios(inicio: string, fim: string, barbeiroId: number, servicoId: number): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/dias-sem-horarios`, {
+      params: { inicio, fim, barbeiroId, servicoId }
+    });
+  }
+
   getDiasBloqueados(barbeiroId: number): Observable<string[]> {
     return this.http.get<string[]>(`${this.apiUrl}/dias-bloqueados`, { params: { barbeiroId } });
   }

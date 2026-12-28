@@ -300,6 +300,89 @@
         }
       }
     },
+    "/api/agendamentos/dias-sem-horarios": {
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Consultar dias sem horários",
+        "description": "Público. Intervalo inclusivo de até 31 dias. Retorna apenas datas sem horários para o serviço e profissional selecionados; datas passadas são ignoradas. Sem dados pessoais.",
+        "operationId": "get_api_agendamentos_dias_sem_horarios",
+        "security": [],
+        "parameters": [
+          {
+            "name": "inicio",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "fim",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "barbeiroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "servicoId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2027-01-05"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha de validação, acesso, conflito, limite de requisições ou indisponibilidade; autenticação pode retornar texto ou corpo vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/agendamentos/dia-disponivel": {
       "get": {
         "tags": [

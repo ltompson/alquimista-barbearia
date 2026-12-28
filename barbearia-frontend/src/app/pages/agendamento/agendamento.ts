@@ -4,6 +4,8 @@ import { linkConfirmacaoWhatsApp, mensagemComprovante } from "./confirmacao-util
 import { dataLocalISO } from "../../utils/datas";
 import {
   Component,
+  Injectable,
+  OnInit,
   inject,
   ChangeDetectorRef,
   ViewChild,
@@ -23,7 +25,7 @@ import {
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatSelectModule } from "@angular/material/select";
-import { MatDatepickerModule } from "@angular/material/datepicker";
+import { MatDatepickerModule, MatCalendar, MatCalendarCellClassFunction } from "@angular/material/datepicker";
 import { MatNativeDateModule, MAT_DATE_LOCALE } from "@angular/material/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
@@ -38,7 +40,7 @@ import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 import { DiaDisponivelService } from "../../services/dia-disponivel.service";
 import { ServicoService, Servico } from "../../services/servico.service";
 import { BarbeiroService, Barbeiro } from "../../services/barbeiro.service";
-import { forkJoin, Subscription } from "rxjs";
+import { forkJoin, Subscription, Subject, startWith, map, distinctUntilChanged } from "rxjs";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { DestroyRef } from "@angular/core";
 
@@ -49,6 +51,37 @@ type ReservaLocal = {
   horario: string;
   duracaoMinutos: number;
 };
+
+// Canal restrito à instância do formulário (inclusive o calendário no overlay).
+@Injectable()
+class CalendarioLotacao {
+  readonly mes = new Subject<Date>();
+  readonly atualizar = new Subject<void>();
+}
+
+@Component({
+  selector: 'app-calendario-lotacao-header',
+  imports: [MatDatepickerModule],
+  template: '<mat-calendar-header></mat-calendar-header>',
+})
+export class CalendarioLotacaoHeader implements OnInit {
+  private readonly calendario = inject<MatCalendar<Date>>(MatCalendar);
+  private readonly canal = inject(CalendarioLotacao);
+  private readonly destroyRef = inject(DestroyRef);
+
+  ngOnInit() {
+    this.calendario.stateChanges.pipe(
+      startWith(undefined),
+      map(() => this.calendario.activeDate),
+      distinctUntilChanged((a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(data => queueMicrotask(() => {
+      if (!this.destroyRef.destroyed) this.canal.mes.next(data);
+    }));
+    this.canal.atualizar.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.calendario.updateTodaysDate());
+  }
+}
 
 @Component({
   selector: "app-agendamento",
@@ -70,7 +103,7 @@ type ReservaLocal = {
   templateUrl: "./agendamento.html",
   styleUrls: ["./agendamento.css", "./agendamento-jornada.css"],
   changeDetection: ChangeDetectionStrategy.Eager,
-  providers: [{ provide: MAT_DATE_LOCALE, useValue: "pt-BR" }],
+  providers: [CalendarioLotacao, { provide: MAT_DATE_LOCALE, useValue: "pt-BR" }],
 })
 export class Agendamento {
   form: FormGroup;
@@ -81,6 +114,16 @@ export class Agendamento {
   horariosDisponiveis: string[] = [];
   diasExcecao: Set<string> = new Set();
   diasBloqueados: Set<string> = new Set();
+  readonly cabecalhoCalendario = CalendarioLotacaoHeader;
+  private readonly canalLotacao = inject(CalendarioLotacao);
+  private consultaLotacao?: Subscription;
+  private diasSemHorarios = new Set<string>();
+  carregandoLotacao = false;
+  erroLotacao = false;
+  readonly classeLotacao: MatCalendarCellClassFunction<Date> = (data, view) =>
+    view === 'month' && this.filtroDataFn(data) && this.diasSemHorarios.has(this.formatarData(data))
+      ? 'dia-sem-horarios' : '';
+
   filtroDataFn: (data: Date | null) => boolean = () => true;
   servicos: Servico[] = [];
   barbeiros: Barbeiro[] = [];
@@ -408,7 +451,7 @@ export class Agendamento {
     if (!this.filtroDataFn(this.form.get("data")?.value))
       return "Esta data não está disponível. Escolha outra.";
     if (!this.horariosDisponiveis.length)
-      return "Nenhum horário disponível nesta data. Escolha outra data.";
+      return "Agenda sem horários para este serviço e profissional nesta data. Escolha outro dia.";
     return this.form.get("horario")?.value
       ? "Horário selecionado."
       : "Selecione um dos horários disponíveis.";
@@ -664,6 +707,8 @@ export class Agendamento {
     });
     this.carregarCatalogo();
     this.atualizarFiltroData();
+    this.canalLotacao.mes.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(mes => this.consultarLotacao(mes));
 
     this.form
       .get("barbeiroId")
@@ -672,6 +717,7 @@ export class Agendamento {
         if (!this.catalogoProfissional.some(s => s.id === this.form.get("servicoId")?.value))
           this.form.patchValue({ servicoId: "" }, { emitEvent: false });
         this.catalogoExpandido = false;
+        this.limparLotacao();
         this.consultaCalendario?.unsubscribe();
         this.diasExcecao.clear();
         this.diasBloqueados.clear();
@@ -713,7 +759,7 @@ export class Agendamento {
     this.form
       .get("servicoId")
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.onDataOuBarbeiroChange());
+      .subscribe(() => { this.limparLotacao(); this.onDataOuBarbeiroChange(); });
     this.form
       .get("data")
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
@@ -788,6 +834,38 @@ export class Agendamento {
         return false;
       return data.getDay() !== 0 || this.diasExcecao.has(dataISO);
     };
+  }
+
+  limparLotacao() {
+    this.consultaLotacao?.unsubscribe();
+    this.diasSemHorarios.clear();
+    this.carregandoLotacao = false;
+    this.erroLotacao = false;
+  }
+
+  consultarLotacao(mes: Date) {
+    this.limparLotacao();
+    const { barbeiroId, servicoId } = this.form.getRawValue();
+    if (!barbeiroId || !servicoId || !this.servicoSelecionado) return;
+    const inicio = this.formatarData(new Date(mes.getFullYear(), mes.getMonth(), 1));
+    const fim = this.formatarData(new Date(mes.getFullYear(), mes.getMonth() + 1, 0));
+    this.carregandoLotacao = true;
+    this.canalLotacao.atualizar.next();
+    this.consultaLotacao = this.agendamentoService.getDiasSemHorarios(inicio, fim, barbeiroId, servicoId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: dias => {
+          this.diasSemHorarios = new Set(dias);
+          this.carregandoLotacao = false;
+          this.canalLotacao.atualizar.next();
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.erroLotacao = true;
+          this.carregandoLotacao = false;
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   onDataOuBarbeiroChange() {

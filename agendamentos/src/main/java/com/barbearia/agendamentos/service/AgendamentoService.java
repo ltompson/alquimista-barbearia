@@ -197,49 +197,56 @@ public class AgendamentoService {
         int duracaoMinutos =
                 validarServicoEObterDuracaoAgendamento(servico);
 
-        List<DiaDisponivel> liberacoes =
-                diaDisponivelRepository.findByDataAndBarbeiroId(
-                        data,
-                        barbeiroId
-                );
+        return calcularHorarios(data, duracaoMinutos,
+                diaDisponivelRepository.findByDataAndBarbeiroId(data, barbeiroId),
+                agendamentoRepository.findByBarbeiroIdAndDataHoraGreaterThanEqualAndDataHoraLessThanAndStatusNot(
+                        barbeiroId, data.atStartOfDay(), data.plusDays(1).atStartOfDay(), "CANCELADO"),
+                bloqueioRepository.findByDataAndBarbeiroId(data, barbeiroId), LocalDateTime.now());
+    }
 
-        boolean diaInteiroLiberado = liberacoes.stream()
-                .anyMatch(d -> d.getHorario() == null);
-
-        Set<LocalTime> horariosLiberados = liberacoes.stream()
-                .map(DiaDisponivel::getHorario)
-                .filter(h -> h != null)
-                .collect(Collectors.toSet());
-
-        if (!ExpedienteSemanal.possuiExpediente(data)
-                && !diaInteiroLiberado && horariosLiberados.isEmpty()) {
-            return List.of();
+    /** Consulta limitada a um mês, com três consultas por intervalo, sem N+1 por dia. */
+    @Transactional(readOnly = true)
+    public List<LocalDate> getDiasSemHorarios(LocalDate inicio, LocalDate fim,
+            Long barbeiroId, Long servicoId) {
+        if (inicio == null || fim == null || fim.isBefore(inicio)
+                || java.time.temporal.ChronoUnit.DAYS.between(inicio, fim) > 30) {
+            throw new IllegalArgumentException("Consulte um intervalo de até 31 dias.");
         }
+        validarBarbeiroAtivo(barbeiroId);
+        if (servicoId == null || servicoId <= 0) throw new IllegalArgumentException("Serviço inválido.");
+        Servico servico = servicoService.buscarPorId(servicoId);
+        ServicoService.validarOferta(servico, barbeiroId);
+        int duracao = validarServicoEObterDuracaoAgendamento(servico);
+        LocalDateTime agora = LocalDateTime.now();
+        LocalDate primeiro = inicio.isBefore(agora.toLocalDate()) ? agora.toLocalDate() : inicio;
+        if (fim.isBefore(primeiro)) return List.of();
+        var liberacoes = diaDisponivelRepository.findByBarbeiroIdAndDataBetween(barbeiroId, primeiro, fim)
+                .stream().collect(Collectors.groupingBy(DiaDisponivel::getData));
+        var bloqueios = bloqueioRepository.findByBarbeiroIdAndDataBetween(barbeiroId, primeiro, fim)
+                .stream().collect(Collectors.groupingBy(Bloqueio::getData));
+        var reservas = agendamentoRepository
+                .findByBarbeiroIdAndDataHoraGreaterThanEqualAndDataHoraLessThanAndStatusNot(
+                        barbeiroId, primeiro.atStartOfDay(), fim.plusDays(1).atStartOfDay(), "CANCELADO")
+                .stream().collect(Collectors.groupingBy(a -> a.getDataHora().toLocalDate()));
+        return primeiro.datesUntil(fim.plusDays(1))
+                .filter(d -> calcularHorarios(d, duracao, liberacoes.getOrDefault(d, List.of()),
+                        reservas.getOrDefault(d, List.of()), bloqueios.getOrDefault(d, List.of()), agora).isEmpty())
+                .toList();
+    }
 
-        LocalDateTime inicioDia = data.atStartOfDay();
-        LocalDateTime fimDia = data.plusDays(1).atStartOfDay();
-
-        List<Agendamento> agendamentosDoDia =
-                agendamentoRepository
-                        .findByBarbeiroIdAndDataHoraGreaterThanEqualAndDataHoraLessThanAndStatusNot(
-                                barbeiroId,
-                                inicioDia,
-                                fimDia,
-                                "CANCELADO"
-                        );
-
-        List<Bloqueio> bloqueiosDoDia =
-                bloqueioRepository.findByDataAndBarbeiroId(
-                        data,
-                        barbeiroId
-                );
+    private List<LocalTime> calcularHorarios(LocalDate data, int duracaoMinutos,
+            List<DiaDisponivel> liberacoes, List<Agendamento> agendamentosDoDia,
+            List<Bloqueio> bloqueiosDoDia, LocalDateTime agora) {
+        boolean diaInteiroLiberado = liberacoes.stream().anyMatch(d -> d.getHorario() == null);
+        Set<LocalTime> horariosLiberados = liberacoes.stream().map(DiaDisponivel::getHorario)
+                .filter(h -> h != null).collect(Collectors.toSet());
 
         if (bloqueiosDoDia.stream()
                 .anyMatch(b -> b.getHorario() == null)) {
             return List.of();
         }
 
-        return gerarSlots(duracaoMinutos).stream()
+        return gerarSlots(data, duracaoMinutos, diaInteiroLiberado, horariosLiberados).stream()
                 .filter(slot ->
                         ExpedienteSemanal.contem(data, slot, duracaoMinutos)
                                 || diaInteiroLiberado
@@ -255,7 +262,7 @@ public class AgendamentoService {
                     LocalDateTime fim =
                             inicio.plusMinutes(duracaoMinutos);
 
-                    return !inicio.isBefore(LocalDateTime.now())
+                    return !inicio.isBefore(agora)
                             && !possuiConflitoAgendamento(
                                     inicio,
                                     fim,
