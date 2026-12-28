@@ -87,11 +87,11 @@ describe('Reagendamento administrativo', () => {
     const abrirCartao = painel.querySelector('.cartao-acao') as HTMLButtonElement;
     abrirCartao.click(); fixture.detectChanges();
     http.expectOne(api + '/fidelidade/atendimentos/3/cartao').flush({
-      carimbos: 6, faltam: 3, recompensasDisponiveis: 0, totalRealizados: 6,
+      carimbos: 6, faltam: 4, recompensasDisponiveis: 0, totalRealizados: 6,
       ultimosServicos: [{nome: 'Corte QA', data: dia(-25), gratuito: false}]
     });
     fixture.detectChanges();
-    expect(painel.querySelector('app-cartao-fidelidade').textContent).toContain('6 de 9');
+    expect(painel.querySelector('app-cartao-fidelidade').textContent).toContain('6 de 10');
     expect(painel.querySelector('app-cartao-fidelidade').textContent).toContain('Corte QA');
     abrirCartao.click(); fixture.detectChanges();
     expect(painel.querySelector('app-cartao-fidelidade')).toBeNull();

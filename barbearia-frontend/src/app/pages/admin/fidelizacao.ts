@@ -31,6 +31,7 @@ export class Fidelizacao implements OnInit {
   gerandoImagem = signal(false);
   avisoImagem = signal('');
   compartilhandoImagem = signal(false);
+  copiandoImagem = signal(false);
   private versaoCartao = 0;
 
   private limparImagem(): void {
@@ -38,6 +39,7 @@ export class Fidelizacao implements OnInit {
     this.gerandoImagem.set(false);
     this.avisoImagem.set('');
     this.compartilhandoImagem.set(false);
+    this.copiandoImagem.set(false);
   }
 
   async prepararImagem(c: ClientePainel, dados: CartaoFidelidade): Promise<void> {
@@ -55,6 +57,41 @@ export class Fidelizacao implements OnInit {
     }
   }
 
+  podeCopiarImagem(): boolean {
+    try {
+      return !!this.imagemCartao() && typeof ClipboardItem !== 'undefined' &&
+        typeof navigator.clipboard?.write === 'function' &&
+        (typeof ClipboardItem.supports !== 'function' || ClipboardItem.supports('image/png'));
+    } catch { return false; }
+  }
+
+  async copiarImagemEAbrirWhatsApp(c: ClientePainel): Promise<void> {
+    const arquivo = this.imagemCartao(), link = this.linkCartao();
+    if (this.cartaoId() !== c.id || !arquivo || !link || !c.whatsapp ||
+        this.copiandoImagem() || this.compartilhandoImagem() || !this.podeCopiarImagem()) return;
+    const destino = new URL(link);
+    if (destino.origin !== 'https://wa.me' || !/^\/55\d{10,11}$/.test(destino.pathname)
+        || destino.pathname !== new URL(c.whatsapp).pathname) return;
+    const versao = this.versaoCartao;
+    this.copiandoImagem.set(true);
+    this.avisoImagem.set('');
+    try {
+      // A escrita começa no gesto original. Navegação na mesma aba evita pop-ups bloqueados.
+      await navigator.clipboard.write([new ClipboardItem({'image/png': arquivo})]);
+      if (!this.destroyRef.destroyed && versao === this.versaoCartao && this.cartaoId() === c.id &&
+          this.linkCartao() === link && this.visiveis().some(item => item.id === c.id)) {
+        this.avisoImagem.set('Imagem copiada. Cole no WhatsApp e confirme o envio.');
+        location.assign(destino.href);
+      }
+    } catch {
+      if (!this.destroyRef.destroyed && versao === this.versaoCartao) {
+        this.avisoImagem.set('Não foi possível copiar a imagem. Baixe o PNG e anexe à conversa, ou use o compartilhamento.');
+      }
+    } finally {
+      if (!this.destroyRef.destroyed && versao === this.versaoCartao) this.copiandoImagem.set(false);
+    }
+  }
+
   podeCompartilharImagem(): boolean {
     const arquivo = this.imagemCartao();
     try { return !!arquivo && typeof navigator.share === 'function' && !!navigator.canShare?.({files: [arquivo]}); }
@@ -63,7 +100,7 @@ export class Fidelizacao implements OnInit {
 
   async compartilharImagem(c: ClientePainel): Promise<void> {
     const arquivo = this.imagemCartao(), link = this.linkCartao();
-    if (this.cartaoId() !== c.id || !arquivo || !link || this.compartilhandoImagem() || !this.podeCompartilharImagem()) return;
+    if (this.cartaoId() !== c.id || !arquivo || !link || this.compartilhandoImagem() || this.copiandoImagem() || !this.podeCompartilharImagem()) return;
     const versao = this.versaoCartao;
     this.compartilhandoImagem.set(true);
     this.avisoImagem.set('');
@@ -114,7 +151,7 @@ export class Fidelizacao implements OnInit {
   }
 
   prepararEnvio(c: ClientePainel): void {
-    if (this.cartaoId() !== c.id || this.cartaoCarregando() || this.gerandoImagem() || this.compartilhandoImagem() || !c.whatsapp) return;
+    if (this.cartaoId() !== c.id || this.cartaoCarregando() || this.gerandoImagem() || this.compartilhandoImagem() || this.copiandoImagem() || !c.whatsapp) return;
     const url = new URL(c.whatsapp);
     if (url.origin !== 'https://wa.me' || !/^\/55\d{10,11}$/.test(url.pathname)) return;
     if (!confirm("O cliente autorizou o contato? Gerar um novo link privado invalida o link anterior.")) return;
@@ -130,7 +167,7 @@ export class Fidelizacao implements OnInit {
         const nome = c.cliente.trim().split(/\s+/)[0] || 'cliente';
         const progresso = cartao.recompensasDisponiveis > 0
           ? 'Você já tem corte gratuito disponível!'
-          : 'Você tem ' + cartao.carimbos + ' de 9 carimbos. Faltam ' + cartao.faltam + ' para ganhar seu corte gratuito.';
+          : 'Você tem ' + cartao.carimbos + ' de 10 carimbos. Faltam ' + cartao.faltam + ' para ganhar seu corte gratuito.';
         url.searchParams.set('text', 'Olá, ' + nome + '! 💈 Seu cartão fidelidade da Alquimista Barbearia foi atualizado. ' +
           progresso + '\nVeja seu cartão privado: ' + location.origin + '/#cartao=' + encodeURIComponent(token) +
           '\nAlquimista Barbearia — Estilo em cada detalhe.');

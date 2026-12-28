@@ -34,7 +34,7 @@ import { ThemeService } from "../../services/theme.service";
 import { AuthService } from "../../services/auth.service";
 import { DiaDisponivelService } from "../../services/dia-disponivel.service";
 import { MatIconModule } from "@angular/material/icon";
-import { forkJoin, Subscription } from "rxjs";
+import { forkJoin, Subscription, from, concatMap, map, catchError, of } from "rxjs";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 import { ServicoService, Servico } from "../../services/servico.service";
@@ -76,7 +76,7 @@ registerLocaleData(localePt);
     Conta,
   ],
   templateUrl: "./admin.html",
-  styleUrls: ["./admin.css", "./admin-operacional.css"],
+  styleUrls: ["./admin.css", "./admin-operacional.css", "./admin-lote.css"],
   changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     { provide: LOCALE_ID, useValue: "pt-BR" },
@@ -95,6 +95,79 @@ export class Admin implements OnInit {
   mensagemAgenda = "";
   cancelandoId: number | null = null;
   registrandoComparecimento: number | null = null;
+
+  selecionadosLote = new Set<number>();
+  loteTotal = 0;
+  loteProcessados = 0;
+
+  get elegiveisLote(): any[] {
+    return this.agendamentosFiltrados.filter(a => this.podeConfirmarComparecimento(a));
+  }
+
+  get quantidadeSelecionadaLote(): number {
+    return this.elegiveisLote.filter(a => this.selecionadosLote.has(a.id)).length;
+  }
+
+  get podeSelecionarLote(): boolean {
+    return !this.carregando && this.registrandoComparecimento === null &&
+      this.cancelandoId === null && !this.enviandoReagendamento && !this.reservaReagendada && !this.correcao;
+  }
+
+  selecionarTodosLote(checked: boolean): void {
+    if (!this.podeSelecionarLote) return;
+    this.selecionadosLote = new Set(checked ? this.elegiveisLote.map(a => a.id) : []);
+  }
+
+  alternarSelecaoLote(ag: any, checked: boolean): void {
+    if (!this.podeSelecionarLote || !this.podeConfirmarComparecimento(ag) ||
+        !this.agendamentosFiltrados.some(a => a.id === ag.id)) return;
+    if (checked) this.selecionadosLote.add(ag.id);
+    else this.selecionadosLote.delete(ag.id);
+  }
+
+  private revisarSelecaoLote(): void {
+    const permitidos = new Set(this.elegiveisLote.map(a => a.id));
+    this.selecionadosLote = new Set([...this.selecionadosLote].filter(id => permitidos.has(id)));
+  }
+
+  confirmarSelecionadosLote(): void {
+    if (!this.podeSelecionarLote) return;
+    const ids = this.elegiveisLote.filter(a => this.selecionadosLote.has(a.id)).map(a => a.id as number);
+    if (!ids.length) return;
+    if (!confirm("Confirmar " + ids.length + " atendimento(s) selecionado(s) como realizados e pagos? " +
+      "Cada atendimento confirmado adiciona um carimbo. Cortes gratuitos devem ser registrados individualmente. " +
+      "Verifique os clientes que não compareceram antes de continuar.")) return;
+    this.registrandoComparecimento = -1;
+    this.loteTotal = ids.length;
+    this.loteProcessados = 0;
+    this.mensagemAgenda = "";
+    this.erroAgenda = "";
+    let sucessos = 0, falhas = 0;
+    // Um pedido por vez mantém a validação, idempotência e bloqueios existentes no backend.
+    from(ids).pipe(
+      concatMap(id => this.agendamentoService.registrarComparecimento(id, "REALIZADO", false).pipe(
+        map(() => ({id, ok: true})), catchError(() => of({id, ok: false}))
+      )),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: resultado => {
+        this.loteProcessados++;
+        if (resultado.ok) { sucessos++; this.selecionadosLote.delete(resultado.id); }
+        else falhas++;
+        this.cdr.markForCheck();
+      },
+      complete: () => {
+        if (this.destroyRef.destroyed) return;
+        this.registrandoComparecimento = null;
+        this.loteTotal = 0;
+        this.loteProcessados = 0;
+        this.mensagemAgenda = sucessos + " atendimento(s) confirmado(s)." +
+          (falhas ? " " + falhas + " não confirmado(s). Revise a seleção restante e tente novamente." : " Cartões atualizados.");
+        this.carregarAgendamentos();
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   correcao: { id: number; esperadoEm: string; escolha: string; motivo: string } | null = null;
 
@@ -231,6 +304,8 @@ export class Admin implements OnInit {
   }
 
   selecionarDia(dia: number) {
+    if (this.loteTotal) return;
+    this.selecionadosLote.clear();
     this.dataSelecionada = new Date(this.anoAtual, this.mesAtual, dia);
 
     this.filtrarPorData();
@@ -261,6 +336,7 @@ export class Admin implements OnInit {
   }
 
   carregarAgendamentos() {
+    if (this.loteTotal) return;
     this.carregando = true;
     this.erroAgenda = "";
 
@@ -300,6 +376,7 @@ export class Admin implements OnInit {
       this.agendamentosFiltrados = [...this.agendamentos].sort(
         (a, b) => new Date(a.dataHora).getTime() - new Date(b.dataHora).getTime(),
       );
+      this.revisarSelecaoLote();
       return;
     }
 
@@ -317,6 +394,7 @@ export class Admin implements OnInit {
       (a, b) => new Date(a.dataHora).getTime() - new Date(b.dataHora).getTime(),
     );
 
+    this.revisarSelecaoLote();
     this.cdr.detectChanges();
   }
 
@@ -378,7 +456,7 @@ export class Admin implements OnInit {
     .sort();
 
   cancelar(id: number) {
-    if (this.cancelandoId !== null || this.enviandoReagendamento) return;
+    if (this.cancelandoId !== null || this.enviandoReagendamento || this.loteTotal) return;
     if (!confirm("Deseja cancelar este agendamento?")) return;
     this.cancelandoId = id;
     this.contatoReagendamento = null;
@@ -737,7 +815,8 @@ export class Admin implements OnInit {
   }
 
   navegarPara(secao: string): void {
-    if (this.enviandoReagendamento) return;
+    if (this.enviandoReagendamento || this.loteTotal) return;
+    if (secao !== 'agendamentos') this.selecionadosLote.clear();
     if (["bloqueios", "liberacao", "servicos"].includes(secao) && !this.podeGerenciarAgenda()) return;
     if (secao === "profissionais" && !this.isAdmin()) return;
     if (secao !== "agendamentos") this.fecharReagendamento();
@@ -1058,7 +1137,7 @@ export class Admin implements OnInit {
   reagendar(ag: any) {
     if (
       this.enviandoReagendamento ||
-      this.cancelandoId !== null ||
+      this.cancelandoId !== null || this.loteTotal ||
       ag.status === "CANCELADO"
     )
       return;

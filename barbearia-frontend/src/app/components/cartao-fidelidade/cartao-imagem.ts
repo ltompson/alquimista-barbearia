@@ -42,26 +42,26 @@ export async function gerarImagemCartao(cartao: CartaoFidelidade, nome: string):
   ctx.fillStyle = dourado; ctx.fillRect(390, 67, 3, 151);
   texto('Sua fidelidade', 447, 104, 'bold 68px Georgia, serif', '#ffffff', 'left');
   texto('vale um corte.', 447, 179, 'bold 68px Georgia, serif', '#ffffff', 'left');
-  const progresso = Math.min(9, Math.max(0, cartao.carimbos));
-  for (let n = 1; n <= 10; n++) {
-    const x = 164 + ((n - 1) % 5) * 218, y = n <= 5 ? 364 : 584;
-    const concluido = n <= progresso, recompensa = n === 10;
-    ctx.beginPath(); ctx.arc(x, y, 91, 0, 2 * Math.PI);
+  const progresso = Math.min(10, Math.max(0, cartao.carimbos));
+  for (let n = 1; n <= 11; n++) {
+    const x = n <= 6 ? 150 + (n - 1) * 180 : 240 + (n - 7) * 180, y = n <= 6 ? 364 : 584;
+    const concluido = n <= progresso, recompensa = n === 11;
+    ctx.beginPath(); ctx.arc(x, y, 77, 0, 2 * Math.PI);
     ctx.fillStyle = concluido || recompensa ? dourado : creme; ctx.fill();
     ctx.strokeStyle = recompensa ? dourado : concluido ? '#f7e6bc' : '#fffdf4';
     ctx.lineWidth = 4; ctx.stroke();
     if (recompensa) {
-      texto('10', x, y - 13, 'bold 72px Georgia, serif', '#342b20');
-      texto('GRÁTIS', x, y + 45, 'bold 26px Arial, sans-serif', '#342b20');
+      texto('11', x, y - 13, 'bold 60px Georgia, serif', '#342b20');
+      texto('GRÁTIS', x, y + 37, 'bold 23px Arial, sans-serif', '#342b20');
     } else {
-      texto(String(n).padStart(2, '0'), x, y - 46, 'bold 35px Arial, sans-serif', concluido ? '#231a0c' : '#716e69');
+      texto(String(n).padStart(2, '0'), x, y - 38, 'bold 31px Arial, sans-serif', concluido ? '#231a0c' : '#716e69');
       if (concluido) {
         ctx.beginPath(); ctx.moveTo(x - 27, y + 7); ctx.lineTo(x - 7, y + 30); ctx.lineTo(x + 35, y - 22);
         ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#231a0c'; ctx.stroke();
       }
     }
   }
-  texto('A cada 9 cortes, o 10º é por nossa conta.', 600, 724, 'bold 36px Arial, sans-serif', '#ffffff');
+  texto('A cada 10 cortes, o 11º é por nossa conta.', 600, 724, 'bold 36px Arial, sans-serif', '#ffffff');
   retangulo(56, 776, 1088, 65 + (linhas.length - 1) * 43, 14, creme);
   texto('Nome:', 79, 809, 'bold 34px Arial, sans-serif', '#352e28', 'left');
   linhas.forEach((l, i) => texto(l, 196, 809 + i * 43, '600 34px Arial, sans-serif', '#352e28', 'left'));

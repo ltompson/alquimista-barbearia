@@ -7,7 +7,7 @@ const { resolve, extname, sep } = require('node:path');
 const assert = require('node:assert/strict');
 const root = resolve('dist/barbearia-frontend/browser');
 const token='a'.repeat(43);
-const data={carimbos:6,totalRealizados:6,recompensasDisponiveis:0,faltam:3,ultimosServicos:[
+const data={carimbos:6,totalRealizados:6,recompensasDisponiveis:0,faltam:4,ultimosServicos:[
   {nome:'Corte social ou degradê',data:'2026-12-20',gratuito:false},
   {nome:'Barba completa',data:'2026-12-12',gratuito:false}
 ]};
@@ -59,11 +59,11 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
    const card=page.locator('app-cartao-fidelidade .cartao');
    await card.waitFor({state:'visible',timeout:30000});
    const component=page.locator('app-cartao-fidelidade');
-   await component.getByText('6 de 9',{exact:true}).waitFor();
-   assert.equal(await card.locator('.recompensa').innerText(),'10\nGRÁTIS');
+   await component.getByText('6 de 10',{exact:true}).waitFor();
+   assert.equal(await card.locator('.recompensa').innerText(),'11\nGRÁTIS');
    assert.ok((await card.locator('h3').innerText()).includes('Sua fidelidade'));
    assert.ok((await card.locator('.nome-cliente').innerText()).includes('Nome:'));
-   assert.equal(await card.locator('.carimbo').count(),10);
+   assert.equal(await card.locator('.carimbo').count(),11);
    assert.equal(await card.locator('.carimbo.concluido').count(),6);
    assert.equal(await card.locator('.recompensa').count(),1);
    assert.equal(await component.locator('[role=progressbar]').getAttribute('aria-valuenow'),'6');
@@ -128,13 +128,44 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
   for(const width of [320,390,768,1440]){
     const admin=await browser.newPage({viewport:{width,height:950},timezoneId:'America/Fortaleza',acceptDownloads:true});
     await admin.clock.setFixedTime(new Date('2026-12-27T18:00:00Z'));
-    await admin.addInitScript(({native})=>{
+    if(width===1440) await admin.context().grantPermissions(['clipboard-read','clipboard-write'],{origin});
+    let clipQA;
+    if(width===1440) await admin.exposeFunction('reportarClipboardQA',valor=>{clipQA=valor});
+    await admin.addInitScript(({native,width})=>{
       localStorage.setItem('jwt','qa.'+btoa(JSON.stringify({sub:'qa',role:'ADMIN',exp:2000000000}))+'.mock');
       localStorage.setItem('role','ADMIN');
       Object.defineProperty(navigator,'canShare',{configurable:true,value:d=>native && d.files?.[0]?.type==='image/png'});
       Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.__envioQA={name:d.files[0].name,size:d.files[0].size,type:d.files[0].type,text:d.text}}});
-    },{native:width===390});
+      if(width===320) Object.defineProperty(window,'ClipboardItem',{configurable:true,value:undefined});
+      if(width===390) Object.defineProperty(navigator.clipboard,'write',{configurable:true,value:async()=>{throw new DOMException('QA permissão recusada','NotAllowedError')}});
+      if(width===1440){
+        const escrever=navigator.clipboard.write.bind(navigator.clipboard);
+        Object.defineProperty(navigator.clipboard,'write',{configurable:true,value:async itens=>{
+          await escrever(itens);
+          const arquivos=await navigator.clipboard.read();
+          const png=await arquivos[0].getType('image/png');
+          const bytes=new Uint8Array(await png.arrayBuffer());
+          await window.reportarClipboardQA({type:png.type,size:png.size,magic:[...bytes.slice(0,8)]});
+        }});
+      }
+    },{native:width===390,width});
     await admin.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+    const loteChamadas=[];
+    if(width===768){
+      let reservas=[ficha,{...ficha,id:811,dataHora:'2026-12-27T10:00:00',comparecimento:'REALIZADO',comparecimentoEm:'2026-12-27T13:00:00Z'},
+        {...ficha,id:813,dataHora:'2026-12-27T11:00:00',cliente:{...ficha.cliente,nome:'Cliente QA Falha'}},
+        {...ficha,id:814,dataHora:'2026-12-27T12:00:00',cliente:{...ficha.cliente,nome:'Cliente QA Desmarcado'}},
+        {...ficha,id:815,dataHora:'2026-12-27T18:00:00',cliente:{...ficha.cliente,nome:'Cliente QA Futuro'}}];
+      await admin.route(origin+'/api/agendamentos',route=>route.fulfill({json:reservas}));
+      await admin.route(origin+'/api/fidelidade/atendimentos/*',async route=>{
+        if(route.request().method()!=='PATCH') return route.fallback();
+        const id=Number(new URL(route.request().url()).pathname.split('/').pop());
+        const body=route.request().postDataJSON();loteChamadas.push({id,body});
+        if(id===813) return route.fulfill({status:409,json:{erro:'Conflito QA'}});
+        reservas=reservas.map(a=>a.id===id?{...a,comparecimento:'REALIZADO',comparecimentoEm:'2026-12-27T18:00:00Z'}:a);
+        return route.fulfill({json:reservas.find(a=>a.id===id)});
+      });
+    }
     await admin.goto(origin+'/admin/painel',{waitUntil:'domcontentloaded'});
     await admin.locator('#alquimista-startup').waitFor({state:'detached',timeout:30000});
     const ag=admin.locator('.agendamentos-list .agendamento-card').first();
@@ -159,6 +190,25 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
     await ag.getByRole('button',{name:'Cancelar reserva'}).waitFor();
     await ag.locator('summary').click();
     assert.equal(await ag.getByRole('button',{name:'Cancelar reserva'}).isVisible(),false);
+    const lote=admin.getByRole('region',{name:'Confirmação em lote'});
+    await lote.getByRole('checkbox',{name:'Selecionar todos os elegíveis'}).waitFor();
+    assert.equal(await lote.getByRole('button',{name:'Confirmar selecionados'}).isEnabled(),false);
+    if(width===768){
+      await lote.getByRole('checkbox',{name:'Selecionar todos os elegíveis'}).check();
+      await lote.getByText('3 de 3 selecionados',{exact:true}).waitFor();
+      const desmarcar=admin.getByRole('checkbox',{name:/Selecionar atendimento de Cliente QA Desmarcado/});
+      await desmarcar.uncheck();
+      await lote.getByText('2 de 3 selecionados',{exact:true}).waitFor();
+      assert.equal(await admin.getByRole('checkbox',{name:/Selecionar atendimento de Cliente QA Futuro/}).count(),0);
+      await lote.screenshot({path:'qa-cartao-screenshots/confirmacao-lote-768.png'});
+      admin.once('dialog',d=>d.accept());
+      await lote.getByRole('button',{name:'Confirmar selecionados'}).click();
+      await admin.getByText(/1 atendimento\(s\) confirmado\(s\).*1 não confirmado/).waitFor();
+      assert.deepEqual(loteChamadas,[{id:810,body:{decisao:'REALIZADO',resgate:false}},{id:813,body:{decisao:'REALIZADO',resgate:false}}]);
+      await lote.getByText('1 de 2 selecionados',{exact:true}).waitFor();
+      assert.equal(await desmarcar.isChecked(),false);
+      console.log('PASS seleção em lote, desmarcação e falha parcial sem crédito indevido');
+    }
     const menu=admin.getByRole('button',{name:'Fidelização',exact:true});
     if(!await menu.isVisible()) await admin.getByRole('button',{name:'Menu administrativo'}).click();
     await menu.click();
@@ -173,14 +223,20 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
     const href=new URL(await link.getAttribute('href'));
     assert.equal(href.origin,'https://wa.me');
     assert.equal(href.pathname,'/5586999990000');
-    assert.ok(href.searchParams.get('text').includes('6 de 9 carimbos'));
+    assert.ok(href.searchParams.get('text').includes('6 de 10 carimbos'));
     assert.ok(href.searchParams.get('text').includes('#cartao='));
     const share=admin.getByRole('button',{name:'Compartilhar imagem e mensagem'});
     assert.equal(await share.isVisible(),width===390);
+    const direto=admin.getByRole('button',{name:'Copiar imagem e abrir WhatsApp'});
+    assert.equal(await direto.isVisible(),width!==320);
     if(width===390){
+      await direto.click();
+      await admin.getByText('Não foi possível copiar a imagem.',{exact:false}).waitFor();
+      assert.equal(new URL(admin.url()).origin,origin);
+      assert.equal(await baixar.isVisible(),true);
       await share.click();
       const d=await admin.evaluate(()=>window.__envioQA);
-      assert.equal(d.type,'image/png');assert.equal(d.name,'cartao-fidelidade-alquimista.png');assert.ok(d.size>20000);assert.ok(d.text.includes('6 de 9 carimbos'));
+      assert.equal(d.type,'image/png');assert.equal(d.name,'cartao-fidelidade-alquimista.png');assert.ok(d.size>20000);assert.ok(d.text.includes('6 de 10 carimbos'));
       const downloadPromise=admin.waitForEvent('download');
       await baixar.click();
       const download=await downloadPromise;
@@ -192,6 +248,15 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
       await admin.locator('.cartao-area').screenshot({path:'qa-cartao-screenshots/envio-cartao-390.png'});
       await admin.getByRole('button',{name:'Fechar cartão'}).click();
       await baixar.waitFor({state:'hidden',timeout:5000});
+    }
+    if(width===1440){
+      await admin.locator('.cartao-area').screenshot({path:'qa-cartao-screenshots/envio-direto-1440.png'});
+      await admin.route('https://wa.me/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<html>WhatsApp simulado</html>'}));
+      await Promise.all([admin.waitForURL(url=>url.origin==='https://wa.me'&&url.pathname===href.pathname),direto.click()]);
+      assert.equal(new URL(admin.url()).searchParams.get('text'),href.searchParams.get('text'));
+      assert.equal(clipQA.type,'image/png');assert.ok(clipQA.size>20000);
+      assert.deepEqual(clipQA.magic,[137,80,78,71,13,10,26,10]);
+      console.log('PASS clipboard real de PNG, conversa direta e mensagem simulada');
     }
     await admin.close();
     console.log('PASS agenda, menu de ações e imagem para WhatsApp '+width+'px');

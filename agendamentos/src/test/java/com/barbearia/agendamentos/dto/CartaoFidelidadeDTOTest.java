@@ -23,19 +23,22 @@ class CartaoFidelidadeDTOTest {
                 a("CANCELADO","REALIZADO",false), a("AGENDADO","REALIZADO",false)));
         assertEquals(1, cartao.carimbos());
         assertEquals(1L, cartao.totalRealizados());
-        assertEquals(8, cartao.faltam());
+        assertEquals(9, cartao.faltam());
         assertEquals("Corte", cartao.ultimosServicos().get(0).nome());
     }
 
-    @Test void novePagosLiberamPremioEResgateNaoGeraNovoCarimbo() {
+    @Test void dezPagosLiberamPremioEResgateNaoGeraNovoCarimbo() {
         var itens = new ArrayList<Agendamento>();
         for (int i=0; i<9; i++) itens.add(a("AGENDADO","REALIZADO",false));
+        var quase = CartaoFidelidadeDTO.de(itens);
+        assertEquals(9, quase.carimbos()); assertEquals(0L, quase.recompensasDisponiveis()); assertEquals(1, quase.faltam());
+        itens.add(a("AGENDADO","REALIZADO",false));
         var cheio = CartaoFidelidadeDTO.de(itens);
-        assertEquals(9, cheio.carimbos()); assertEquals(1L, cheio.recompensasDisponiveis());
+        assertEquals(10, cheio.carimbos()); assertEquals(1L, cheio.recompensasDisponiveis());
         itens.add(a("AGENDADO","REALIZADO",true));
         var novo = CartaoFidelidadeDTO.de(itens);
         assertEquals(0, novo.carimbos()); assertEquals(0L, novo.recompensasDisponiveis());
-        assertEquals(10L, novo.totalRealizados());
-        assertEquals(9, novo.faltam());
+        assertEquals(11L, novo.totalRealizados());
+        assertEquals(10, novo.faltam());
     }
 }

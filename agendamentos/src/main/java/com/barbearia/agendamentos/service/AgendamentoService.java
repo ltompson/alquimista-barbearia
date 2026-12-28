@@ -732,7 +732,7 @@ public class AgendamentoService {
         validarComparecimentoPendente(a);
         clienteService.bloquearParaFidelidade(a.getCliente().getId());
         if (resgate && com.barbearia.agendamentos.dto.CartaoFidelidadeDTO.saldo(
-                agendamentoRepository.findByClienteId(a.getCliente().getId())) < 9) {
+                agendamentoRepository.findByClienteId(a.getCliente().getId())) < com.barbearia.agendamentos.dto.CartaoFidelidadeDTO.CARIMBOS_POR_RECOMPENSA) {
             throw new ConflitoNegocioException("O cliente ainda não possui um corte gratuito disponível.");
         }
         a.setComparecimento(decisao);
@@ -794,7 +794,7 @@ public class AgendamentoService {
     }
 
     private static long efeitoFidelidade(String decisao, boolean resgate) {
-        return "REALIZADO".equals(decisao) ? (resgate ? -9 : 1) : 0;
+        return "REALIZADO".equals(decisao) ? (resgate ? -com.barbearia.agendamentos.dto.CartaoFidelidadeDTO.CARIMBOS_POR_RECOMPENSA : 1) : 0;
     }
 
     // =========================================================

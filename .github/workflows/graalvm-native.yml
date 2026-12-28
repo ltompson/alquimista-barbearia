@@ -1,7 +1,7 @@
 name: GraalVM native (experimental)
 on:
   push:
-    branches: ['experimental/graalvm-native', 'feat/duracao-servicos-logo', 'feat/web-push-notificacoes', 'feat/push-detalhes', 'fix/dependency-security', 'feat/contas-recuperacao', 'feat/entrega-segura', 'feat/portfolio-quality', 'feat/lembretes-retorno', 'feat/painel-fidelizacao', 'feat/fidelizacao-clientes-antigos', 'feat/fidelizacao-marcos', 'feat/cartao-fidelidade-digital']
+    branches: ['experimental/graalvm-native', 'feat/duracao-servicos-logo', 'feat/web-push-notificacoes', 'feat/push-detalhes', 'fix/dependency-security', 'feat/contas-recuperacao', 'feat/entrega-segura', 'feat/portfolio-quality', 'feat/lembretes-retorno', 'feat/painel-fidelizacao', 'feat/fidelizacao-clientes-antigos', 'feat/fidelizacao-marcos', 'feat/cartao-fidelidade-digital', 'feat/fidelidade-dez-lote']
   workflow_dispatch:
     inputs:
       publish:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   native:
     # Validação nas branches de homologação; sem deploy automático.
-    if: github.ref_name == 'experimental/graalvm-native' || github.ref_name == 'feat/duracao-servicos-logo' || github.ref_name == 'feat/web-push-notificacoes' || github.ref_name == 'feat/push-detalhes' || github.ref_name == 'fix/dependency-security' || github.ref_name == 'feat/contas-recuperacao' || github.ref_name == 'feat/entrega-segura' || github.ref_name == 'feat/portfolio-quality' || github.ref_name == 'feat/lembretes-retorno' || github.ref_name == 'feat/painel-fidelizacao' || github.ref_name == 'feat/fidelizacao-clientes-antigos' || github.ref_name == 'feat/fidelizacao-marcos' || github.ref_name == 'feat/cartao-fidelidade-digital'
+    if: github.ref_name == 'experimental/graalvm-native' || github.ref_name == 'feat/duracao-servicos-logo' || github.ref_name == 'feat/web-push-notificacoes' || github.ref_name == 'feat/push-detalhes' || github.ref_name == 'fix/dependency-security' || github.ref_name == 'feat/contas-recuperacao' || github.ref_name == 'feat/entrega-segura' || github.ref_name == 'feat/portfolio-quality' || github.ref_name == 'feat/lembretes-retorno' || github.ref_name == 'feat/painel-fidelizacao' || github.ref_name == 'feat/fidelizacao-clientes-antigos' || github.ref_name == 'feat/fidelizacao-marcos' || github.ref_name == 'feat/cartao-fidelidade-digital' || (github.ref_name == 'feat/fidelidade-dez-lote' && contains(github.event.head_commit.message, '[publish-native]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -24,7 +24,7 @@ jobs:
       - name: Homologar com PostgreSQL descartavel e TLS
         run: bash native/qa/run.sh alquimista-barbearia:native-candidate
       - name: Auditar pacotes do runtime
-        if: github.ref_name == 'fix/dependency-security' || github.ref_name == 'feat/portfolio-quality' || github.ref_name == 'feat/lembretes-retorno' || github.ref_name == 'feat/painel-fidelizacao' || github.ref_name == 'feat/fidelizacao-clientes-antigos' || github.ref_name == 'feat/fidelizacao-marcos' || github.ref_name == 'feat/cartao-fidelidade-digital'
+        if: github.ref_name == 'fix/dependency-security' || github.ref_name == 'feat/portfolio-quality' || github.ref_name == 'feat/lembretes-retorno' || github.ref_name == 'feat/painel-fidelizacao' || github.ref_name == 'feat/fidelizacao-clientes-antigos' || github.ref_name == 'feat/fidelizacao-marcos' || github.ref_name == 'feat/cartao-fidelidade-digital' || github.ref_name == 'feat/fidelidade-dez-lote'
         run: |
           set -euo pipefail
           docker save -o "$RUNNER_TEMP/native-candidate.tar" alquimista-barbearia:native-candidate

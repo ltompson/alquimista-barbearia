@@ -232,3 +232,4 @@
 .ag-acoes-atendimento .form-card{min-width:0;max-width:100%;box-sizing:border-box}
 @container(max-width:780px){.ag-confirmacoes{max-width:100%}.ag-acoes-secundarias{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}}
 @container(max-width:350px){.agendamentos-list .ag-acoes-atendimento{gap:6px}.ag-confirmacoes{gap:5px}}
+

@@ -14,8 +14,8 @@ export class CartaoFidelidadeComponent {
   /** O nome vem da reserva recém-confirmada ou do painel autorizado; nunca é obtido por telefone público. */
   @Input() nomeCliente = "";
   @Input() carregando = false;
-  readonly posicoes = [1,2,3,4,5,6,7,8,9,10];
-  get progresso(): number { return Math.min(9, Math.max(0, this.cartao?.carimbos ?? 0)); }
+  readonly posicoes = [1,2,3,4,5,6,7,8,9,10,11];
+  get progresso(): number { return Math.min(10, Math.max(0, this.cartao?.carimbos ?? 0)); }
   dataBR(data: string): string {
     return /^\d{4}-\d{2}-\d{2}$/.test(data) ? data.split('-').reverse().join('/') : data;
   }
