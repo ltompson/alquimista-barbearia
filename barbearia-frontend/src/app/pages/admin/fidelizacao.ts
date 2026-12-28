@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AgendamentoService, type CartaoFidelidade } from '../../services/agendamento';
 import { CartaoFidelidadeComponent } from '../../components/cartao-fidelidade/cartao-fidelidade';
+import { gerarImagemCartao } from '../../components/cartao-fidelidade/cartao-imagem';
 import { AuthService } from '../../services/auth.service';
 import { chaveContato, lerContatos, linkRetorno, ContatosLocais } from './contatos-retorno';
 import { ciclosRetorno, dataRetornoBR, ReservaFidelizacao, FiltroFidelizacao, ClientePainel, painelRetorno, correspondeFiltro, hojeFortaleza } from './fidelizacao-utils';
@@ -26,12 +27,76 @@ export class Fidelizacao implements OnInit {
   cartaoCarregando = signal(false);
   erroCartao = signal('');
   linkCartao = signal<string | null>(null);
+  imagemCartao = signal<File | null>(null);
+  gerandoImagem = signal(false);
+  avisoImagem = signal('');
+  compartilhandoImagem = signal(false);
   private versaoCartao = 0;
+
+  private limparImagem(): void {
+    this.imagemCartao.set(null);
+    this.gerandoImagem.set(false);
+    this.avisoImagem.set('');
+    this.compartilhandoImagem.set(false);
+  }
+
+  async prepararImagem(c: ClientePainel, dados: CartaoFidelidade): Promise<void> {
+    if (this.cartaoId() !== c.id || this.gerandoImagem() || !this.linkCartao()) return;
+    const versao = this.versaoCartao;
+    this.gerandoImagem.set(true);
+    this.avisoImagem.set('');
+    try {
+      const arquivo = await gerarImagemCartao(dados, c.cliente);
+      if (versao === this.versaoCartao) this.imagemCartao.set(arquivo);
+    } catch {
+      if (versao === this.versaoCartao) this.avisoImagem.set('Não foi possível gerar a imagem. Tente novamente ou envie o link.');
+    } finally {
+      if (versao === this.versaoCartao) this.gerandoImagem.set(false);
+    }
+  }
+
+  podeCompartilharImagem(): boolean {
+    const arquivo = this.imagemCartao();
+    try { return !!arquivo && typeof navigator.share === 'function' && !!navigator.canShare?.({files: [arquivo]}); }
+    catch { return false; }
+  }
+
+  async compartilharImagem(c: ClientePainel): Promise<void> {
+    const arquivo = this.imagemCartao(), link = this.linkCartao();
+    if (this.cartaoId() !== c.id || !arquivo || !link || this.compartilhandoImagem() || !this.podeCompartilharImagem()) return;
+    const versao = this.versaoCartao;
+    this.compartilhandoImagem.set(true);
+    this.avisoImagem.set('');
+    const mensagem = new URL(link).searchParams.get('text') || '';
+    try {
+      // Chamada direta no clique: mantém a ativação do usuário exigida pelo navegador.
+      await navigator.share({files: [arquivo], text: mensagem});
+      if (versao === this.versaoCartao) this.avisoImagem.set('Confira o destinatário e confirme o envio no WhatsApp.');
+    } catch (erro) {
+      if (versao === this.versaoCartao && !(erro instanceof DOMException && erro.name === 'AbortError'))
+        this.avisoImagem.set('Compartilhamento indisponível. Baixe a imagem e anexe à conversa do cliente.');
+    } finally {
+      if (versao === this.versaoCartao) this.compartilhandoImagem.set(false);
+    }
+  }
+
+  baixarImagem(c: ClientePainel): void {
+    const arquivo = this.imagemCartao();
+    if (this.cartaoId() !== c.id || !arquivo) return;
+    const url = URL.createObjectURL(arquivo);
+    const a = document.createElement('a');
+    a.href = url; a.download = arquivo.name;
+    document.body.appendChild(a);
+    a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    this.avisoImagem.set('Anexe o PNG baixado à conversa do cliente no WhatsApp.');
+  }
 
   abrirCartao(c: ClientePainel): void {
     if (this.cartaoId() === c.id) { this.fecharCartao(); return; }
     const versao = ++this.versaoCartao;
     this.cartaoId.set(c.id);
+    this.limparImagem();
     this.cartao.set(null);
     this.linkCartao.set(null);
     this.erroCartao.set('');
@@ -44,15 +109,17 @@ export class Fidelizacao implements OnInit {
 
   fecharCartao(): void {
     ++this.versaoCartao;
+    this.limparImagem();
     this.cartaoId.set(null); this.cartao.set(null); this.linkCartao.set(null); this.cartaoCarregando.set(false); this.erroCartao.set('');
   }
 
   prepararEnvio(c: ClientePainel): void {
-    if (this.cartaoId() !== c.id || this.cartaoCarregando() || !c.whatsapp) return;
+    if (this.cartaoId() !== c.id || this.cartaoCarregando() || this.gerandoImagem() || this.compartilhandoImagem() || !c.whatsapp) return;
     const url = new URL(c.whatsapp);
     if (url.origin !== 'https://wa.me' || !/^\/55\d{10,11}$/.test(url.pathname)) return;
     if (!confirm("O cliente autorizou o contato? Gerar um novo link privado invalida o link anterior.")) return;
     const versao = ++this.versaoCartao;
+    this.limparImagem();
     this.cartaoCarregando.set(true);
     this.linkCartao.set(null);
     this.erroCartao.set('');
@@ -69,6 +136,7 @@ export class Fidelizacao implements OnInit {
           '\nAlquimista Barbearia — Estilo em cada detalhe.');
         this.linkCartao.set(url.href);
         this.cartaoCarregando.set(false);
+        void this.prepararImagem(c, cartao);
       },
       error: () => { if (versao !== this.versaoCartao) return; this.erroCartao.set('Não foi possível preparar o cartão para envio.'); this.cartaoCarregando.set(false); }
     });

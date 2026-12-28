@@ -210,3 +210,25 @@
 :host-context(body:not(.dark-theme)) .secao-operacional .btn-editar{color:#785923}
 :host-context(body:not(.dark-theme)) .secao-operacional .vermelho-badge{color:#9c2525}
 :host-context(body:not(.dark-theme)) .secao-operacional .btn-ativar{color:#24612c}
+
+/* Prioridade visual: estado, confirmação e ações secundárias (expansíveis, sem menus sobrepostos). */
+.agendamentos-list .ag-acoes.ag-acoes-atendimento{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-content:stretch;gap:8px;min-width:0}
+.ag-acoes-atendimento .ag-estados{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.agendamentos-list .ag-acoes-atendimento .ag-status{white-space:normal;margin:0}
+.ag-pendente{font-size:.72rem;color:var(--texto-sec);line-height:1.35}
+.ag-confirmacoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.agendamentos-list .ag-acoes-atendimento .btn-acao{min-height:44px;white-space:normal;line-height:1.25;letter-spacing:0;width:100%;min-width:0;font-size:.78rem;padding:8px 6px}
+.ag-acoes-atendimento .btn-realizado{background:#17633f;border:1px solid #278758;color:#fff;font-weight:700}
+.ag-acoes-atendimento .btn-realizado:hover{background:#124d31}
+.ag-acoes-atendimento .btn-nao-realizado{background:transparent;border:1px solid var(--card-borda);color:var(--texto)}
+.ag-acoes-atendimento .btn-nao-realizado:hover{border-color:#c26b6b;color:var(--texto)}
+.ag-mais-acoes{min-width:0}
+.ag-mais-acoes summary{cursor:pointer;min-height:44px;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--card-borda);border-radius:8px;color:var(--texto-sec);font-size:.78rem;font-weight:600;box-sizing:border-box}
+.ag-mais-acoes summary::-webkit-details-marker{display:none}
+.ag-mais-acoes summary::after{content:'⌄';font-size:1.1rem;line-height:1}
+.ag-mais-acoes[open] summary::after{transform:rotate(180deg)}
+.ag-mais-acoes summary:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
+.ag-acoes-secundarias{display:grid;gap:6px;padding-block-start:6px}
+.ag-acoes-atendimento .form-card{min-width:0;max-width:100%;box-sizing:border-box}
+@container(max-width:780px){.ag-confirmacoes{max-width:100%}.ag-acoes-secundarias{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}}
+@container(max-width:350px){.agendamentos-list .ag-acoes-atendimento{gap:6px}.ag-confirmacoes{gap:5px}}
